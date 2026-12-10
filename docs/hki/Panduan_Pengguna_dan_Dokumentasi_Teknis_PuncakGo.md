@@ -14,7 +14,7 @@
 | **Nama Aplikasi** | **PuncakGo** — Sistem Informasi dan Reservasi Wisata Desa Puncak Ratu |
 | **Jenis Ciptaan** | Program Komputer (Aplikasi Web Full-Stack Responsif) |
 | **Objek Implementasi** | Wisata Desa Puncak Ratu, Desa Tebul Barat, Kecamatan Pegantenan, Kabupaten Pamekasan, Jawa Timur 69361 |
-| **Versi Perangkat Lunak** | `v1.0.0` (Implementasi Lengkap FR-01 s.d. FR-12 & NFR-01 s.d. NFR-04) |
+| **Versi Perangkat Lunak** | `v0.5.0-draft` (MVP Tahap 1 — Progres 50%) |
 | **Konteks Pengembangan** | Proyek Mata Kuliah Technopreneurship |
 | **Tim Pencipta / Pengembang** | 1. Abdullah Ghimbastiar Al-Harisi<br>2. Ardy<br>3. Moh. Rifqi<br>4. Ach. Fahriyanto<br>5. Faiqurrohman<br>6. Supriyandi |
 | **Repositori Kode Sumber** | https://github.com/ARDYaliansah/PuncakGO |
@@ -299,32 +299,34 @@ Untuk keperluan dokumentasi sistem desain, buka `http://127.0.0.1:8080/ui-kit` u
 
 ## 4. Daftar Modul yang Sudah Selesai dan Modul yang Sedang Dikembangkan
 
-### 4.1 Modul yang Sudah Selesai dan Terverifikasi (`v1.0.0`)
+### 4.1 Modul yang Sudah Selesai dan Terverifikasi (`v0.5.0-draft` — Progres 50%)
 
-Seluruh 12 kebutuhan fungsional (FR-01 s.d. FR-12) dan 4 kebutuhan nonfungsional (NFR-01 s.d. NFR-04) pada dokumen SRS telah diimplementasikan serta lolos **10/10 pengujian otomatis** (`go test -v ./...`) dan **uji penerimaan lintas perangkat** (*desktop* `1280×800` & *mobile* `390×844`):
+Pada tahap MVP `v0.5.0-draft` (progres riil kelompok 50%), fondasi arsitektur, basis data, alur fungsional inti (FR-01 s.d. FR-12 & NFR-01 s.d. NFR-04), serta implementasi antarmuka berbasis **Design System Figma bagian 01–07** (*Color Tokens, Typography, Spacing, Border Radius, Elevation, Tombol,* dan *Isian*) telah berjalan dan lolos **10/10 pengujian otomatis** (`go test -v ./...`) serta **uji penerimaan lintas perangkat** (*desktop* `1280×800` & *mobile* `390×844`):
 
 | No | Nama Modul | Cakupan Fungsional & Teknis | Status |
 | --- | --- | --- | --- |
 | 1 | **Fondasi Proyek, Migrasi & Seeder SQLite** | Skema 5 tabel relasional (`001_initial_schema.sql`), WAL mode, foreign keys, CLI migrasi & seed idempoten (`cmd/seed`) dengan data realistis Puncak Ratu | **Selesai** |
-| 2 | **Design System & Pustaka Komponen UI Figma** | Token warna 6 keluarga + `neutral.0` (WCAG AA >= 4.5:1), tipografi `Inter`, spasi 4px, border radius, 3 tingkat elevasi, 6 varian tombol, 7 varian input non-blocking, badge, modal, navbar, footer (`src/components/ui/`, `tokens.css`, `components.css`, `ui.js`, `/ui-kit`) | **Selesai** |
-| 3 | **Beranda & Eksplorasi Wisata (FR-01 – FR-04)** | Hero profil Puncak Ratu, rincian tiket Reguler & Paket, katalog fasilitas/UMKM dengan pencarian & 7 filter kategori, panduan rute, peta interaktif, dan tautan Google Maps | **Selesai** |
-| 4 | **Pemesanan Tiket Online (FR-05 & FR-06)** | Formulir reservasi standar, validasi tanggal tidak boleh masa lalu, kalkulator harga *real-time*, pembuatan kode booking unik `PR-YYYYXXXX`, penyimpanan ke SQLite | **Selesai** |
-| 5 | **Pembayaran Digital, Bukti Bayar & E-Ticket (FR-07 & FR-08)** | Instruksi QRIS & 4 e-wallet dengan tombol salin, unggah bukti bayar aman (JPG/PNG/WEBP maks 5 MB), E-Ticket Digital + QR Code SVG deterministik, mode cetak `@media print`, dan halaman Cek Pesanan (`/cek-pesanan`) | **Selesai** |
-| 6 | **WhatsApp Business & Ulasan Pelanggan (FR-09 & FR-10)** | Tombol mengambang WhatsApp Business kontekstual dengan template pesan otomatis, daftar ulasan + rata-rata rating, dan formulir pengiriman rating 1–5 bintang | **Selesai** |
-| 7 | **Autentikasi & Proteksi RBAC Pengelola (NFR-04)** | Login `/admin/login`, enkripsi `bcrypt`, cookie sesi `HttpOnly` bertanda tangan HMAC-SHA256, proteksi rute `/admin/*` dan `/api/admin/*` untuk peran `PENGELOLA_WISATA` & `POKDARWIS` | **Selesai** |
-| 8 | **Dashboard Manajemen Pemesanan (FR-11)** | Statistik 4 kartu, pencarian & filter tanggal/status, tabel pemesanan, modal detail + pratinjau bukti bayar, ubah status (`TERKONFIRMASI`, `SELESAI`, `DIBATALKAN` dengan modal konfirmasi) | **Selesai** |
-| 9 | **Dashboard Kelola Konten & CRUD Fasilitas/UMKM (FR-12)** | Pembaruan profil wisata, harga tiket, WA, QRIS/e-wallet, serta tambah/ubah/hapus katalog fasilitas, daya tarik, kuliner, dan UMKM yang langsung tercermin di situs publik | **Selesai** |
+| 2 | **Design System Figma Bagian 01–07** | Implementasi penuh bagian 01–07 Figma PuncakGo: **01 Color Tokens** (6 keluarga + `neutral.0`, WCAG AA >= 4.5:1), **02 Typography** (`Inter`), **03 Spacing** (basis 4px), **04 Border Radius**, **05 Elevation** (3 tingkat), **06 Tombol** (6 varian × 4 state), dan **07 Isian** (7 varian input dengan validasi non-blocking) pada `tokens.css`, `components.css`, `tailwind.config.ts`, `src/components/ui/`, dan `/ui-kit` | **Selesai** |
+| 3 | **Beranda & Eksplorasi Wisata (FR-01 – FR-04)** | Hero profil Puncak Ratu, rincian tiket Reguler & Paket, katalog fasilitas/UMKM dengan pencarian & 7 filter kategori, panduan rute, peta interaktif, dan tautan Google Maps | **Selesai (MVP)** |
+| 4 | **Pemesanan Tiket Online (FR-05 & FR-06)** | Formulir reservasi standar, validasi tanggal tidak boleh masa lalu, kalkulator harga *real-time*, pembuatan kode booking unik `PR-YYYYXXXX`, penyimpanan ke SQLite | **Selesai (MVP)** |
+| 5 | **Pembayaran Digital, Bukti Bayar & E-Ticket (FR-07 & FR-08)** | Instruksi QRIS & 4 e-wallet dengan tombol salin, unggah bukti bayar aman (JPG/PNG/WEBP maks 5 MB), E-Ticket Digital + QR Code SVG deterministik, mode cetak `@media print`, dan halaman Cek Pesanan (`/cek-pesanan`) | **Selesai (MVP)** |
+| 6 | **WhatsApp Business & Ulasan Pelanggan (FR-09 & FR-10)** | Tombol mengambang WhatsApp Business kontekstual dengan template pesan otomatis, daftar ulasan + rata-rata rating, dan formulir pengiriman rating 1–5 bintang | **Selesai (MVP)** |
+| 7 | **Autentikasi & Proteksi RBAC Pengelola (NFR-04)** | Login `/admin/login`, enkripsi `bcrypt`, cookie sesi `HttpOnly` bertanda tangan HMAC-SHA256, proteksi rute `/admin/*` dan `/api/admin/*` untuk peran `PENGELOLA_WISATA` & `POKDARWIS` | **Selesai (MVP)** |
+| 8 | **Dashboard Manajemen Pemesanan (FR-11)** | Statistik 4 kartu, pencarian & filter tanggal/status, tabel pemesanan, modal detail + pratinjau bukti bayar, ubah status (`TERKONFIRMASI`, `SELESAI`, `DIBATALKAN` dengan modal konfirmasi) | **Selesai (MVP)** |
+| 9 | **Dashboard Kelola Konten & CRUD Fasilitas/UMKM (FR-12)** | Pembaruan profil wisata, harga tiket, WA, QRIS/e-wallet, serta tambah/ubah/hapus katalog fasilitas, daya tarik, kuliner, dan UMKM yang langsung tercermin di situs publik | **Selesai (MVP)** |
 | 10 | **Pengujian Otomatis & Uji Penerimaan SRS** | 10 suite test (`main_test.go`), zero horizontal overflow mobile & desktop, 0 console error, dan waktu render halaman utama jauh di bawah target 3 detik (NFR-03) | **Selesai** |
 
-### 4.2 Modul yang Sedang Dikembangkan / Rencana Pengembangan Lanjutan (*Roadmap*)
+### 4.2 Modul yang Sedang Dikembangkan / Target Minggu Berikutnya
 
-Sesuai catatan ruang lingkup pada dokumen SRS mengenai fitur lanjutan pasca validasi pengelola, modul-modul berikut disiapkan untuk pengembangan iterasi berikutnya:
+Penyelarasan spesifikasi Figma lanjutan (komponen 08–12 dan tata letak layar penuh) menjadi prioritas pengerjaan berikutnya, diikuti pengembangan fitur lanjutan sesuai ruang lingkup SRS:
 
-| No | Nama Modul | Rencana Fungsionalitas | Status |
+| No | Nama Modul | Rencana Fungsionalitas & Penyelarasan | Status |
 | --- | --- | --- | --- |
-| 1 | **Integrasi Payment Gateway & QRIS Dinamis Otomatis** | Integrasi API penyedia pembayaran (misal Midtrans / Xendit) untuk pembangkitan QRIS dinamis per nominal transaksi dan verifikasi status bayar otomatis melalui *webhook* | **Dalam Perencanaan / Pengembangan** |
-| 2 | **Notifikasi Otomatis Email & WhatsApp Gateway** | Pengiriman E-Ticket PDF dan notifikasi perubahan status pesanan secara otomatis ke email dan WhatsApp wisatawan saat pengelola menekan tombol *Terkonfirmasi* | **Dalam Perencanaan / Pengembangan** |
-| 3 | **Pemindaian QR Check-in Loket Masuk** | Fitur pemindai kamera (*QR Scanner*) berbasis web pada dashboard Pokdarwis untuk validasi kedatangan wisatawan dan mengubah status tiket menjadi `SELESAI` secara instan di pintu masuk | **Dalam Perencanaan / Pengembangan** |
-| 4 | **Manajemen Kuota Harian & Laporan Keuangan** | Pengaturan batas kapasitas pengunjung per hari, grafik tren kunjungan bulanan, serta ekspor rekapitulasi pemesanan dan pendapatan ke format CSV/Excel dan PDF | **Dalam Perencanaan / Pengembangan** |
-| 5 | **Portal Khusus Mitra UMKM & Moderasi Ulasan** | Akun terpisah bagi pelaku UMKM Desa Tebul Barat untuk mengelola katalog produk/kuliner secara mandiri serta panel moderasi ulasan pelanggan di dashboard admin | **Dalam Perencanaan / Pengembangan** |
-| 6 | **Deployment Produksi & HTTPS** | Penerapan pada server produksi dengan domain resmi, sertifikat SSL/TLS (HTTPS), pencadangan (*backup*) otomatis database SQLite, serta konfigurasi variabel lingkungan produksi (`SESSION_SECRET`, `DB_PATH`) | **Dalam Perencanaan / Pengembangan** |
+| 1 | **Penyelarasan Design System Figma Komponen 08–12** | Penyelarasan detail spesifikasi, varian, anatomi, dan dokumentasi visual untuk komponen **08 Lencana (Badge)**, **09 Kartu (Card)**, **10 Navigasi (Navbar & Sidebar)**, **11 Tabel (Table)**, dan **12 Dialog (Modal)** sesuai dokumen Figma final kelompok | **Dalam Proses / Target Minggu Berikutnya** |
+| 2 | **Finalisasi Tata Letak Layar Penuh Figma** | Penyesuaian menyeluruh tata letak layar penuh (*high-fidelity screen layout*), aset foto asli Wisata Desa Puncak Ratu, dan penyempurnaan *micro-interaction* seluruh halaman wisatawan serta dashboard pengelola berdasarkan desain final Figma | **Dalam Proses / Target Minggu Berikutnya** |
+| 3 | **Integrasi Payment Gateway & QRIS Dinamis Otomatis** | Integrasi API penyedia pembayaran (misal Midtrans / Xendit) untuk pembangkitan QRIS dinamis per nominal transaksi dan verifikasi status bayar otomatis melalui *webhook* | **Dalam Perencanaan / Pengembangan** |
+| 4 | **Notifikasi Otomatis Email & WhatsApp Gateway** | Pengiriman E-Ticket PDF dan notifikasi perubahan status pesanan secara otomatis ke email dan WhatsApp wisatawan saat pengelola menekan tombol *Terkonfirmasi* | **Dalam Perencanaan / Pengembangan** |
+| 5 | **Pemindaian QR Check-in Loket Masuk** | Fitur pemindai kamera (*QR Scanner*) berbasis web pada dashboard Pokdarwis untuk validasi kedatangan wisatawan dan mengubah status tiket menjadi `SELESAI` secara instan di pintu masuk | **Dalam Perencanaan / Pengembangan** |
+| 6 | **Manajemen Kuota Harian & Laporan Keuangan** | Pengaturan batas kapasitas pengunjung per hari, grafik tren kunjungan bulanan, serta ekspor rekapitulasi pemesanan dan pendapatan ke format CSV/Excel dan PDF | **Dalam Perencanaan / Pengembangan** |
+| 7 | **Portal Khusus Mitra UMKM & Moderasi Ulasan** | Akun terpisah bagi pelaku UMKM Desa Tebul Barat untuk mengelola katalog produk/kuliner secara mandiri serta panel moderasi ulasan pelanggan di dashboard admin | **Dalam Perencanaan / Pengembangan** |
+| 8 | **Deployment Produksi & HTTPS** | Penerapan pada server produksi dengan domain resmi, sertifikat SSL/TLS (HTTPS), pencadangan (*backup*) otomatis database SQLite, serta konfigurasi variabel lingkungan produksi (`SESSION_SECRET`, `DB_PATH`) | **Dalam Perencanaan / Pengembangan** |
