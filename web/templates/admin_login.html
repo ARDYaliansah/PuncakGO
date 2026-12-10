@@ -1,0 +1,74 @@
+{{define "content"}}
+<section class="section">
+  <div class="container pg-login-wrap">
+    <div class="pg-card pg-elevation-light">
+      <div class="stack-2">
+        <span class="pg-badge pg-badge--primary" style="width: fit-content;">Portal Pengelola &amp; Pokdarwis</span>
+        <h1 class="type-h1">Masuk Dashboard Pengelola</h1>
+        <p class="type-body text-secondary">Masuk dengan akun Pengelola Wisata atau Pokdarwis Desa Tebul Barat untuk memverifikasi pesanan dan memperbarui informasi wisata.</p>
+      </div>
+
+      {{if .FlashSuccess}}
+      <div class="alert alert-success" role="status">
+        <strong>Berhasil</strong>
+        <span>{{.FlashSuccess}}</span>
+      </div>
+      {{end}}
+
+      {{if .FlashError}}
+      <div class="alert alert-danger" role="alert">
+        <strong>Gagal Masuk</strong>
+        <span>{{.FlashError}}</span>
+      </div>
+      {{end}}
+
+      <form action="/admin/login" method="post" class="stack-4" novalidate>
+        <input type="hidden" name="next" value="{{.NextURL}}">
+
+        <div class="pg-field">
+          <label for="admin-identifier" class="pg-field-label">Email atau Username <span class="pg-required" aria-hidden="true">*</span></label>
+          <div class="pg-input-wrap">
+            <input id="admin-identifier" name="identifier" type="text"
+                   class="pg-input"
+                   placeholder="pengelola@puncakratu.id atau pengelola"
+                   value="{{.LoginIdentifier}}"
+                   autocomplete="username"
+                   required
+                   data-pg-input="nama_pengguna"
+                   data-pg-helper="Masukkan email atau username akun resmi pengelola."
+                   aria-describedby="admin-identifier-feedback">
+          </div>
+          <p id="admin-identifier-feedback" class="pg-field-feedback" aria-live="polite">Masukkan email atau username akun resmi pengelola.</p>
+        </div>
+
+        <div class="pg-field">
+          <label for="admin-password" class="pg-field-label">Kata sandi <span class="pg-required" aria-hidden="true">*</span></label>
+          <div class="pg-input-wrap">
+            <input id="admin-password" name="password" type="password"
+                   class="pg-input pg-input--has-trailing"
+                   placeholder="Masukkan kata sandi"
+                   autocomplete="current-password"
+                   required
+                   data-pg-input="kata_sandi"
+                   data-pg-helper="Minimal 8 karakter."
+                   aria-describedby="admin-password-feedback">
+            <button type="button" class="pg-input-action" data-pg-toggle-password="admin-password" aria-label="Tampilkan kata sandi" aria-pressed="false">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg>
+            </button>
+          </div>
+          <p id="admin-password-feedback" class="pg-field-feedback" aria-live="polite">Minimal 8 karakter.</p>
+        </div>
+
+        <button type="submit" class="pg-btn pg-btn--primary pg-btn--full" data-pg-submit-loading="Memeriksa akun...">
+          Masuk ke Dashboard
+        </button>
+      </form>
+
+      <div class="pg-flat-panel stack-2">
+        <strong class="type-caption">Akses Terbatas (NFR-04)</strong>
+        <p class="type-caption text-secondary" style="margin: 0;">Data pemesanan dan informasi pribadi wisatawan hanya dapat diakses oleh Pengelola Wisata dan Pokdarwis yang berwenang.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{{end}}

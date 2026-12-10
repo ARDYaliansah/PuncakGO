@@ -1,0 +1,217 @@
+{{define "content"}}
+<section class="hero" style="padding-block: var(--space-10);">
+  <div class="container stack-3">
+    <span class="pg-badge pg-badge--primary" style="width: fit-content;">Langkah 1 dari 2 · Pemesanan Tiket Online</span>
+    <h1 class="type-h1">Pesan Tiket Wisata Puncak Ratu</h1>
+    <p class="type-body text-secondary">Isi data kunjungan Anda di bawah ini. Total harga dihitung otomatis dan kode booking unik akan langsung diterbitkan setelah formulir dikirim.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    {{if .FlashError}}
+    <div class="alert alert-danger" role="alert" style="margin-bottom: var(--space-6);">
+      <strong>Periksa kembali isian Anda</strong>
+      <span>{{.FlashError}}</span>
+    </div>
+    {{end}}
+
+    <form action="/pesan" method="post" class="pg-booking-layout" id="booking-form"
+          data-price-reguler="{{.Destination.HargaTiketReguler}}"
+          data-price-paket="{{.Destination.HargaTiketPaket}}"
+          novalidate>
+      <div class="pg-form-container stack-6">
+        <div class="stack-2">
+          <h2 class="type-h3">1. Pilih Jenis Tiket</h2>
+          <div class="pg-ticket-selector">
+            <label class="pg-ticket-option">
+              <input type="radio" name="jenis_tiket" value="REGULER" {{if ne .BookingForm.JenisTiket "PAKET"}}checked{{end}}>
+              <span class="pg-ticket-option-card">
+                <span class="row-wrap" style="justify-content: space-between;">
+                  <strong>Tiket Reguler</strong>
+                  <span class="pg-badge pg-badge--success">{{formatRupiah .Destination.HargaTiketReguler}}</span>
+                </span>
+                <span class="type-caption text-secondary">Akses kawasan panorama bukit, gardu pandang, dan gazebo.</span>
+              </span>
+            </label>
+
+            <label class="pg-ticket-option">
+              <input type="radio" name="jenis_tiket" value="PAKET" {{if eq .BookingForm.JenisTiket "PAKET"}}checked{{end}}>
+              <span class="pg-ticket-option-card">
+                <span class="row-wrap" style="justify-content: space-between;">
+                  <strong>Tiket Paket Wisata</strong>
+                  <span class="pg-badge pg-badge--primary">{{formatRupiah .Destination.HargaTiketPaket}}</span>
+                </span>
+                <span class="type-caption text-secondary">Tiket masuk + seluruh spot foto + minuman tradisional + gazebo bersama.</span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="stack-4">
+          <h2 class="type-h3">2. Data Pengunjung</h2>
+
+          <!-- Nama Lengkap -->
+          <div class="pg-field">
+            <label for="booking-nama" class="pg-field-label">Nama lengkap <span class="pg-required" aria-hidden="true">*</span></label>
+            <div class="pg-input-wrap">
+              <input id="booking-nama" name="nama_lengkap" type="text"
+                     class="pg-input{{if index .FormErrors "nama_lengkap"}} is-error{{end}}"
+                     placeholder="Masukkan nama lengkap Anda"
+                     value="{{.BookingForm.NamaLengkap}}"
+                     required
+                     data-pg-input="nama_pengguna"
+                     data-pg-helper="Gunakan nama asli untuk keperluan E-Ticket."
+                     aria-describedby="booking-nama-feedback"
+                     {{if index .FormErrors "nama_lengkap"}}aria-invalid="true"{{end}}>
+            </div>
+            <p id="booking-nama-feedback" class="pg-field-feedback{{if index .FormErrors "nama_lengkap"}} is-error{{end}}" aria-live="polite">
+              {{if index .FormErrors "nama_lengkap"}}{{index .FormErrors "nama_lengkap"}}{{else}}Gunakan nama asli untuk keperluan E-Ticket.{{end}}
+            </p>
+          </div>
+
+          <div class="grid-cards cols-2">
+            <!-- Email -->
+            <div class="pg-field">
+              <label for="booking-email" class="pg-field-label">Email <span class="pg-required" aria-hidden="true">*</span></label>
+              <div class="pg-input-wrap">
+                <input id="booking-email" name="email" type="email" inputmode="email"
+                       class="pg-input{{if index .FormErrors "email"}} is-error{{end}}"
+                       placeholder="contoh@email.id"
+                       value="{{.BookingForm.Email}}"
+                       required
+                       data-pg-input="email"
+                       data-pg-helper="Konfirmasi & E-Ticket akan dikaitkan dengan email ini."
+                       aria-describedby="booking-email-feedback"
+                       {{if index .FormErrors "email"}}aria-invalid="true"{{end}}>
+              </div>
+              <p id="booking-email-feedback" class="pg-field-feedback{{if index .FormErrors "email"}} is-error{{end}}" aria-live="polite">
+                {{if index .FormErrors "email"}}{{index .FormErrors "email"}}{{else}}Konfirmasi &amp; E-Ticket akan dikaitkan dengan email ini.{{end}}
+              </p>
+            </div>
+
+            <!-- Nomor Telepon / WhatsApp -->
+            <div class="pg-field">
+              <label for="booking-telepon" class="pg-field-label">Nomor telepon / WhatsApp <span class="pg-required" aria-hidden="true">*</span></label>
+              <div class="pg-input-wrap">
+                <input id="booking-telepon" name="nomor_telepon" type="tel" inputmode="numeric"
+                       class="pg-input{{if index .FormErrors "nomor_telepon"}} is-error{{end}}"
+                       placeholder="081234567890"
+                       value="{{.BookingForm.NomorTelepon}}"
+                       required
+                       data-pg-input="nomor_telepon"
+                       data-pg-helper="10–13 digit nomor aktif (bisa dipakai untuk cek pesanan)."
+                       aria-describedby="booking-telepon-feedback"
+                       {{if index .FormErrors "nomor_telepon"}}aria-invalid="true"{{end}}>
+              </div>
+              <p id="booking-telepon-feedback" class="pg-field-feedback{{if index .FormErrors "nomor_telepon"}} is-error{{end}}" aria-live="polite">
+                {{if index .FormErrors "nomor_telepon"}}{{index .FormErrors "nomor_telepon"}}{{else}}10–13 digit nomor aktif (bisa dipakai untuk cek pesanan).{{end}}
+              </p>
+            </div>
+          </div>
+
+          <div class="grid-cards cols-2">
+            <!-- Tanggal Kunjungan -->
+            <div class="pg-field">
+              <label for="booking-tanggal" class="pg-field-label">Tanggal kunjungan <span class="pg-required" aria-hidden="true">*</span></label>
+              <div class="pg-input-wrap">
+                <input id="booking-tanggal" name="tanggal_kunjungan" type="date"
+                       min="{{.TodayISO}}"
+                       value="{{.BookingForm.TanggalKunjungan}}"
+                       class="pg-input pg-input--has-trailing pg-input--date{{if index .FormErrors "tanggal_kunjungan"}} is-error{{end}}"
+                       required
+                       data-pg-input="tanggal_kunjungan"
+                       data-pg-helper="Pilih hari ini atau tanggal mendatang."
+                       aria-describedby="booking-tanggal-feedback"
+                       {{if index .FormErrors "tanggal_kunjungan"}}aria-invalid="true"{{end}}>
+                <span class="pg-input-icon pg-input-icon--trailing" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" stroke-width="2"/><path d="M16 2v4M8 2v4M3 10h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </span>
+              </div>
+              <p id="booking-tanggal-feedback" class="pg-field-feedback{{if index .FormErrors "tanggal_kunjungan"}} is-error{{end}}" aria-live="polite">
+                {{if index .FormErrors "tanggal_kunjungan"}}{{index .FormErrors "tanggal_kunjungan"}}{{else}}Pilih hari ini atau tanggal mendatang.{{end}}
+              </p>
+            </div>
+
+            <!-- Jumlah Tiket -->
+            <div class="pg-field">
+              <label for="booking-jumlah" class="pg-field-label">Jumlah tiket <span class="pg-required" aria-hidden="true">*</span></label>
+              <div class="pg-input-wrap">
+                <input id="booking-jumlah" name="jumlah_tiket" type="number" min="1" max="100" inputmode="numeric"
+                       value="{{if gt .BookingForm.JumlahTiket 0}}{{.BookingForm.JumlahTiket}}{{else}}1{{end}}"
+                       class="pg-input{{if index .FormErrors "jumlah_tiket"}} is-error{{end}}"
+                       placeholder="Masukkan jumlah tiket"
+                       required
+                       data-pg-input="jumlah_tiket"
+                       data-pg-helper="Minimal 1 tiket per pemesanan."
+                       aria-describedby="booking-jumlah-feedback"
+                       {{if index .FormErrors "jumlah_tiket"}}aria-invalid="true"{{end}}>
+              </div>
+              <p id="booking-jumlah-feedback" class="pg-field-feedback{{if index .FormErrors "jumlah_tiket"}} is-error{{end}}" aria-live="polite">
+                {{if index .FormErrors "jumlah_tiket"}}{{index .FormErrors "jumlah_tiket"}}{{else}}Minimal 1 tiket per pemesanan.{{end}}
+              </p>
+            </div>
+          </div>
+
+          <!-- Metode Pembayaran -->
+          <div class="pg-field">
+            <label for="booking-metode" class="pg-field-label">Metode pembayaran digital pilihan</label>
+            <select id="booking-metode" name="metode_pembayaran" class="pg-input">
+              <option value="QRIS" {{if eq .BookingForm.MetodePembayaran "QRIS"}}selected{{end}}>QRIS Resmi Pokdarwis Puncak Ratu</option>
+              <option value="DANA" {{if eq .BookingForm.MetodePembayaran "DANA"}}selected{{end}}>E-Wallet DANA</option>
+              <option value="OVO" {{if eq .BookingForm.MetodePembayaran "OVO"}}selected{{end}}>E-Wallet OVO</option>
+              <option value="GOPAY" {{if eq .BookingForm.MetodePembayaran "GOPAY"}}selected{{end}}>E-Wallet GoPay</option>
+              <option value="SHOPEEPAY" {{if eq .BookingForm.MetodePembayaran "SHOPEEPAY"}}selected{{end}}>E-Wallet ShopeePay</option>
+            </select>
+            <p class="pg-field-feedback">Instruksi QRIS dan nomor e-wallet akan ditampilkan pada halaman berikutnya.</p>
+          </div>
+
+          <!-- Catatan Opsional -->
+          <div class="pg-field">
+            <label for="booking-catatan" class="pg-field-label">Catatan kunjungan (opsional)</label>
+            <textarea id="booking-catatan" name="catatan" rows="3" class="pg-textarea" placeholder="Contoh: Rombongan keluarga, perkiraan tiba pukul 08.30 WIB.">{{.BookingForm.Catatan}}</textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ringkasan Pesanan Real-time -->
+      <aside class="pg-card pg-elevation-light pg-summary-sticky" aria-label="Ringkasan pesanan tiket">
+        <span class="pg-badge pg-badge--information" style="width: fit-content;">Ringkasan Pesanan</span>
+        <h2 class="type-h3">{{.Destination.NamaWisata}}</h2>
+
+        <div class="pg-flat-panel stack-3">
+          <div class="pg-summary-row">
+            <span class="text-secondary">Jenis Tiket</span>
+            <strong id="summary-ticket-type">Tiket Reguler</strong>
+          </div>
+          <div class="pg-summary-row">
+            <span class="text-secondary">Tanggal Kunjungan</span>
+            <strong id="summary-date">{{.BookingForm.TanggalKunjungan}}</strong>
+          </div>
+          <div class="pg-summary-row">
+            <span class="text-secondary">Harga Satuan</span>
+            <strong id="summary-unit-price">{{formatRupiah .Destination.HargaTiketReguler}}</strong>
+          </div>
+          <div class="pg-summary-row">
+            <span class="text-secondary">Jumlah Tiket</span>
+            <strong id="summary-qty">{{if gt .BookingForm.JumlahTiket 0}}{{.BookingForm.JumlahTiket}}{{else}}1{{end}} tiket</strong>
+          </div>
+          <hr class="pg-divider">
+          <div class="pg-summary-row">
+            <strong>Total Pembayaran</strong>
+            <strong id="summary-total" class="type-h3" style="color: var(--color-primary-700);">{{formatRupiah .Destination.HargaTiketReguler}}</strong>
+          </div>
+        </div>
+
+        <button type="submit" class="pg-btn pg-btn--primary pg-btn--full" data-pg-submit-loading="Menyimpan pesanan...">
+          Lanjut ke Pembayaran
+        </button>
+
+        <p class="type-caption text-secondary">
+          Status awal pesanan adalah <strong>Menunggu Bayar</strong>. Pembayaran diverifikasi langsung oleh pengelola Puncak Ratu.
+        </p>
+      </aside>
+    </form>
+  </div>
+</section>
+{{end}}

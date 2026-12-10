@@ -1,0 +1,290 @@
+{{define "content"}}
+<!-- 1. HERO SECTION (FR-01) -->
+<section id="informasi" class="hero">
+  <div class="container pg-hero-grid">
+    <div class="stack-6">
+      <div class="row-wrap">
+        <span class="pg-badge pg-badge--primary">Desa Tebul Barat · Pegantenan, Pamekasan</span>
+        <span class="pg-badge pg-badge--information">{{.Destination.JamOperasional}}</span>
+      </div>
+
+      <!-- Maksimal 1 H1 utama per halaman sesuai aturan tipografi Figma -->
+      <div class="stack-4">
+        <h1 class="type-display">Jelajahi Puncak Ratu</h1>
+        <p class="type-body-lg text-secondary">{{.Destination.Tagline}}</p>
+        <p class="type-body">{{.Destination.Deskripsi}}</p>
+      </div>
+
+      <div class="row-wrap">
+        <a href="/pesan" class="pg-btn pg-btn--primary">Pesan Tiket</a>
+        <a href="#lokasi" class="pg-btn pg-btn--outline">Lihat Lokasi Maps</a>
+        <a href="/cek-pesanan" class="pg-btn pg-btn--ghost">Cek E-Ticket</a>
+      </div>
+    </div>
+
+    <aside class="pg-card pg-elevation-light" aria-label="Ringkasan informasi kunjungan Puncak Ratu">
+      <div class="row-wrap" style="justify-content: space-between;">
+        <span class="pg-badge pg-badge--success">Buka Setiap Hari</span>
+        {{if gt .ReviewCount 0}}
+        <span class="pg-badge pg-badge--warning">★ {{formatFloat1 .ReviewAvg}} ({{.ReviewCount}} ulasan)</span>
+        {{end}}
+      </div>
+      <h2 class="type-h3">Ringkasan Kunjungan</h2>
+      <div class="pg-flat-panel stack-3">
+        <div class="pg-summary-row">
+          <span class="text-secondary">Tiket Reguler</span>
+          <strong>{{formatRupiah .Destination.HargaTiketReguler}} / orang</strong>
+        </div>
+        <div class="pg-summary-row">
+          <span class="text-secondary">Tiket Paket Keluarga</span>
+          <strong>{{formatRupiah .Destination.HargaTiketPaket}} / orang</strong>
+        </div>
+        <div class="pg-summary-row">
+          <span class="text-secondary">Jam Buka</span>
+          <strong>07.00 – 17.30 WIB</strong>
+        </div>
+        <div class="pg-summary-row">
+          <span class="text-secondary">Pembayaran</span>
+          <strong>QRIS &amp; E-Wallet</strong>
+        </div>
+      </div>
+      <a href="/pesan" class="pg-btn pg-btn--primary pg-btn--full">Pesan Tiket Sekarang</a>
+    </aside>
+  </div>
+</section>
+
+<!-- 2. HARGA TIKET & PEMBAYARAN TRANSPARAN (FR-02) -->
+<section id="tiket" class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="type-caption text-secondary">INFORMASI TIKET MASUK (FR-02)</span>
+      <h2 class="type-h2">Harga Tiket Transparan &amp; Terjangkau</h2>
+      <p class="type-body text-secondary">Pilih jenis tiket sesuai kebutuhan kunjungan Anda. Pemesanan online langsung memperoleh kode booking dan instruksi pembayaran digital resmi.</p>
+    </div>
+
+    <div class="grid-cards cols-2">
+      <article class="pg-card pg-elevation-light">
+        <div class="row-wrap" style="justify-content: space-between;">
+          <h3 class="type-h3">Tiket Masuk Reguler</h3>
+          <span class="pg-badge pg-badge--success">Tersedia Harian</span>
+        </div>
+        <div class="type-h1" style="color: var(--color-primary-700);">{{formatRupiah .Destination.HargaTiketReguler}} <span class="type-caption text-secondary">/ orang</span></div>
+        <p class="type-body text-secondary">Akses penuh ke panorama perbukitan Puncak Ratu, gardu pandang, area wisata keluarga, dan gazebo istirahat.</p>
+        <div class="pg-card-footer">
+          <a href="/pesan?tiket=REGULER" class="pg-btn pg-btn--outline">Pesan Tiket Reguler</a>
+        </div>
+      </article>
+
+      <article class="pg-card pg-elevation-light">
+        <div class="row-wrap" style="justify-content: space-between;">
+          <h3 class="type-h3">Tiket Paket Wisata</h3>
+          <span class="pg-badge pg-badge--primary">Pilihan Favorit</span>
+        </div>
+        <div class="type-h1" style="color: var(--color-primary-700);">{{formatRupiah .Destination.HargaTiketPaket}} <span class="type-caption text-secondary">/ orang</span></div>
+        <p class="type-body text-secondary">{{.Destination.KeteranganPaket}}</p>
+        <div class="pg-card-footer">
+          <a href="/pesan?tiket=PAKET" class="pg-btn pg-btn--primary">Pesan Tiket Paket</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 3. KATALOG FASILITAS, DAYA TARIK & UMKM + PENCARIAN & FILTER (FR-03) -->
+<section id="fasilitas" class="section" style="background-color: var(--color-neutral-0); border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle);">
+  <div class="container stack-6">
+    <div class="section-header" style="margin-bottom: var(--space-2);">
+      <span class="type-caption text-secondary">EKSPLORASI DAYA TARIK, FASILITAS &amp; UMKM (FR-03)</span>
+      <h2 class="type-h2">Pengalaman Dekat dengan Alam</h2>
+      <p class="type-body text-secondary">Cari atau saring daya tarik wisata, area istirahat, kuliner warga, dan produk UMKM sekitar Wisata Desa Puncak Ratu.</p>
+    </div>
+
+    <div class="pg-form-container stack-4">
+      <div class="pg-field">
+        <label for="cari-fasilitas" class="pg-field-label">Pencarian fasilitas &amp; daya tarik</label>
+        <div class="pg-input-wrap">
+          <span class="pg-input-icon pg-input-icon--leading" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </span>
+          <input id="cari-fasilitas" type="search" class="pg-input pg-input--has-leading" placeholder="Cari panorama bukit, gardu pandang, spot foto, kopi, atau batik..." data-pg-facility-search>
+        </div>
+      </div>
+
+      <div class="pg-filter-bar" role="group" aria-label="Filter kategori fasilitas wisata">
+        <button type="button" class="pg-filter-chip is-active" data-pg-filter="ALL">Semua</button>
+        <button type="button" class="pg-filter-chip" data-pg-filter="Panorama Perbukitan">Panorama Perbukitan</button>
+        <button type="button" class="pg-filter-chip" data-pg-filter="Gardu Pandang">Gardu Pandang</button>
+        <button type="button" class="pg-filter-chip" data-pg-filter="Spot Foto">Spot Foto</button>
+        <button type="button" class="pg-filter-chip" data-pg-filter="Wisata Keluarga">Wisata Keluarga</button>
+        <button type="button" class="pg-filter-chip" data-pg-filter="Area Istirahat">Area Istirahat</button>
+        <button type="button" class="pg-filter-chip" data-pg-filter="Kuliner &amp; UMKM Lokal">Kuliner &amp; UMKM Lokal</button>
+      </div>
+    </div>
+
+    <div class="grid-cards cols-3" data-pg-facility-grid>
+      {{range .Facilities}}
+      <article class="pg-card pg-elevation-light"
+               data-pg-facility-item
+               data-pg-group="{{facilityFilterGroup .}}"
+               data-pg-search="{{.Nama}} {{.Deskripsi}} {{categoryLabel .Kategori}} {{facilityFilterGroup .}}">
+        <div class="row-wrap" style="justify-content: space-between;">
+          <span class="pg-badge pg-badge--primary">{{facilityFilterGroup .}}</span>
+          <span class="tag">{{formatRupiah .HargaMulai}}</span>
+        </div>
+        <h3 class="type-h3">{{.Nama}}</h3>
+        <p class="type-body text-secondary">{{.Deskripsi}}</p>
+        <div class="type-caption text-secondary">Layanan: {{.JamLayanan}}</div>
+      </article>
+      {{end}}
+    </div>
+
+    <div class="pg-flat-panel stack-3" data-pg-facility-empty hidden>
+      <h3 class="type-h3">Fasilitas tidak ditemukan</h3>
+      <p class="type-body text-secondary">Coba gunakan kata kunci lain atau tampilkan semua kategori wisata Puncak Ratu.</p>
+      <div>
+        <button type="button" class="pg-btn pg-btn--outline" data-pg-filter-reset>Reset Pencarian</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. LOKASI & AKSES GOOGLE MAPS (FR-04) -->
+<section id="lokasi" class="section">
+  <div class="container stack-6">
+    <div class="section-header" style="margin-bottom: var(--space-2);">
+      <span class="type-caption text-secondary">LOKASI &amp; PANDUAN RUTE (FR-04)</span>
+      <h2 class="type-h2">Cara Menuju Wisata Desa Puncak Ratu</h2>
+      <p class="type-body text-secondary">Mudah dijangkau dengan kendaraan roda dua maupun roda empat dari pusat Kota Pamekasan melalui jalur Pegantenan.</p>
+    </div>
+
+    <div class="pg-location-grid">
+      <div class="pg-card pg-elevation-light">
+        <span class="pg-badge pg-badge--information">Koordinat: {{.Destination.Latitude}}, {{.Destination.Longitude}}</span>
+        <h3 class="type-h3">Alamat &amp; Panduan Rute</h3>
+        <p class="type-body">{{.Destination.Alamat}}</p>
+
+        <div class="pg-flat-panel stack-3">
+          <div class="stack-2">
+            <strong>1. Dari Pusat Kota Pamekasan (± 35–45 menit)</strong>
+            <span class="type-caption text-secondary">Arahkan kendaraan ke utara menuju Kecamatan Pegantenan, lalu ikuti papan penunjuk menuju Desa Tebul Barat.</span>
+          </div>
+          <div class="stack-2">
+            <strong>2. Akses &amp; Area Parkir</strong>
+            <span class="type-caption text-secondary">Jalan desa beraspal dan tersedia area parkir luas untuk motor, mobil pribadi, dan minibus rombongan.</span>
+          </div>
+          <div class="stack-2">
+            <strong>3. Bantuan Rute Langsung</strong>
+            <span class="type-caption text-secondary">Hubungi pengelola di {{.Destination.WhatsAppDisplay}} bila memerlukan panduan titik temu rombongan.</span>
+          </div>
+        </div>
+
+        <div class="row-wrap">
+          <a href="{{.Destination.GoogleMapsURL}}" target="_blank" rel="noopener noreferrer" class="pg-btn pg-btn--primary">
+            Buka Google Maps
+          </a>
+          <a href="https://wa.me/{{.Destination.WhatsAppNumber}}?text={{urlEscape "Halo Pengelola Wisata Puncak Ratu, mohon petunjuk rute menuju lokasi wisata."}}"
+             target="_blank" rel="noopener noreferrer" class="pg-btn pg-btn--outline">
+            Hubungi Pengelola
+          </a>
+        </div>
+      </div>
+
+      <div class="pg-map-frame">
+        <iframe
+          title="Peta Lokasi Wisata Desa Puncak Ratu, Desa Tebul Barat, Pegantenan, Pamekasan"
+          src="https://www.openstreetmap.org/export/embed.html?bbox=113.469167%2C-7.059722%2C113.509167%2C-7.019722&amp;layer=mapnik&amp;marker=-7.039722%2C113.489167"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. ULASAN PENGUNJUNG & FORMULIR KIRIM ULASAN (FR-10) -->
+<section id="ulasan" class="section" style="background-color: var(--color-neutral-0); border-top: 1px solid var(--border-subtle);">
+  <div class="container stack-6">
+    <div class="section-header" style="margin-bottom: var(--space-2);">
+      <div class="row-wrap">
+        <span class="type-caption text-secondary">ULASAN PELANGGAN (FR-10)</span>
+        {{if gt .ReviewCount 0}}
+        <span class="pg-badge pg-badge--warning">Rata-rata ★ {{formatFloat1 .ReviewAvg}} / 5 dari {{.ReviewCount}} ulasan</span>
+        {{end}}
+      </div>
+      <h2 class="type-h2">Cerita dari Pengunjung Puncak Ratu</h2>
+      <p class="type-body text-secondary">Sudah berkunjung ke Puncak Ratu? Bagikan pengalaman Anda untuk membantu calon wisatawan lainnya.</p>
+    </div>
+
+    {{if .FlashSuccess}}
+    <div class="alert alert-success" role="status">
+      <strong>Berhasil</strong>
+      <span>{{.FlashSuccess}}</span>
+    </div>
+    {{end}}
+
+    {{if .FlashError}}
+    <div class="alert alert-danger" role="alert">
+      <strong>Periksa kembali ulasan Anda</strong>
+      <span>{{.FlashError}}</span>
+    </div>
+    {{end}}
+
+    <div class="pg-review-layout">
+      <div class="stack-4">
+        {{range .Reviews}}
+        <article class="pg-card pg-elevation-light">
+          <div class="row-wrap" style="justify-content: space-between;">
+            <strong>{{.NamaWisatawan}}</strong>
+            <span class="pg-badge pg-badge--warning" aria-label="Rating {{.Rating}} dari 5">{{stars .Rating}} ({{.Rating}}/5)</span>
+          </div>
+          <p class="type-body text-secondary">{{.Komentar}}</p>
+          <div class="type-caption text-secondary">Tanggal kunjungan: {{.TanggalKunjungan}}</div>
+        </article>
+        {{end}}
+      </div>
+
+      <form action="/ulasan" method="post" class="pg-form-container stack-4" aria-label="Formulir kirim ulasan wisatawan">
+        <h3 class="type-h3">Tulis Ulasan Kunjungan</h3>
+        <p class="type-caption text-secondary">Ulasan Anda membantu pengelola dan Pokdarwis terus meningkatkan kualitas layanan wisata.</p>
+
+        <div class="pg-field">
+          <label for="ulasan-nama" class="pg-field-label">Nama Anda <span class="pg-required" aria-hidden="true">*</span></label>
+          <div class="pg-input-wrap">
+            <input id="ulasan-nama" name="nama_wisatawan" type="text" class="pg-input" placeholder="Masukkan nama Anda" required data-pg-input="nama_pengguna" data-pg-helper="Minimal 3 karakter." aria-describedby="ulasan-nama-feedback">
+          </div>
+          <p id="ulasan-nama-feedback" class="pg-field-feedback" aria-live="polite">Minimal 3 karakter.</p>
+        </div>
+
+        <fieldset class="pg-rating-fieldset">
+          <legend class="pg-field-label">Penilaian kunjungan (1–5 bintang) <span class="pg-required" aria-hidden="true">*</span></legend>
+          <div class="pg-rating-options">
+            <label class="pg-rating-pill"><input type="radio" name="rating" value="5" checked><span>★★★★★ (5)</span></label>
+            <label class="pg-rating-pill"><input type="radio" name="rating" value="4"><span>★★★★☆ (4)</span></label>
+            <label class="pg-rating-pill"><input type="radio" name="rating" value="3"><span>★★★☆☆ (3)</span></label>
+            <label class="pg-rating-pill"><input type="radio" name="rating" value="2"><span>★★☆☆☆ (2)</span></label>
+            <label class="pg-rating-pill"><input type="radio" name="rating" value="1"><span>★☆☆☆☆ (1)</span></label>
+          </div>
+        </fieldset>
+
+        <div class="pg-field">
+          <label for="ulasan-tanggal" class="pg-field-label">Tanggal kunjungan <span class="pg-required" aria-hidden="true">*</span></label>
+          <div class="pg-input-wrap">
+            <input id="ulasan-tanggal" name="tanggal_kunjungan" type="date" class="pg-input pg-input--has-trailing pg-input--date" value="{{.TodayISO}}" max="{{.TodayISO}}" required>
+            <span class="pg-input-icon pg-input-icon--trailing" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" stroke-width="2"/><path d="M16 2v4M8 2v4M3 10h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </span>
+          </div>
+        </div>
+
+        <div class="pg-field">
+          <label for="ulasan-komentar" class="pg-field-label">Ceritakan pengalaman Anda <span class="pg-required" aria-hidden="true">*</span></label>
+          <textarea id="ulasan-komentar" name="komentar" rows="4" class="pg-textarea" placeholder="Contoh: Pemandangan dari gardu pandang sangat sejuk, fasilitas bersih, dan petugas ramah..." minlength="10" required></textarea>
+          <p class="pg-field-feedback">Tulis minimal 10 karakter pengalaman kunjungan Anda.</p>
+        </div>
+
+        <button type="submit" class="pg-btn pg-btn--primary pg-btn--full">Kirim Ulasan</button>
+      </form>
+    </div>
+  </div>
+</section>
+{{end}}

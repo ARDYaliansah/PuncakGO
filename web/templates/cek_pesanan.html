@@ -1,0 +1,73 @@
+{{define "content"}}
+<section class="hero" style="padding-block: var(--space-10);">
+  <div class="container stack-3">
+    <span class="pg-badge pg-badge--primary" style="width: fit-content;">Layanan Mandiri Wisatawan</span>
+    <h1 class="type-h1">Cek Pesanan &amp; E-Ticket</h1>
+    <p class="type-body text-secondary">Masukkan kode booking (contoh: <code>PR-20261212-001</code>) atau nomor telepon yang digunakan saat pemesanan untuk melihat status dan E-Ticket Anda.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container stack-6">
+    <form action="/cek-pesanan" method="get" class="pg-form-container pg-lookup-form">
+      <div class="pg-field" style="flex: 1;">
+        <label for="cek-query" class="pg-field-label">Kode booking atau nomor telepon</label>
+        <div class="pg-input-wrap">
+          <span class="pg-input-icon pg-input-icon--leading" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </span>
+          <input id="cek-query" name="q" type="search" class="pg-input pg-input--has-leading"
+                 placeholder="Masukkan kode booking (PR-...) atau nomor telepon (08...)"
+                 value="{{.SearchQuery}}" required>
+        </div>
+      </div>
+      <div class="pg-lookup-submit">
+        <button type="submit" class="pg-btn pg-btn--primary">Cek Pesanan</button>
+      </div>
+    </form>
+
+    {{if .FlashError}}
+    <div class="alert alert-warning" role="status">
+      <strong>Data belum ditemukan</strong>
+      <span>{{.FlashError}}</span>
+    </div>
+    {{end}}
+
+    {{if .SearchResults}}
+    <div class="stack-4">
+      <h2 class="type-h3">Ditemukan {{len .SearchResults}} pesanan</h2>
+      <div class="pg-table-container">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Kode Booking</th>
+              <th>Nama Pemesan</th>
+              <th>Tanggal Kunjungan</th>
+              <th>Tiket &amp; Total</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{range .SearchResults}}
+            <tr>
+              <td><strong class="pg-code-mono">{{.KodeBooking}}</strong></td>
+              <td>{{.NamaLengkap}}</td>
+              <td>{{.TanggalKunjungan}}</td>
+              <td>{{.JenisTiket}} ({{.JumlahTiket}}x) · <strong>{{formatRupiah .TotalHarga}}</strong></td>
+              <td><span class="pg-badge {{statusBadgeClass .StatusPembayaran}}">{{statusLabel .StatusPembayaran}}</span></td>
+              <td>
+                <a href="/pembayaran/{{.KodeBooking}}" class="pg-btn pg-btn--outline">
+                  {{if hasETicket .StatusPembayaran}}Lihat E-Ticket{{else}}Bayar Sekarang{{end}}
+                </a>
+              </td>
+            </tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {{end}}
+  </div>
+</section>
+{{end}}

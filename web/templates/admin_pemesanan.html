@@ -1,0 +1,228 @@
+{{define "content"}}
+<section class="section" style="padding-block: var(--space-8);">
+  <div class="container stack-6">
+    <div class="row-wrap" style="justify-content: space-between;">
+      <div class="stack-2">
+        <span class="type-caption text-secondary">DASHBOARD PENGELOLA · FR-11</span>
+        <h1 class="type-h1">Manajemen Pemesanan Tiket</h1>
+        {{if .CurrentUser}}
+        <p class="type-body text-secondary">Masuk sebagai <strong>{{.CurrentUser.NamaLengkap}}</strong> ({{roleLabel .CurrentUser.Role}}).</p>
+        {{end}}
+      </div>
+      <a href="/admin/konten" class="pg-btn pg-btn--outline">Kelola Informasi &amp; Fasilitas</a>
+    </div>
+
+    {{if .FlashSuccess}}
+    <div class="alert alert-success" role="status">
+      <strong>Perubahan tersimpan</strong>
+      <span>{{.FlashSuccess}}</span>
+    </div>
+    {{end}}
+
+    {{if .FlashError}}
+    <div class="alert alert-danger" role="alert">
+      <strong>Terjadi kesalahan</strong>
+      <span>{{.FlashError}}</span>
+    </div>
+    {{end}}
+
+    <!-- Ringkasan Statistik (4 Kartu elevation.light) -->
+    <div class="pg-stats-grid">
+      <article class="pg-card pg-elevation-light">
+        <span class="type-caption text-secondary">Total Pesanan</span>
+        <div class="type-h1">{{.BookingStats.TotalPesanan}}</div>
+        <span class="pg-badge pg-badge--neutral" style="width: fit-content;">Menunggu bayar: {{.BookingStats.MenungguBayar}}</span>
+      </article>
+
+      <article class="pg-card pg-elevation-light">
+        <span class="type-caption text-secondary">Menunggu Verifikasi</span>
+        <div class="type-h1" style="color: var(--color-warning-800);">{{.BookingStats.MenungguVerifikasi}}</div>
+        <span class="pg-badge pg-badge--warning" style="width: fit-content;">Perlu diperiksa</span>
+      </article>
+
+      <article class="pg-card pg-elevation-light">
+        <span class="type-caption text-secondary">Terkonfirmasi</span>
+        <div class="type-h1" style="color: var(--color-success-800);">{{.BookingStats.Terkonfirmasi}}</div>
+        <span class="pg-badge pg-badge--success" style="width: fit-content;">Selesai: {{.BookingStats.Selesai}}</span>
+      </article>
+
+      <article class="pg-card pg-elevation-light">
+        <span class="type-caption text-secondary">Total Pengunjung</span>
+        <div class="type-h1" style="color: var(--color-primary-700);">{{.BookingStats.TotalPengunjung}}</div>
+        <span class="pg-badge pg-badge--primary" style="width: fit-content;">Tiket aktif terdaftar</span>
+      </article>
+    </div>
+
+    <!-- Pencarian & Filter Tanggal/Status -->
+    <form action="/admin/pemesanan" method="get" class="pg-form-container pg-filter-grid">
+      <div class="pg-field">
+        <label for="admin-q" class="pg-field-label">Cari kode booking / nama</label>
+        <div class="pg-input-wrap">
+          <span class="pg-input-icon pg-input-icon--leading" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </span>
+          <input id="admin-q" name="q" type="search" class="pg-input pg-input--has-leading" placeholder="Cari kode atau nama" value="{{.BookingFilter.Query}}">
+        </div>
+      </div>
+
+      <div class="pg-field">
+        <label for="admin-status" class="pg-field-label">Status pembayaran</label>
+        <select id="admin-status" name="status" class="pg-input">
+          <option value="ALL" {{if eq .BookingFilter.Status "ALL"}}selected{{end}}>Semua Status</option>
+          <option value="MENUNGGU_BAYAR" {{if eq .BookingFilter.Status "MENUNGGU_BAYAR"}}selected{{end}}>Menunggu Bayar</option>
+          <option value="MENUNGGU_VERIFIKASI" {{if eq .BookingFilter.Status "MENUNGGU_VERIFIKASI"}}selected{{end}}>Menunggu Verifikasi</option>
+          <option value="TERKONFIRMASI" {{if eq .BookingFilter.Status "TERKONFIRMASI"}}selected{{end}}>Terkonfirmasi</option>
+          <option value="SELESAI" {{if eq .BookingFilter.Status "SELESAI"}}selected{{end}}>Selesai</option>
+          <option value="DIBATALKAN" {{if eq .BookingFilter.Status "DIBATALKAN"}}selected{{end}}>Dibatalkan</option>
+        </select>
+      </div>
+
+      <div class="pg-field">
+        <label for="admin-tanggal" class="pg-field-label">Tanggal kunjungan</label>
+        <input id="admin-tanggal" name="tanggal" type="date" class="pg-input" value="{{.BookingFilter.Date}}">
+      </div>
+
+      <div class="row-wrap" style="align-self: end;">
+        <button type="submit" class="pg-btn pg-btn--primary">Terapkan Filter</button>
+        <a href="/admin/pemesanan" class="pg-btn pg-btn--ghost">Reset</a>
+      </div>
+    </form>
+
+    <!-- Tabel Daftar Pemesanan (border 1px neutral.200, radius.none) -->
+    {{if .AdminBookings}}
+    <div class="pg-table-container">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Kode Booking</th>
+            <th>Wisatawan</th>
+            <th>Tanggal Kunjungan</th>
+            <th>Tiket &amp; Total</th>
+            <th>Pembayaran</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{range .AdminBookings}}
+          <tr>
+            <td><strong class="pg-code-mono">{{.KodeBooking}}</strong></td>
+            <td>
+              <div class="stack-2" style="gap: 2px;">
+                <strong>{{.NamaLengkap}}</strong>
+                <span class="type-caption text-secondary">{{.NomorTelepon}} · {{.Email}}</span>
+              </div>
+            </td>
+            <td>{{.TanggalKunjungan}}</td>
+            <td>{{.JenisTiket}} ({{.JumlahTiket}}x)<br><strong>{{formatRupiah .TotalHarga}}</strong></td>
+            <td>
+              <span>{{.MetodePembayaran}}</span>
+              {{if .BuktiPembayaranURL}}
+              <br><span class="type-caption" style="color: var(--color-success-700); font-weight: 600;">Ada bukti bayar</span>
+              {{else}}
+              <br><span class="type-caption text-secondary">Belum unggah</span>
+              {{end}}
+            </td>
+            <td><span class="pg-badge {{statusBadgeClass .StatusPembayaran}}">{{statusLabel .StatusPembayaran}}</span></td>
+            <td>
+              <button type="button"
+                      class="pg-btn pg-btn--outline"
+                      data-pg-booking-detail
+                      data-kode="{{.KodeBooking}}"
+                      data-nama="{{.NamaLengkap}}"
+                      data-email="{{.Email}}"
+                      data-telepon="{{.NomorTelepon}}"
+                      data-tanggal="{{.TanggalKunjungan}}"
+                      data-jenis="{{.JenisTiket}}"
+                      data-jumlah="{{.JumlahTiket}}"
+                      data-total="{{formatRupiah .TotalHarga}}"
+                      data-metode="{{.MetodePembayaran}}"
+                      data-status="{{.StatusPembayaran}}"
+                      data-status-label="{{statusLabel .StatusPembayaran}}"
+                      data-bukti="{{.BuktiPembayaranURL}}"
+                      data-catatan="{{.Catatan}}">
+                Lihat Detail
+              </button>
+            </td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+    {{else}}
+    <div class="pg-flat-panel stack-2">
+      <h2 class="type-h3">Belum ada pemesanan yang cocok</h2>
+      <p class="type-body text-secondary">Coba ubah filter tanggal/status atau tampilkan seluruh pemesanan masuk.</p>
+    </div>
+    {{end}}
+  </div>
+</section>
+
+<!-- MODAL DETAIL PESANAN & VERIFIKASI BUKTI BAYAR (radius.xl, elevation.high) -->
+<div id="modal-booking-detail" class="pg-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-booking-detail-title" hidden>
+  <div class="pg-modal-dialog pg-elevation-high" style="max-width: 580px;" tabindex="-1">
+    <div class="pg-modal-header">
+      <div class="stack-2" style="gap: 4px;">
+        <span id="detail-status-badge" class="pg-badge pg-badge--information" style="width: fit-content;">Status</span>
+        <h2 id="modal-booking-detail-title" class="type-h3">Detail Pesanan <span id="detail-kode" class="pg-code-mono"></span></h2>
+      </div>
+      <button type="button" class="pg-modal-close-btn" data-pg-close-modal="modal-booking-detail" aria-label="Tutup dialog">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <div class="pg-flat-panel stack-2">
+      <div class="pg-summary-row"><span class="text-secondary">Nama Pemesan</span><strong id="detail-nama">-</strong></div>
+      <div class="pg-summary-row"><span class="text-secondary">Kontak</span><strong id="detail-kontak">-</strong></div>
+      <div class="pg-summary-row"><span class="text-secondary">Tanggal Kunjungan</span><strong id="detail-tanggal">-</strong></div>
+      <div class="pg-summary-row"><span class="text-secondary">Tiket &amp; Total</span><strong id="detail-tiket">-</strong></div>
+      <div class="pg-summary-row"><span class="text-secondary">Metode Pembayaran</span><strong id="detail-metode">-</strong></div>
+      <div class="pg-summary-row"><span class="text-secondary">Catatan</span><span id="detail-catatan" class="type-caption text-secondary">-</span></div>
+    </div>
+
+    <div class="pg-flat-panel stack-2">
+      <strong class="type-caption">Bukti Pembayaran</strong>
+      <div id="detail-bukti-wrap">
+        <span class="type-caption text-secondary">Belum ada bukti pembayaran yang diunggah wisatawan.</span>
+      </div>
+    </div>
+
+    <div class="pg-modal-footer" style="justify-content: space-between;">
+      <button type="button" id="detail-cancel-trigger" class="pg-btn pg-btn--danger">Batalkan Pesanan</button>
+
+      <div class="row-wrap">
+        <form id="form-confirm-booking" method="post" style="margin: 0;">
+          <input type="hidden" name="status" value="TERKONFIRMASI">
+          <button type="submit" class="pg-btn pg-btn--success">Terkonfirmasi</button>
+        </form>
+        <form id="form-complete-booking" method="post" style="margin: 0;">
+          <input type="hidden" name="status" value="SELESAI">
+          <button type="submit" class="pg-btn pg-btn--primary">Tandai Selesai</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL KONFIRMASI PEMBATALAN PESANAN (Wajib sebelum aksi danger) -->
+<div id="modal-confirm-cancel-booking" class="pg-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-confirm-cancel-booking-title" hidden>
+  <div class="pg-modal-dialog pg-elevation-high" tabindex="-1">
+    <div class="pg-modal-header">
+      <h2 id="modal-confirm-cancel-booking-title" class="type-h3">Konfirmasi Pembatalan Pesanan</h2>
+      <button type="button" class="pg-modal-close-btn" data-pg-close-modal="modal-confirm-cancel-booking" aria-label="Tutup dialog">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p class="type-body text-secondary">
+      Apakah Anda yakin ingin membatalkan pesanan <strong id="cancel-target-kode" class="pg-code-mono"></strong>? Status akan berubah menjadi <strong>Dibatalkan</strong>.
+    </p>
+    <div class="pg-modal-footer">
+      <button type="button" class="pg-btn pg-btn--outline pg-modal-close-trigger">Kembali</button>
+      <form id="form-cancel-booking" method="post" style="margin: 0;">
+        <input type="hidden" name="status" value="DIBATALKAN">
+        <button type="submit" class="pg-btn pg-btn--danger">Batalkan Pesanan</button>
+      </form>
+    </div>
+  </div>
+</div>
+{{end}}

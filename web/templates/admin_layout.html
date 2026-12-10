@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/app.css">
+  <link rel="stylesheet" href="/static/css/components.css">
+</head>
+<body>
+  <header class="pg-navbar pg-elevation-medium">
+    <div class="container pg-navbar-inner">
+      <a href="/admin/pemesanan" class="pg-brand" aria-label="Dashboard Pengelola PuncakGo">
+        <img src="/static/img/logo-puncakgo.svg" alt="Logo PuncakGo" width="36" height="36">
+        <div>
+          <div class="pg-brand-title">PuncakGo Admin</div>
+          <div class="pg-brand-subtitle">Pengelola Wisata &amp; Pokdarwis</div>
+        </div>
+      </a>
+
+      <nav aria-label="Navigasi dashboard pengelola">
+        <ul class="pg-nav-links">
+          <li><a href="/admin/pemesanan" class="pg-nav-link{{if eq .ActiveNav "admin-pemesanan"}} is-active{{end}}">Pemesanan Tiket</a></li>
+          <li><a href="/admin/konten" class="pg-nav-link{{if eq .ActiveNav "admin-konten"}} is-active{{end}}">Informasi &amp; Fasilitas</a></li>
+          <li><a href="/" class="pg-nav-link" target="_blank" rel="noopener noreferrer">Lihat Situs Publik</a></li>
+        </ul>
+      </nav>
+
+      <div class="pg-navbar-actions">
+        <div class="pg-navbar-cta">
+          <div class="row-wrap">
+            {{if .CurrentUser}}
+            <span class="pg-badge pg-badge--primary">{{roleLabel .CurrentUser.Role}}</span>
+            {{end}}
+            <form action="/admin/logout" method="post" style="margin: 0;">
+              <button type="submit" class="pg-btn pg-btn--outline">Keluar</button>
+            </form>
+          </div>
+        </div>
+        <button type="button" class="pg-nav-toggle" data-pg-nav-toggle="pg-admin-drawer" aria-expanded="false" aria-controls="pg-admin-drawer" aria-label="Buka menu dashboard">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="pg-admin-drawer" class="pg-mobile-drawer" hidden>
+      <div class="container pg-mobile-drawer-inner">
+        {{if .CurrentUser}}
+        <div class="row-wrap">
+          <strong>{{.CurrentUser.NamaLengkap}}</strong>
+          <span class="pg-badge pg-badge--primary">{{roleLabel .CurrentUser.Role}}</span>
+        </div>
+        {{end}}
+        <ul class="pg-mobile-nav-list">
+          <li><a href="/admin/pemesanan" class="pg-mobile-nav-link{{if eq .ActiveNav "admin-pemesanan"}} is-active{{end}}">Pemesanan Tiket</a></li>
+          <li><a href="/admin/konten" class="pg-mobile-nav-link{{if eq .ActiveNav "admin-konten"}} is-active{{end}}">Informasi &amp; Fasilitas</a></li>
+          <li><a href="/" class="pg-mobile-nav-link">Lihat Situs Publik</a></li>
+        </ul>
+        <form action="/admin/logout" method="post" style="margin: 0;">
+          <button type="submit" class="pg-btn pg-btn--outline pg-btn--full">Keluar</button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    {{template "content" .}}
+  </main>
+
+  <footer class="pg-footer">
+    <div class="container pg-footer-inner">
+      <span class="type-caption text-secondary">Dashboard Pengelola Wisata Desa Puncak Ratu · Desa Tebul Barat, Kec. Pegantenan, Kab. Pamekasan</span>
+      <span class="type-caption text-secondary">PuncakGo v{{.Version}}</span>
+    </div>
+  </footer>
+
+  <script src="/static/js/ui.js" defer></script>
+</body>
+</html>

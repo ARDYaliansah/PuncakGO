@@ -1,0 +1,180 @@
+/* ==========================================================================
+   PuncakGo Design System Tokens (Figma Fondasi v0.1)
+   Wisata Desa Puncak Ratu — Desa Tebul Barat, Kec. Pegantenan, Kab. Pamekasan
+   ========================================================================== */
+
+:root {
+  /* ------------------------------------------------------------------------
+     A. COLOR TOKENS (6 Keluarga + Neutral.0, WCAG AA >= 4.5:1)
+     ------------------------------------------------------------------------ */
+
+  /* Primary (Emerald) — Identitas merek, aksi utama, navigasi aktif */
+  --color-primary-50: #ECFDF5;
+  --color-primary-100: #D1FAE5;
+  --color-primary-200: #A7F3D0;
+  --color-primary-300: #6EE7B7;
+  --color-primary-400: #34D399;
+  --color-primary-500: #10B981;
+  --color-primary-600: #059669;
+  --color-primary-700: #047857; /* Action Primary */
+  --color-primary-800: #065F46;
+  --color-primary-900: #064E3B;
+
+  /* Success (Hijau Daun) — Umpan balik keberhasilan */
+  --color-success-50: #F0FDF4;
+  --color-success-100: #DCFCE7;
+  --color-success-200: #BBF7D0;
+  --color-success-300: #86EFAC;
+  --color-success-400: #4ADE80;
+  --color-success-500: #22C55E;
+  --color-success-600: #16A34A;
+  --color-success-700: #15803D;
+  --color-success-800: #166534;
+  --color-success-900: #14532D;
+
+  /* Warning — Peringatan yang perlu diperiksa */
+  --color-warning-50: #FFFBEB;
+  --color-warning-100: #FEF3C7;
+  --color-warning-200: #FDE68A;
+  --color-warning-300: #FCD34D;
+  --color-warning-400: #FBBF24;
+  --color-warning-500: #F59E0B;
+  --color-warning-600: #D97706;
+  --color-warning-700: #B45309;
+  --color-warning-800: #92400E;
+  --color-warning-900: #78350F;
+
+  /* Danger — Kesalahan, validasi isian, tindakan berisiko */
+  --color-danger-50: #FFF1F2;
+  --color-danger-100: #FFE4E6;
+  --color-danger-200: #FECDD3;
+  --color-danger-300: #FDA4AF;
+  --color-danger-400: #FB7185;
+  --color-danger-500: #F43F5E;
+  --color-danger-600: #E11D48;
+  --color-danger-700: #BE123C;
+  --color-danger-800: #9F1239;
+  --color-danger-900: #881337;
+
+  /* Information — Informasi kontekstual, bantuan, indikator fokus */
+  --color-information-50: #EFF6FF;
+  --color-information-100: #DBEAFE;
+  --color-information-200: #BFDBFE;
+  --color-information-300: #93C5FD;
+  --color-information-400: #60A5FA;
+  --color-information-500: #3B82F6;
+  --color-information-600: #2563EB;
+  --color-information-700: #1D4ED8; /* Focus Indicator */
+  --color-information-800: #1E40AF;
+  --color-information-900: #1E3A8A;
+
+  /* Neutral — Teks, garis pembatas, permukaan, struktur antarmuka */
+  --color-neutral-0: #FFFFFF;
+  --color-neutral-50: #F8FAFC;
+  --color-neutral-100: #F1F5F9;
+  --color-neutral-200: #E2E8F0;
+  --color-neutral-300: #CBD5E1;
+  --color-neutral-400: #94A3B8;
+  --color-neutral-500: #64748B; /* Garis input */
+  --color-neutral-600: #475569; /* Teks sekunder */
+  --color-neutral-700: #334155;
+  --color-neutral-800: #1E293B;
+  --color-neutral-900: #0F172A; /* Teks utama */
+
+  /* Pasangan Semantik (WCAG AA >= 4.5:1) */
+  --action-primary-text: var(--color-neutral-0);
+  --action-primary-bg: var(--color-primary-700);
+  --action-primary-bg-hover: var(--color-primary-800);
+  --action-primary-bg-active: var(--color-primary-900);
+
+  --feedback-success-text: var(--color-success-800);
+  --feedback-success-bg: var(--color-success-50);
+
+  --feedback-warning-text: var(--color-warning-800);
+  --feedback-warning-bg: var(--color-warning-50);
+
+  --feedback-danger-text: var(--color-danger-700);
+  --feedback-danger-bg: var(--color-danger-50);
+
+  --feedback-information-text: var(--color-information-700);
+  --feedback-information-bg: var(--color-information-50);
+
+  --text-primary: var(--color-neutral-900);
+  --text-secondary: var(--color-neutral-600);
+  --surface-page: var(--color-neutral-50);
+  --surface-card: var(--color-neutral-0);
+  --border-subtle: var(--color-neutral-200);
+  --border-input: var(--color-neutral-500);
+  --focus-ring: var(--color-information-700);
+
+  /* ------------------------------------------------------------------------
+     B. TYPOGRAPHY SCALE (Google Fonts "Inter")
+     ------------------------------------------------------------------------ */
+  --font-family-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  --type-display-size: 48px;
+  --type-display-lh: 56px;
+  --type-display-weight: 600;
+
+  --type-h1-size: 36px;
+  --type-h1-lh: 44px;
+  --type-h1-weight: 600;
+
+  --type-h2-size: 28px;
+  --type-h2-lh: 36px;
+  --type-h2-weight: 600;
+
+  --type-h3-size: 20px;
+  --type-h3-lh: 32px;
+  --type-h3-weight: 600;
+
+  --type-body-lg-size: 18px;
+  --type-body-lg-lh: 28px;
+  --type-body-lg-weight: 400;
+
+  --type-body-size: 16px;
+  --type-body-lh: 24px;
+  --type-body-weight: 400;
+
+  --type-caption-size: 12px;
+  --type-caption-lh: 16px;
+  --type-caption-weight: 400;
+
+  --type-button-size: 14px;
+  --type-button-lh: 20px;
+  --type-button-weight: 600;
+
+  /* ------------------------------------------------------------------------
+     C. SPACING SCALE (Basis 4px)
+     ------------------------------------------------------------------------ */
+  --space-0: 0px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+
+  /* ------------------------------------------------------------------------
+     D. BORDER RADIUS
+     ------------------------------------------------------------------------ */
+  --radius-none: 0px;   /* tabel / pemisah */
+  --radius-xs: 4px;     /* tag ringkas */
+  --radius-sm: 8px;     /* tombol & input */
+  --radius-md: 12px;    /* panel ringkas */
+  --radius-lg: 16px;    /* kartu informasi */
+  --radius-xl: 24px;    /* modal / dialog */
+  --radius-full: 999px; /* badge / avatar */
+
+  /* ------------------------------------------------------------------------
+     E. ELEVATION / BAYANGAN (Komponen 05 — neutral.900 #0F172A)
+     ------------------------------------------------------------------------ */
+  --elevation-light: 0 2px 8px 0 rgba(15, 23, 42, 0.06);
+  --elevation-medium: 0 8px 24px 0 rgba(15, 23, 42, 0.10);
+  --elevation-high: 0 24px 48px 0 rgba(15, 23, 42, 0.16);
+}

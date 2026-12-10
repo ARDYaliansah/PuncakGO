@@ -1,0 +1,81 @@
+{{define "pg_navbar"}}
+<header class="pg-navbar pg-elevation-medium no-print">
+  <div class="container pg-navbar-inner">
+    <a href="/" class="pg-brand" aria-label="Beranda PuncakGo">
+      <img src="/static/img/logo-puncakgo.svg" alt="Logo PuncakGo" width="36" height="36">
+      <div>
+        <div class="pg-brand-title">PuncakGo</div>
+        <div class="pg-brand-subtitle">Wisata Desa Puncak Ratu · Pamekasan</div>
+      </div>
+    </a>
+
+    <nav aria-label="Navigasi utama">
+      <ul class="pg-nav-links">
+        <li><a href="/#informasi" class="pg-nav-link{{if eq .ActiveNav "home"}} is-active{{end}}">Informasi Wisata</a></li>
+        <li><a href="/#fasilitas" class="pg-nav-link">Fasilitas &amp; UMKM</a></li>
+        <li><a href="/#lokasi" class="pg-nav-link">Lokasi</a></li>
+        <li><a href="/cek-pesanan" class="pg-nav-link{{if eq .ActiveNav "cek-pesanan"}} is-active{{end}}">Cek Pesanan</a></li>
+        <li><a href="/#ulasan" class="pg-nav-link">Ulasan</a></li>
+      </ul>
+    </nav>
+
+    <div class="pg-navbar-actions">
+      <div class="pg-navbar-cta">
+        <a href="/pesan" class="pg-btn pg-btn--primary">Pesan Tiket</a>
+      </div>
+      <button type="button" class="pg-nav-toggle" data-pg-nav-toggle="pg-mobile-drawer" aria-expanded="false" aria-controls="pg-mobile-drawer" aria-label="Buka menu navigasi">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="pg-mobile-drawer" class="pg-mobile-drawer" hidden>
+    <div class="container pg-mobile-drawer-inner">
+      <ul class="pg-mobile-nav-list">
+        <li><a href="/#informasi" class="pg-mobile-nav-link{{if eq .ActiveNav "home"}} is-active{{end}}">Informasi Wisata</a></li>
+        <li><a href="/#fasilitas" class="pg-mobile-nav-link">Fasilitas &amp; UMKM</a></li>
+        <li><a href="/#lokasi" class="pg-mobile-nav-link">Lokasi</a></li>
+        <li><a href="/cek-pesanan" class="pg-mobile-nav-link{{if eq .ActiveNav "cek-pesanan"}} is-active{{end}}">Cek Pesanan / E-Ticket</a></li>
+        <li><a href="/#ulasan" class="pg-mobile-nav-link">Ulasan Pengunjung</a></li>
+      </ul>
+      <a href="/pesan" class="pg-btn pg-btn--primary pg-btn--full">Pesan Tiket</a>
+    </div>
+  </div>
+</header>
+{{end}}
+
+{{define "pg_footer"}}
+<footer class="pg-footer no-print">
+  <div class="container pg-footer-inner">
+    <div class="stack-2">
+      <strong>{{.Destination.NamaWisata}}</strong>
+      <span class="type-caption text-secondary">{{.Destination.Alamat}}</span>
+    </div>
+    <div class="row-wrap type-caption text-secondary">
+      <a href="/cek-pesanan" class="pg-footer-link">Cek E-Ticket</a>
+      <span aria-hidden="true">·</span>
+      <a href="/admin/login" class="pg-footer-link">Portal Pengelola</a>
+      <span aria-hidden="true">·</span>
+      <a href="/ui-kit" class="pg-footer-link">Komponen UI</a>
+      <span aria-hidden="true">·</span>
+      <span>Instagram: {{.Destination.InstagramHandle}}</span>
+      <span aria-hidden="true">·</span>
+      <span>TikTok: {{.Destination.TikTokHandle}}</span>
+    </div>
+  </div>
+</footer>
+{{end}}
+
+{{define "pg_floating_whatsapp"}}
+<a href="https://wa.me/{{.Destination.WhatsAppNumber}}?text={{urlEscape .WhatsAppText}}"
+   target="_blank"
+   rel="noopener noreferrer"
+   class="pg-wa-fab pg-elevation-medium no-print"
+   aria-label="Hubungi Pengelola Wisata Puncak Ratu via WhatsApp Business">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="M20.5 11.8a8.5 8.5 0 0 1-12.5 7.5L3.5 20.5l1.3-4.3A8.5 8.5 0 1 1 20.5 11.8Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M9.5 9.2c.2-.4.4-.4.7-.4h.5c.2 0 .4.1.5.4l.7 1.6c.1.2.1.5-.1.7l-.5.6c.5.9 1.3 1.7 2.2 2.2l.6-.5c.2-.2.5-.2.7-.1l1.6.7c.3.1.4.3.4.5v.5c0 .3-.1.5-.4.7-.5.4-1.3.6-2.1.3-1.6-.6-3.7-2.2-4.7-4.7-.3-.8-.1-1.6.3-2.1Z" fill="currentColor"/>
+  </svg>
+  <span class="pg-wa-fab-label">Hubungi Pengelola</span>
+</a>
+{{end}}

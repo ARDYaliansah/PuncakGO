@@ -1,0 +1,197 @@
+{{define "content"}}
+<section class="hero no-print" style="padding-block: var(--space-10);">
+  <div class="container stack-3">
+    <div class="row-wrap">
+      <span class="pg-badge {{statusBadgeClass .Booking.StatusPembayaran}}">Status: {{statusLabel .Booking.StatusPembayaran}}</span>
+      <span class="pg-badge pg-badge--primary">Kode Booking: {{.Booking.KodeBooking}}</span>
+    </div>
+    <h1 class="type-h1">Pembayaran &amp; E-Ticket Digital</h1>
+    <p class="type-body text-secondary">Simpan kode booking Anda untuk mengecek status pesanan atau menunjukkan E-Ticket di loket masuk Wisata Desa Puncak Ratu.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container stack-6">
+    {{if .FlashSuccess}}
+    <div class="alert alert-success no-print" role="status">
+      <strong>Pembaruan Pesanan</strong>
+      <span>{{.FlashSuccess}}</span>
+    </div>
+    {{end}}
+
+    {{if .FlashError}}
+    <div class="alert alert-danger no-print" role="alert">
+      <strong>Kendala Unggahan</strong>
+      <span>{{.FlashError}}</span>
+    </div>
+    {{end}}
+
+    <!-- E-TICKET DIGITAL (Tampil saat MENUNGGU_VERIFIKASI / TERKONFIRMASI / SELESAI — FR-08) -->
+    {{if hasETicket .Booking.StatusPembayaran}}
+    <article id="eticket-card" class="pg-card pg-elevation-light pg-eticket">
+      <div class="pg-eticket-header">
+        <div class="row-wrap">
+          <img src="/static/img/logo-puncakgo.svg" alt="Logo PuncakGo" width="36" height="36">
+          <div>
+            <div class="type-h3">E-Ticket Wisata Desa Puncak Ratu</div>
+            <div class="type-caption text-secondary">{{.Destination.Alamat}}</div>
+          </div>
+        </div>
+        <span class="pg-badge {{statusBadgeClass .Booking.StatusPembayaran}}">{{statusLabel .Booking.StatusPembayaran}}</span>
+      </div>
+
+      <div class="pg-eticket-body">
+        <div class="pg-eticket-qr pg-flat-panel">
+          <img src="/api/bookings/{{.Booking.KodeBooking}}/qr.svg" alt="QR Code E-Ticket {{.Booking.KodeBooking}}" width="196" height="196">
+          <strong class="pg-code-mono">{{.Booking.KodeBooking}}</strong>
+          <span class="type-caption text-secondary">Tunjukkan QR ini di loket masuk</span>
+        </div>
+
+        <div class="pg-eticket-details stack-3">
+          <div class="pg-summary-row">
+            <span class="text-secondary">Kode Booking</span>
+            <strong class="pg-code-mono">{{.Booking.KodeBooking}}</strong>
+          </div>
+          <div class="pg-summary-row">
+            <span class="text-secondary">Nama Pemesan</span>
+            <strong>{{.Booking.NamaLengkap}}</strong>
+          </div>
+          <div class="pg-summary-row">
+            <span class="text-secondary">Email / Telepon</span>
+            <strong>{{.Booking.Email}} · {{.Booking.NomorTelepon}}</strong>
+          </div>
+          <div class="pg-summary-row">
+            <span class="text-secondary">Tanggal Kunjungan</span>
+            <strong>{{.Booking.TanggalKunjungan}}</strong>
+          </div>
+          <div class="pg-summary-row">
+            <span class="text-secondary">Jenis &amp; Jumlah Tiket</span>
+            <strong>{{.Booking.JenisTiket}} · {{.Booking.JumlahTiket}} Tiket</strong>
+          </div>
+          <div class="pg-summary-row">
+            <span class="text-secondary">Metode &amp; Total Bayar</span>
+            <strong>{{.Booking.MetodePembayaran}} · {{formatRupiah .Booking.TotalHarga}}</strong>
+          </div>
+          {{if .Booking.BuktiPembayaranURL}}
+          <div class="pg-summary-row no-print">
+            <span class="text-secondary">Bukti Pembayaran</span>
+            <a href="{{.Booking.BuktiPembayaranURL}}" target="_blank" rel="noopener noreferrer" class="pg-inline-link">Lihat Bukti Terunggah</a>
+          </div>
+          {{end}}
+        </div>
+      </div>
+
+      <div class="row-wrap no-print" style="padding-top: var(--space-2);">
+        <button type="button" class="pg-btn pg-btn--primary" onclick="window.print()">Cetak / Simpan E-Ticket</button>
+        <button type="button" class="pg-btn pg-btn--outline" data-pg-copy="{{.Booking.KodeBooking}}">Salin Kode Booking</button>
+        <a href="https://wa.me/{{.Destination.WhatsAppNumber}}?text={{urlEscape .WhatsAppText}}"
+           target="_blank" rel="noopener noreferrer" class="pg-btn pg-btn--ghost">
+          Kirim Konfirmasi ke WhatsApp
+        </a>
+      </div>
+    </article>
+    {{end}}
+
+    <!-- INSTRUKSI PEMBAYARAN DIGITAL & KONFIRMASI (FR-07) -->
+    <div class="pg-booking-layout no-print">
+      <div class="stack-6">
+        <div class="pg-card pg-elevation-light">
+          <div class="row-wrap" style="justify-content: space-between;">
+            <h2 class="type-h3">1. Instruksi Pembayaran Digital</h2>
+            <button type="button" class="pg-btn pg-btn--outline" data-pg-copy="{{.Booking.KodeBooking}}">Salin Kode: {{.Booking.KodeBooking}}</button>
+          </div>
+
+          <div class="pg-flat-panel pg-summary-row">
+            <div class="stack-2">
+              <span class="type-caption text-secondary">Total yang harus dibayar</span>
+              <strong class="type-h1" style="color: var(--color-primary-700);">{{formatRupiah .Booking.TotalHarga}}</strong>
+            </div>
+            <button type="button" class="pg-btn pg-btn--outline" data-pg-copy="{{.Booking.TotalHarga}}">Salin Nominal</button>
+          </div>
+
+          <div class="pg-qris-box pg-flat-panel">
+            <img src="{{.Destination.QRISImageURL}}" alt="QRIS Resmi {{.Destination.QRISMerchantName}}" width="180" height="180">
+            <div class="stack-2">
+              <span class="pg-badge pg-badge--primary" style="width: fit-content;">QRIS Resmi</span>
+              <strong>{{.Destination.QRISMerchantName}}</strong>
+              <p class="type-caption text-secondary">Pindai kode QRIS menggunakan aplikasi mobile banking atau e-wallet pilihan Anda, lalu masukkan nominal tepat sebesar {{formatRupiah .Booking.TotalHarga}}.</p>
+            </div>
+          </div>
+
+          <div class="stack-3">
+            <h3 class="type-h3">Pilihan Transfer E-Wallet</h3>
+            <div class="grid-cards cols-2">
+              {{range .Destination.EWalletAccounts}}
+              <div class="pg-flat-panel stack-3">
+                <div class="row-wrap" style="justify-content: space-between;">
+                  <strong>{{.Provider}}</strong>
+                  <span class="tag">{{.AccountNumber}}</span>
+                </div>
+                <span class="type-caption text-secondary">a.n. {{.AccountName}}</span>
+                <div>
+                  <button type="button" class="pg-btn pg-btn--outline pg-btn--full" data-pg-copy="{{.AccountNumber}}">Salin Nomor {{.Provider}}</button>
+                </div>
+              </div>
+              {{end}}
+            </div>
+          </div>
+
+          <div class="alert alert-information">
+            <strong>Langkah Pembayaran Singkat</strong>
+            <span>1) Lakukan pembayaran via QRIS atau salah satu e-wallet di atas. 2) Simpan tangkapan layar bukti bayar. 3) Unggah bukti bayar pada formulir konfirmasi di samping agar E-Ticket langsung diterbitkan. 4) Pengelola memverifikasi pembayaran Anda.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formulir Konfirmasi Pembayaran / Unggah Bukti Bayar -->
+      <aside class="stack-6">
+        <form action="/pembayaran/{{.Booking.KodeBooking}}/konfirmasi" method="post" enctype="multipart/form-data" class="pg-form-container stack-4">
+          <h2 class="type-h3">2. Konfirmasi &amp; Unggah Bukti Bayar</h2>
+          <p class="type-caption text-secondary">
+            {{if eq .Booking.StatusPembayaran "MENUNGGU_BAYAR"}}
+              Setelah membayar, kirim konfirmasi di bawah ini agar status berubah menjadi <strong>Menunggu Verifikasi</strong> dan E-Ticket Digital muncul.
+            {{else}}
+              Anda dapat memperbarui bukti pembayaran di bawah ini jika diperlukan.
+            {{end}}
+          </p>
+
+          <div class="pg-field">
+            <label for="pay-method" class="pg-field-label">Metode yang digunakan</label>
+            <select id="pay-method" name="metode_pembayaran" class="pg-input">
+              <option value="QRIS" {{if eq .Booking.MetodePembayaran "QRIS"}}selected{{end}}>QRIS</option>
+              <option value="DANA" {{if eq .Booking.MetodePembayaran "DANA"}}selected{{end}}>DANA</option>
+              <option value="OVO" {{if eq .Booking.MetodePembayaran "OVO"}}selected{{end}}>OVO</option>
+              <option value="GOPAY" {{if eq .Booking.MetodePembayaran "GOPAY"}}selected{{end}}>GoPay</option>
+              <option value="SHOPEEPAY" {{if eq .Booking.MetodePembayaran "SHOPEEPAY"}}selected{{end}}>ShopeePay</option>
+            </select>
+          </div>
+
+          <div class="pg-field">
+            <label for="pay-proof" class="pg-field-label">Unggah bukti pembayaran (JPG/PNG/WEBP, maks 5 MB)</label>
+            <input id="pay-proof" name="bukti_pembayaran" type="file" accept=".jpg,.jpeg,.png,.webp,image/*" class="pg-file-input">
+            <p class="pg-field-feedback">Disarankan melampirkan tangkapan layar bukti transfer untuk mempercepat verifikasi Pokdarwis.</p>
+          </div>
+
+          <button type="submit" class="pg-btn pg-btn--primary pg-btn--full" data-pg-submit-loading="Memproses pembayaran...">
+            Konfirmasi Pembayaran
+          </button>
+
+          <a href="/cek-pesanan?q={{.Booking.KodeBooking}}" class="pg-btn pg-btn--ghost pg-btn--full">
+            Cek Status Pesanan
+          </a>
+        </form>
+
+        <div class="pg-card pg-elevation-light">
+          <h3 class="type-h3">Ringkasan Data Pemesanan</h3>
+          <div class="pg-flat-panel stack-2">
+            <div class="pg-summary-row"><span class="text-secondary">Pemesan</span><strong>{{.Booking.NamaLengkap}}</strong></div>
+            <div class="pg-summary-row"><span class="text-secondary">Tanggal</span><strong>{{.Booking.TanggalKunjungan}}</strong></div>
+            <div class="pg-summary-row"><span class="text-secondary">Tiket</span><strong>{{.Booking.JenisTiket}} ({{.Booking.JumlahTiket}}x)</strong></div>
+            <div class="pg-summary-row"><span class="text-secondary">Total</span><strong>{{formatRupiah .Booking.TotalHarga}}</strong></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{{end}}
