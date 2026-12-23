@@ -1105,21 +1105,29 @@ func TestAdminEmailUpdateAndEnvSync(t *testing.T) {
 		t.Fatalf("email lama seharusnya tidak lagi aktif, status=%d", oldRec.Code)
 	}
 
-	// 3. Uji SyncPrimaryAdminFromEnv pada DB fresh hanya mengganti kredensial default
+	// 3. Uji SyncSeededAccountsFromEnv pada DB fresh mengganti kredensial default pengelola & pokdarwis
 	_, freshStore := setupTestApp(t)
 	ctx := context.Background()
-	if err := freshStore.SyncPrimaryAdminFromEnv(ctx, "ketua@contoh.id", "SandiEnv#2026"); err != nil {
-		t.Fatalf("SyncPrimaryAdminFromEnv gagal: %v", err)
+	if err := freshStore.SyncSeededAccountsFromEnv(ctx, "ketua@contoh.id", "SandiEnv#2026", "koor@contoh.id", "PokdarwisEnv#26"); err != nil {
+		t.Fatalf("SyncSeededAccountsFromEnv gagal: %v", err)
 	}
 	u, err := freshStore.FindUserByIdentifier(ctx, "ketua@contoh.id")
 	if err != nil {
-		t.Fatalf("user tidak tersinkron ke email env: %v", err)
+		t.Fatalf("user pengelola tidak tersinkron ke email env: %v", err)
 	}
 	if !auth.VerifyPassword(u.PasswordHash, "SandiEnv#2026") {
-		t.Fatalf("password tidak tersinkron ke nilai env")
+		t.Fatalf("password pengelola tidak tersinkron ke nilai env")
 	}
 
-	// Setelah sandi diubah manual, pemanggilan SyncPrimaryAdminFromEnv lagi tidak boleh menimpa
+	pk, err := freshStore.FindUserByIdentifier(ctx, "koor@contoh.id")
+	if err != nil {
+		t.Fatalf("user pokdarwis tidak tersinkron ke email env: %v", err)
+	}
+	if !auth.VerifyPassword(pk.PasswordHash, "PokdarwisEnv#26") {
+		t.Fatalf("password pokdarwis tidak tersinkron ke nilai env")
+	}
+
+	// Setelah sandi diubah manual, pemanggilan SyncSeededAccountsFromEnv lagi tidak boleh menimpa
 	customHash, err := auth.HashPassword("SandiKustom#99")
 	if err != nil {
 		t.Fatalf("HashPassword gagal: %v", err)
@@ -1127,11 +1135,11 @@ func TestAdminEmailUpdateAndEnvSync(t *testing.T) {
 	if err := freshStore.UpdateUserPassword(ctx, u.ID, customHash); err != nil {
 		t.Fatalf("UpdateUserPassword gagal: %v", err)
 	}
-	if err := freshStore.SyncPrimaryAdminFromEnv(ctx, "ketua@contoh.id", "SandiEnv#2026"); err != nil {
-		t.Fatalf("SyncPrimaryAdminFromEnv kedua gagal: %v", err)
+	if err := freshStore.SyncSeededAccountsFromEnv(ctx, "ketua@contoh.id", "SandiEnv#2026", "koor@contoh.id", "PokdarwisEnv#26"); err != nil {
+		t.Fatalf("SyncSeededAccountsFromEnv kedua gagal: %v", err)
 	}
 	uAfter, err := freshStore.FindUserByIdentifier(ctx, "ketua@contoh.id")
 	if err != nil || !auth.VerifyPassword(uAfter.PasswordHash, "SandiKustom#99") {
-		t.Fatalf("SyncPrimaryAdminFromEnv tidak boleh menimpa kata sandi kustom")
+		t.Fatalf("SyncSeededAccountsFromEnv tidak boleh menimpa kata sandi kustom")
 	}
 }

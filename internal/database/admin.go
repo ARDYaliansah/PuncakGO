@@ -547,40 +547,86 @@ func (s *Store) UpdateUserEmail(ctx context.Context, id int64, rawEmail string) 
 	return nil
 }
 
-// SyncPrimaryAdminFromEnv menyinkronkan email/kata sandi awal akun pengelola dari environment
-// hanya jika akun tersebut masih memakai kredensial seed bawaan, agar perubahan manual tetap aman.
-func (s *Store) SyncPrimaryAdminFromEnv(ctx context.Context, adminEmail, adminPassword string) error {
-	emailTrimmed := strings.ToLower(strings.TrimSpace(adminEmail))
-	if emailTrimmed == "" && adminPassword == "" {
+func (s *Store) syncSeededAccountFromEnv(
+	ctx context.Context,
+	username, defaultEmail, defaultPassword, targetEmail, targetPassword, envPrefix string,
+) error {
+	emailTrimmed := strings.ToLower(strings.TrimSpace(targetEmail))
+	if emailTrimmed == "" && targetPassword == "" {
 		return nil
 	}
 
-	user, err := s.FindUserByIdentifier(ctx, "pengelola")
+	user, err := s.FindUserByIdentifier(ctx, username)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil
 		}
-		return fmt.Errorf("muat akun pengelola utama: %w", err)
+		return fmt.Errorf("muat akun %s: %w", username, err)
 	}
 
-	if emailTrimmed != "" && strings.EqualFold(user.Email, "pengelola@puncakratu.id") && !strings.EqualFold(user.Email, emailTrimmed) {
+	if emailTrimmed != "" && strings.EqualFold(user.Email, defaultEmail) && !strings.EqualFold(user.Email, emailTrimmed) {
 		if err := s.UpdateUserEmail(ctx, user.ID, emailTrimmed); err != nil {
-			return fmt.Errorf("sinkronkan ADMIN_EMAIL: %w", err)
+			return fmt.Errorf("sinkronkan %s_EMAIL: %w", envPrefix, err)
 		}
 	}
 
-	if adminPassword != "" && auth.VerifyPassword(user.PasswordHash, "PuncakRatu#2026") {
-		if len([]rune(adminPassword)) < 8 {
-			return errors.New("ADMIN_PASSWORD minimal 8 karakter")
+	if targetPassword != "" && auth.VerifyPassword(user.PasswordHash, defaultPassword) {
+		if len([]rune(targetPassword)) < 8 {
+			return fmt.Errorf("%s_PASSWORD minimal 8 karakter", envPrefix)
 		}
-		hash, err := auth.HashPassword(adminPassword)
+		hash, err := auth.HashPassword(targetPassword)
 		if err != nil {
-			return fmt.Errorf("hash ADMIN_PASSWORD: %w", err)
+			return fmt.Errorf("hash %s_PASSWORD: %w", envPrefix, err)
 		}
 		if err := s.UpdateUserPassword(ctx, user.ID, hash); err != nil {
-			return fmt.Errorf("sinkronkan ADMIN_PASSWORD: %w", err)
+			return fmt.Errorf("sinkronkan %s_PASSWORD: %w", envPrefix, err)
 		}
 	}
 
+	return nil
+}
+
+// SyncPrimaryAdminFromEnv menyinkronkan email/kata sandi awal akun pengelola dari environment
+// hanya jika akun tersebut masih memakai kredensial seed bawaan, agar perubahan manual tetap aman.
+func (s *Store) SyncPrimaryAdminFromEnv(ctx context.Context, adminEmail, adminPassword string) error {
+	return s.syncSeededAccountFromEnv(
+		ctx,
+		"pengelola",
+		"pengelola@puncakratu.id",
+		"PuncakRatu#2026",
+		adminEmail,
+		adminPassword,
+		"ADMIN",
+	)
+}
+
+// SyncSeededAccountsFromEnv menyinkronkan kredensial akun bawaan Pengelola dan Pokdarwis dari environment
+// hanya jika masing-masing akun masih memakai nilai seed awal.
+func (s *Store) SyncSeededAccountsFromEnv(ctx context.Context, adminEmail, adminPassword, pokdarwisEmail, pokdarwisPassword string) error {
+	accounts := []struct {
+		username    string
+		defaultMail string
+		defaultPass string
+		targetMail  string
+		targetPass  string
+		envPrefix   string
+	}{
+		{"pengelola", "pengelola@puncakratu.id", "PuncakRatu#2026", adminEmail, adminPassword, "ADMIN"},
+		{"pokdarwis", "pokdarwis@puncakratu.id", "Pokdarwis#2026", pokdarwisEmail, pokdarwisPassword, "POKDARWIS"},
+	}
+
+	for _, acc := range accounts {
+		if err := s.syncSeededAccountFromEnv(
+			ctx,
+			acc.username,
+			acc.defaultMail,
+			acc.defaultPass,
+			acc.targetMail,
+			acc.targetPass,
+			acc.envPrefix,
+		); err != nil {
+			return err
+		}
+	}
 	return nil
 }

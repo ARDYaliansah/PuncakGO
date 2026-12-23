@@ -128,7 +128,7 @@ func serve(cfg config.Config) error {
 	if err := store.Seed(ctx); err != nil {
 		return fmt.Errorf("seed otomatis gagal: %w", err)
 	}
-	if err := store.SyncPrimaryAdminFromEnv(ctx, cfg.AdminEmail, cfg.AdminPassword); err != nil {
+	if err := store.SyncSeededAccountsFromEnv(ctx, cfg.AdminEmail, cfg.AdminPassword, cfg.PokdarwisEmail, cfg.PokdarwisPassword); err != nil {
 		return fmt.Errorf("sinkronisasi akun admin gagal: %w", err)
 	}
 

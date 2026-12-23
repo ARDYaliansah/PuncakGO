@@ -15,8 +15,10 @@ type Config struct {
 	MigrationsDir string
 	AppEnv        string
 	CookieSecure  bool
-	AdminEmail    string
-	AdminPassword string
+	AdminEmail        string
+	AdminPassword     string
+	PokdarwisEmail    string
+	PokdarwisPassword string
 }
 
 // IsProduction mengembalikan true jika APP_ENV diset ke production.
@@ -62,13 +64,15 @@ func Load() Config {
 		strings.EqualFold(strings.TrimSpace(os.Getenv("COOKIE_SECURE")), "1")
 
 	return Config{
-		Address:       addr,
-		DBPath:        dbPath,
-		SessionSecret: secret,
-		MigrationsDir: migrationsDir,
-		AppEnv:        appEnv,
-		CookieSecure:  cookieSecure,
-		AdminEmail:    strings.TrimSpace(os.Getenv("ADMIN_EMAIL")),
-		AdminPassword: os.Getenv("ADMIN_PASSWORD"),
+		Address:           addr,
+		DBPath:            dbPath,
+		SessionSecret:     secret,
+		MigrationsDir:     migrationsDir,
+		AppEnv:            appEnv,
+		CookieSecure:      cookieSecure,
+		AdminEmail:        strings.TrimSpace(os.Getenv("ADMIN_EMAIL")),
+		AdminPassword:     os.Getenv("ADMIN_PASSWORD"),
+		PokdarwisEmail:    strings.TrimSpace(os.Getenv("POKDARWIS_EMAIL")),
+		PokdarwisPassword: os.Getenv("POKDARWIS_PASSWORD"),
 	}
 }
