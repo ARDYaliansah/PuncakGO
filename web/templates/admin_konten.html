@@ -163,6 +163,26 @@
   </div>
 </form>
 
+<!-- 1B. UNGGAH GAMBAR QRIS RESMI POKDARWIS -->
+<form action="/admin/konten/qris" method="post" enctype="multipart/form-data" class="pg-form-container stack-4">
+  <div class="stack-2">
+    <h2 class="type-h3">Gambar QRIS Resmi Pokdarwis</h2>
+    <p class="type-caption text-secondary">Unggah gambar QRIS asli milik Wisata Desa Puncak Ratu (format JPG, PNG, atau WEBP, maks 5 MB) agar langsung tampil pada halaman pembayaran wisatawan.</p>
+  </div>
+  <div class="pg-qris-box pg-flat-panel">
+    <img src="{{.Destination.QRISImageURL}}" alt="Pratinjau QRIS {{.Destination.QRISMerchantName}}" width="140" height="140" style="border-radius: var(--radius-sm); border: 1px solid var(--color-neutral-200); object-fit: contain; background: #fff;">
+    <div class="stack-3" style="flex: 1; width: 100%;">
+      <div class="pg-field">
+        <label for="qris-file" class="pg-field-label">Pilih gambar QRIS baru (JPG/PNG/WEBP)</label>
+        <input id="qris-file" name="qris_image" type="file" accept=".jpg,.jpeg,.png,.webp,image/*" class="pg-file-input" required>
+      </div>
+      <div>
+        <button type="submit" class="pg-btn pg-btn--outline">Perbarui Gambar QRIS</button>
+      </div>
+    </div>
+  </div>
+</form>
+
 <!-- 2. CRUD FASILITAS, DAYA TARIK & KATALOG UMKM LOKAL -->
 <div id="daftar-fasilitas" class="stack-6">
   <form action="/admin/konten/fasilitas" method="post" class="pg-form-container stack-4">

@@ -1,6 +1,11 @@
 package config
 
-import "os"
+import (
+	"os"
+	"strings"
+)
+
+const DefaultDevSecret = "puncakgo-dev-secret-ganti-di-produksi"
 
 // Config menyimpan konfigurasi runtime aplikasi PuncakGo.
 type Config struct {
@@ -8,6 +13,18 @@ type Config struct {
 	DBPath        string
 	SessionSecret string
 	MigrationsDir string
+	AppEnv        string
+	CookieSecure  bool
+}
+
+// IsProduction mengembalikan true jika APP_ENV diset ke production.
+func (c Config) IsProduction() bool {
+	return strings.EqualFold(strings.TrimSpace(c.AppEnv), "production")
+}
+
+// IsDefaultSecret mengembalikan true jika SESSION_SECRET masih memakai nilai bawaan dev.
+func (c Config) IsDefaultSecret() bool {
+	return strings.TrimSpace(c.SessionSecret) == "" || c.SessionSecret == DefaultDevSecret
 }
 
 // Load memuat konfigurasi dari variabel lingkungan dengan nilai bawaan yang aman untuk pengembangan.
@@ -26,7 +43,7 @@ func Load() Config {
 
 	secret := os.Getenv("SESSION_SECRET")
 	if secret == "" {
-		secret = "puncakgo-dev-secret-ganti-di-produksi"
+		secret = DefaultDevSecret
 	}
 
 	migrationsDir := os.Getenv("MIGRATIONS_DIR")
@@ -34,10 +51,20 @@ func Load() Config {
 		migrationsDir = "db/migrations"
 	}
 
+	appEnv := strings.TrimSpace(os.Getenv("APP_ENV"))
+	if appEnv == "" {
+		appEnv = "development"
+	}
+
+	cookieSecure := strings.EqualFold(strings.TrimSpace(os.Getenv("COOKIE_SECURE")), "true") ||
+		strings.EqualFold(strings.TrimSpace(os.Getenv("COOKIE_SECURE")), "1")
+
 	return Config{
 		Address:       addr,
 		DBPath:        dbPath,
 		SessionSecret: secret,
 		MigrationsDir: migrationsDir,
+		AppEnv:        appEnv,
+		CookieSecure:  cookieSecure,
 	}
 }

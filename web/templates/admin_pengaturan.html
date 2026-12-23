@@ -13,6 +13,71 @@
   </div>
 </section>
 
+{{if .FlashSuccess}}
+<div class="alert alert-success" role="status">
+  <strong>Perubahan tersimpan</strong>
+  <span>{{.FlashSuccess}}</span>
+</div>
+{{end}}
+
+{{if .FlashError}}
+<div class="alert alert-danger" role="alert">
+  <strong>Periksa kembali data Anda</strong>
+  <span>{{.FlashError}}</span>
+</div>
+{{end}}
+
+{{if .ConfigWarning}}
+<div class="alert alert-warning" role="status">
+  <strong>Catatan Konfigurasi Produksi</strong>
+  <span>{{.ConfigWarning}}</span>
+</div>
+{{end}}
+
+<form action="/admin/pengaturan/password" method="post" class="pg-form-container stack-4">
+  <div class="stack-2">
+    <h2 class="type-h3">Ubah Kata Sandi Akun Aktif</h2>
+    <p class="type-caption text-secondary">Segera ganti kata sandi bawaan sebelum mengoperasikan PuncakGo secara publik.</p>
+  </div>
+
+  <div class="grid-cards cols-3">
+    <div class="pg-field">
+      <label for="pw-current" class="pg-field-label">Kata sandi saat ini <span class="pg-required" aria-hidden="true">*</span></label>
+      <div class="pg-input-wrap">
+        <input id="pw-current" name="current_password" type="password" class="pg-input pg-input--has-trailing" placeholder="Kata sandi saat ini" required>
+        <button type="button" class="pg-input-action" data-pg-toggle-password="pw-current" aria-label="Tampilkan kata sandi" aria-pressed="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="pg-field">
+      <label for="pw-new" class="pg-field-label">Kata sandi baru <span class="pg-required" aria-hidden="true">*</span></label>
+      <div class="pg-input-wrap">
+        <input id="pw-new" name="new_password" type="password" class="pg-input pg-input--has-trailing" placeholder="Minimal 8 karakter" required data-pg-input="kata_sandi" data-pg-helper="Minimal 8 karakter." aria-describedby="pw-new-feedback">
+        <button type="button" class="pg-input-action" data-pg-toggle-password="pw-new" aria-label="Tampilkan kata sandi" aria-pressed="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+      </div>
+      <p id="pw-new-feedback" class="pg-field-feedback" aria-live="polite">Minimal 8 karakter.</p>
+    </div>
+
+    <div class="pg-field">
+      <label for="pw-confirm" class="pg-field-label">Konfirmasi kata sandi baru <span class="pg-required" aria-hidden="true">*</span></label>
+      <div class="pg-input-wrap">
+        <input id="pw-confirm" name="confirm_password" type="password" class="pg-input pg-input--has-trailing" placeholder="Ulangi kata sandi baru" required>
+        <button type="button" class="pg-input-action" data-pg-toggle-password="pw-confirm" aria-label="Tampilkan kata sandi" aria-pressed="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <button type="submit" class="pg-btn pg-btn--primary">Simpan Kata Sandi Baru</button>
+  </div>
+</form>
+
 <div class="grid-cards cols-2">
   <article class="pg-card pg-elevation-light">
     <div class="pg-card-meta"><span>Kanal pembayaran resmi</span></div>

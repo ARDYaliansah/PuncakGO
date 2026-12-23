@@ -1,0 +1,12 @@
+.git
+.gitignore
+*.exe
+*.db
+*.db-wal
+*.db-shm
+data/
+docs/
+node_modules/
+.env
+.env.*
+main_test.go

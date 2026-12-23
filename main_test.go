@@ -8,12 +8,14 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
 	"puncakGO/internal/auth"
+	"puncakGO/internal/config"
 	"puncakGO/internal/database"
 	"puncakGO/internal/handlers"
 	"puncakGO/internal/models"
@@ -908,5 +910,145 @@ func TestAdminWorkspaceRoutesPaginationCSVVisitorsAndReviews(t *testing.T) {
 	router.ServeHTTP(pubRestored, httptest.NewRequest(http.MethodGet, "/", nil))
 	if !strings.Contains(pubRestored.Body.String(), target.Komentar) {
 		t.Errorf("ulasan yang diaktifkan kembali belum tampil di beranda publik")
+	}
+}
+
+func TestAdminChangePasswordAndQRISUpload(t *testing.T) {
+	app, store := setupTestApp(t)
+	router := app.Routes()
+	cookies := loginAdminHelper(t, router, "pengelola", "PuncakRatu#2026")
+
+	// 1. Tolak kata sandi saat ini yang salah
+	wrongPw := url.Values{
+		"current_password": {"SalahBanget"},
+		"new_password":     {"RatuBaru#2026"},
+		"confirm_password": {"RatuBaru#2026"},
+	}
+	wrongReq := httptest.NewRequest(http.MethodPost, "/admin/pengaturan/password", strings.NewReader(wrongPw.Encode()))
+	wrongReq.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	for _, c := range cookies {
+		wrongReq.AddCookie(c)
+	}
+	wrongRec := httptest.NewRecorder()
+	router.ServeHTTP(wrongRec, wrongReq)
+	if !strings.Contains(wrongRec.Header().Get("Location"), "galat=") {
+		t.Fatalf("ubah kata sandi salah harus mengirim galat, loc=%q", wrongRec.Header().Get("Location"))
+	}
+
+	// 2. Ubah kata sandi yang valid -> sandi lama gagal, sandi baru berhasil login
+	validPw := url.Values{
+		"current_password": {"PuncakRatu#2026"},
+		"new_password":     {"RatuBaru#2026"},
+		"confirm_password": {"RatuBaru#2026"},
+	}
+	okReq := httptest.NewRequest(http.MethodPost, "/admin/pengaturan/password", strings.NewReader(validPw.Encode()))
+	okReq.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	for _, c := range cookies {
+		okReq.AddCookie(c)
+	}
+	okRec := httptest.NewRecorder()
+	router.ServeHTTP(okRec, okReq)
+	if !strings.Contains(okRec.Header().Get("Location"), "sukses=") {
+		t.Fatalf("ubah kata sandi valid gagal: loc=%q", okRec.Header().Get("Location"))
+	}
+
+	oldLoginForm := url.Values{"identifier": {"pengelola"}, "password": {"PuncakRatu#2026"}}
+	oldLoginReq := httptest.NewRequest(http.MethodPost, "/admin/login", strings.NewReader(oldLoginForm.Encode()))
+	oldLoginReq.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	oldLoginRec := httptest.NewRecorder()
+	router.ServeHTTP(oldLoginRec, oldLoginReq)
+	if oldLoginRec.Code != http.StatusUnauthorized {
+		t.Fatalf("kata sandi lama seharusnya tidak lagi berlaku (status=%d)", oldLoginRec.Code)
+	}
+
+	_ = loginAdminHelper(t, router, "pengelola", "RatuBaru#2026")
+
+	// 3. Tolak file non-gambar untuk QRIS resmi
+	var badBuf bytes.Buffer
+	badMW := multipart.NewWriter(&badBuf)
+	badFW, _ := badMW.CreateFormFile("qris_image", "malicious.svg")
+	_, _ = badFW.Write([]byte("<svg></svg>"))
+	_ = badMW.Close()
+
+	badQRISReq := httptest.NewRequest(http.MethodPost, "/admin/konten/qris", &badBuf)
+	badQRISReq.Header.Set("Content-Type", badMW.FormDataContentType())
+	for _, c := range cookies {
+		badQRISReq.AddCookie(c)
+	}
+	badQRISRec := httptest.NewRecorder()
+	router.ServeHTTP(badQRISRec, badQRISReq)
+	if !strings.Contains(badQRISRec.Header().Get("Location"), "galat=") {
+		t.Fatalf("unggah ekstensi SVG untuk QRIS harus ditolak")
+	}
+
+	// 4. Unggah QRIS PNG resmi -> langsung tayang di halaman pembayaran & dapat diakses via /uploads/
+	var qrisBuf bytes.Buffer
+	qrisMW := multipart.NewWriter(&qrisBuf)
+	qrisFW, _ := qrisMW.CreateFormFile("qris_image", "qris-pokdarwis.png")
+	_, _ = qrisFW.Write([]byte("\x89PNG\r\n\x1a\nfake-qris-png"))
+	_ = qrisMW.Close()
+
+	qrisReq := httptest.NewRequest(http.MethodPost, "/admin/konten/qris", &qrisBuf)
+	qrisReq.Header.Set("Content-Type", qrisMW.FormDataContentType())
+	for _, c := range cookies {
+		qrisReq.AddCookie(c)
+	}
+	qrisRec := httptest.NewRecorder()
+	router.ServeHTTP(qrisRec, qrisReq)
+	if !strings.Contains(qrisRec.Header().Get("Location"), "sukses=") {
+		t.Fatalf("unggah QRIS PNG resmi gagal: loc=%q", qrisRec.Header().Get("Location"))
+	}
+
+	dest, err := store.GetDestinationInfo(context.Background())
+	if err != nil || !strings.HasPrefix(dest.QRISImageURL, "/uploads/qris-resmi-") {
+		t.Fatalf("qris_image_url tidak tersimpan: %v", dest)
+	}
+
+	payRec := httptest.NewRecorder()
+	router.ServeHTTP(payRec, httptest.NewRequest(http.MethodGet, "/pembayaran/PR-20261212-001", nil))
+	if !strings.Contains(payRec.Body.String(), dest.QRISImageURL) {
+		t.Errorf("halaman pembayaran belum memakai gambar QRIS terbaru %q", dest.QRISImageURL)
+	}
+
+	imgRec := httptest.NewRecorder()
+	router.ServeHTTP(imgRec, httptest.NewRequest(http.MethodGet, dest.QRISImageURL, nil))
+	if imgRec.Code != http.StatusOK {
+		t.Errorf("GET %s = %d, harap 200", dest.QRISImageURL, imgRec.Code)
+	}
+}
+
+func TestDatabaseBackupAndProductionConfigGuard(t *testing.T) {
+	_, store := setupTestApp(t)
+
+	// 1. Uji backup database konsisten (VACUUM INTO)
+	backupPath := filepath.Join(t.TempDir(), "backup", "puncakgo-test.db")
+	if err := store.BackupTo(context.Background(), backupPath); err != nil {
+		t.Fatalf("BackupTo gagal: %v", err)
+	}
+	info, err := os.Stat(backupPath)
+	if err != nil || info.Size() == 0 {
+		t.Fatalf("file backup tidak terbentuk dengan benar: %v", err)
+	}
+
+	backupStore, err := database.Open(backupPath)
+	if err != nil {
+		t.Fatalf("gagal membuka file backup: %v", err)
+	}
+	defer backupStore.Close()
+	counts, err := backupStore.TableCounts(context.Background())
+	if err != nil || counts["bookings"] != 4 {
+		t.Fatalf("isi backup tidak lengkap: counts=%v err=%v", counts, err)
+	}
+
+	// 2. Uji proteksi APP_ENV=production menolak SESSION_SECRET dev bawaan
+	err = serve(config.Config{
+		Address:       "127.0.0.1:0",
+		DBPath:        filepath.Join(t.TempDir(), "prod.db"),
+		SessionSecret: config.DefaultDevSecret,
+		MigrationsDir: "db/migrations",
+		AppEnv:        "production",
+	})
+	if err == nil || !strings.Contains(err.Error(), "SESSION_SECRET") {
+		t.Fatalf("serve di mode production dengan dev secret harus ditolak, got err=%v", err)
 	}
 }

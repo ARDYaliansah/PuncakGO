@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"puncakGO/internal/auth"
+	"puncakGO/internal/config"
 	"puncakGO/internal/database"
 	"puncakGO/internal/models"
 )
@@ -517,6 +518,12 @@ func (a *App) AdminSettingsPage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	cfg := config.Load()
+	var configWarning string
+	if cfg.IsDefaultSecret() {
+		configWarning = "SESSION_SECRET masih menggunakan nilai pengembangan bawaan. Tetapkan SESSION_SECRET di environment server produksi."
+	}
+
 	a.renderAdminPage(w, "admin_pengaturan", PageData{
 		Title:     "Pengaturan Sistem — Pengelola PuncakGo",
 		ActiveNav: "admin-pengaturan",
@@ -524,11 +531,94 @@ func (a *App) AdminSettingsPage(w http.ResponseWriter, r *http.Request) {
 			{Label: "Ringkasan", Href: "/admin/ringkasan"},
 			{Label: "Pengaturan"},
 		},
-		Destination: dest,
-		AdminUsers:  users,
-		CurrentUser: auth.UserFromContext(ctx),
-		Version:     a.Version,
+		Destination:   dest,
+		AdminUsers:    users,
+		ConfigWarning: configWarning,
+		FlashSuccess:  r.URL.Query().Get("sukses"),
+		FlashError:    r.URL.Query().Get("galat"),
+		CurrentUser:   auth.UserFromContext(ctx),
+		Version:       a.Version,
 	})
+}
+
+// AdminUpdatePassword memproses perubahan kata sandi akun Pengelola Wisata / Pokdarwis yang sedang masuk.
+func (a *App) AdminUpdatePassword(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	sessionUser := auth.UserFromContext(ctx)
+	if sessionUser == nil {
+		http.Redirect(w, r, "/admin/login", http.StatusSeeOther)
+		return
+	}
+
+	if err := r.ParseForm(); err != nil {
+		http.Redirect(w, r, "/admin/pengaturan?galat="+url.QueryEscape("Formulir ubah kata sandi tidak valid."), http.StatusSeeOther)
+		return
+	}
+
+	currentPw := r.FormValue("current_password")
+	newPw := r.FormValue("new_password")
+	confirmPw := r.FormValue("confirm_password")
+
+	if len([]rune(newPw)) < 8 {
+		http.Redirect(w, r, "/admin/pengaturan?galat="+url.QueryEscape("Kesalahan: Kata sandi baru minimal 8 karakter."), http.StatusSeeOther)
+		return
+	}
+	if newPw != confirmPw {
+		http.Redirect(w, r, "/admin/pengaturan?galat="+url.QueryEscape("Kesalahan: Konfirmasi kata sandi baru tidak cocok."), http.StatusSeeOther)
+		return
+	}
+
+	user, err := a.Store.FindUserByID(ctx, sessionUser.UserID)
+	if err != nil {
+		http.Redirect(w, r, "/admin/pengaturan?galat="+url.QueryEscape("Akun pengguna tidak ditemukan."), http.StatusSeeOther)
+		return
+	}
+	if !auth.VerifyPassword(user.PasswordHash, currentPw) {
+		http.Redirect(w, r, "/admin/pengaturan?galat="+url.QueryEscape("Kesalahan: Kata sandi saat ini tidak sesuai."), http.StatusSeeOther)
+		return
+	}
+
+	newHash, err := auth.HashPassword(newPw)
+	if err != nil {
+		http.Redirect(w, r, "/admin/pengaturan?galat="+url.QueryEscape("Gagal mengenkripsi kata sandi baru."), http.StatusSeeOther)
+		return
+	}
+	if err := a.Store.UpdateUserPassword(ctx, user.ID, newHash); err != nil {
+		http.Redirect(w, r, "/admin/pengaturan?galat="+url.QueryEscape("Gagal menyimpan kata sandi baru."), http.StatusSeeOther)
+		return
+	}
+
+	http.Redirect(w, r, "/admin/pengaturan?sukses="+url.QueryEscape("Kata sandi akun "+user.Username+" berhasil diperbarui."), http.StatusSeeOther)
+}
+
+// AdminUploadQRIS mengunggah gambar QRIS resmi (JPG/PNG/WEBP, maks 5 MB) dan memperbarui halaman pembayaran wisatawan.
+func (a *App) AdminUploadQRIS(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	r.Body = http.MaxBytesReader(w, r.Body, 5<<20)
+	if err := r.ParseMultipartForm(5 << 20); err != nil {
+		http.Redirect(w, r, "/admin/konten?galat="+url.QueryEscape("Kesalahan: Ukuran gambar QRIS maksimal 5 MB."), http.StatusSeeOther)
+		return
+	}
+
+	file, header, err := r.FormFile("qris_image")
+	if err != nil {
+		http.Redirect(w, r, "/admin/konten?galat="+url.QueryEscape("Pilih file gambar QRIS terlebih dahulu (JPG, PNG, atau WEBP)."), http.StatusSeeOther)
+		return
+	}
+	defer file.Close()
+
+	savedURL, err := a.saveUploadedImage("qris-resmi", header.Filename, file)
+	if err != nil {
+		http.Redirect(w, r, "/admin/konten?galat="+url.QueryEscape(err.Error()), http.StatusSeeOther)
+		return
+	}
+
+	if err := a.Store.UpdateDestinationQRISImage(ctx, savedURL); err != nil {
+		http.Redirect(w, r, "/admin/konten?galat="+url.QueryEscape("Gagal menyimpan path gambar QRIS resmi."), http.StatusSeeOther)
+		return
+	}
+
+	http.Redirect(w, r, "/admin/konten?sukses="+url.QueryEscape("Gambar QRIS resmi berhasil diperbarui dan langsung tampil di halaman pembayaran wisatawan."), http.StatusSeeOther)
 }
 
 // AdminContentPage merender halaman Kelola Informasi Wisata, Harga Tiket & Fasilitas/UMKM (FR-12).

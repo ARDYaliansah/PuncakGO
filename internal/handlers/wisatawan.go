@@ -355,34 +355,38 @@ func (a *App) ConfirmPayment(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *App) savePaymentProof(bookingCode, originalName string, src io.Reader) (string, error) {
+	return a.saveUploadedImage("bukti-"+bookingCode, originalName, src)
+}
+
+func (a *App) saveUploadedImage(prefix, originalName string, src io.Reader) (string, error) {
 	ext := strings.ToLower(filepath.Ext(originalName))
 	allowed := map[string]bool{".jpg": true, ".jpeg": true, ".png": true, ".webp": true}
 	if !allowed[ext] {
-		return "", errors.New("Kesalahan: Format bukti pembayaran harus JPG, PNG, atau WEBP.")
+		return "", errors.New("Kesalahan: Format gambar harus JPG, PNG, atau WEBP.")
 	}
 
 	if err := os.MkdirAll(a.UploadsDir, 0o755); err != nil {
 		return "", fmt.Errorf("gagal menyiapkan folder unggahan: %w", err)
 	}
 
-	safeCode := strings.Map(func(r rune) rune {
-		if (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') || r == '-' {
+	safePrefix := strings.Map(func(r rune) rune {
+		if (r >= 'A' && r <= 'Z') || (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') || r == '-' {
 			return r
 		}
 		return '-'
-	}, strings.ToUpper(bookingCode))
+	}, strings.ToLower(prefix))
 
-	fileName := fmt.Sprintf("bukti-%s-%d%s", safeCode, time.Now().UnixNano(), ext)
+	fileName := fmt.Sprintf("%s-%d%s", safePrefix, time.Now().UnixNano(), ext)
 	targetPath := filepath.Join(a.UploadsDir, fileName)
 
 	dst, err := os.Create(targetPath)
 	if err != nil {
-		return "", fmt.Errorf("gagal menyimpan file bukti pembayaran: %w", err)
+		return "", fmt.Errorf("gagal menyimpan file unggahan: %w", err)
 	}
 	defer dst.Close()
 
 	if _, err := io.Copy(dst, io.LimitReader(src, 5<<20)); err != nil {
-		return "", fmt.Errorf("gagal menulis bukti pembayaran: %w", err)
+		return "", fmt.Errorf("gagal menulis file unggahan: %w", err)
 	}
 
 	return "/uploads/" + fileName, nil

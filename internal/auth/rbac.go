@@ -35,12 +35,17 @@ type SessionUser struct {
 
 // Manager mengelola penandatanganan token sesi dan otorisasi RBAC (NFR-04).
 type Manager struct {
-	secret []byte
+	secret       []byte
+	cookieSecure bool
 }
 
 // NewManager membuat instance RBAC & Session Manager.
-func NewManager(secret string) *Manager {
-	return &Manager{secret: []byte(secret)}
+func NewManager(secret string, cookieSecure ...bool) *Manager {
+	secure := false
+	if len(cookieSecure) > 0 {
+		secure = cookieSecure[0]
+	}
+	return &Manager{secret: []byte(secret), cookieSecure: secure}
 }
 
 // SignToken menandatangani payload sesi dengan HMAC-SHA256.
@@ -98,6 +103,7 @@ func (m *Manager) SetSessionCookie(w http.ResponseWriter, u *models.User) error 
 		Value:    token,
 		Path:     "/",
 		HttpOnly: true,
+		Secure:   m.cookieSecure,
 		SameSite: http.SameSiteLaxMode,
 		MaxAge:   int(sessionDuration.Seconds()),
 	})
@@ -111,6 +117,7 @@ func (m *Manager) ClearSessionCookie(w http.ResponseWriter) {
 		Value:    "",
 		Path:     "/",
 		HttpOnly: true,
+		Secure:   m.cookieSecure,
 		SameSite: http.SameSiteLaxMode,
 		MaxAge:   -1,
 	})

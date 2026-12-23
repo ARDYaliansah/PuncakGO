@@ -245,8 +245,10 @@ func (a *App) Routes() http.Handler {
 	mux.Handle("POST /admin/ulasan/{id}/toggle", adminHTMLGuard(http.HandlerFunc(a.AdminToggleReviewPublish)))
 	mux.Handle("POST /admin/ulasan/{id}/hapus", adminHTMLGuard(http.HandlerFunc(a.AdminDeleteReview)))
 	mux.Handle("GET /admin/pengaturan", adminHTMLGuard(http.HandlerFunc(a.AdminSettingsPage)))
+	mux.Handle("POST /admin/pengaturan/password", adminHTMLGuard(http.HandlerFunc(a.AdminUpdatePassword)))
 	mux.Handle("GET /admin/konten", adminHTMLGuard(http.HandlerFunc(a.AdminContentPage)))
 	mux.Handle("POST /admin/konten/destinasi", adminHTMLGuard(http.HandlerFunc(a.AdminUpdateDestination)))
+	mux.Handle("POST /admin/konten/qris", adminHTMLGuard(http.HandlerFunc(a.AdminUploadQRIS)))
 	mux.Handle("POST /admin/konten/fasilitas", adminHTMLGuard(http.HandlerFunc(a.AdminCreateFacility)))
 	mux.Handle("POST /admin/konten/fasilitas/{id}/edit", adminHTMLGuard(http.HandlerFunc(a.AdminUpdateFacility)))
 	mux.Handle("POST /admin/konten/fasilitas/{id}/hapus", adminHTMLGuard(http.HandlerFunc(a.AdminDeleteFacility)))
@@ -309,6 +311,7 @@ type PageData struct {
 	FlashSuccess    string
 	FlashError      string
 	WhatsAppText    string
+	ConfigWarning   string
 	CurrentUser     *auth.SessionUser
 	Version         string
 }

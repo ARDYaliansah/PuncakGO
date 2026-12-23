@@ -319,6 +319,22 @@ func (s *Store) TableCounts(ctx context.Context) (map[string]int, error) {
 	return counts, nil
 }
 
+// BackupTo membuat salinan database SQLite yang konsisten (aman dijalankan saat server aktif) menggunakan VACUUM INTO.
+func (s *Store) BackupTo(ctx context.Context, targetPath string) error {
+	cleanTarget := filepath.Clean(targetPath)
+	dir := filepath.Dir(cleanTarget)
+	if dir != "" && dir != "." {
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			return fmt.Errorf("buat direktori backup %s: %w", dir, err)
+		}
+	}
+	_ = os.Remove(cleanTarget)
+	if _, err := s.DB.ExecContext(ctx, `VACUUM INTO ?`, cleanTarget); err != nil {
+		return fmt.Errorf("buat backup database ke %s: %w", cleanTarget, err)
+	}
+	return nil
+}
+
 func parseSQLiteTime(raw string) time.Time {
 	layouts := []string{
 		time.RFC3339,

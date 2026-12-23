@@ -449,3 +449,61 @@ func (s *Store) ListUsersAdmin(ctx context.Context) ([]models.User, error) {
 	}
 	return items, rows.Err()
 }
+
+// UpdateDestinationQRISImage memperbarui path gambar QRIS resmi pada destination_info.
+func (s *Store) UpdateDestinationQRISImage(ctx context.Context, qrisImageURL string) error {
+	_, err := s.DB.ExecContext(ctx, `
+		UPDATE destination_info
+		SET qris_image_url = ?,
+		    updated_at = CURRENT_TIMESTAMP
+		WHERE id = (SELECT id FROM destination_info ORDER BY id ASC LIMIT 1)
+	`, strings.TrimSpace(qrisImageURL))
+	if err != nil {
+		return fmt.Errorf("perbarui gambar QRIS: %w", err)
+	}
+	return nil
+}
+
+// FindUserByID mengambil data pengguna berdasarkan ID untuk verifikasi perubahan kata sandi.
+func (s *Store) FindUserByID(ctx context.Context, id int64) (*models.User, error) {
+	row := s.DB.QueryRowContext(ctx, `
+		SELECT id, nama_lengkap, email, username, password_hash, role, jabatan, is_active, created_at, updated_at
+		FROM users
+		WHERE id = ? AND is_active = 1
+		LIMIT 1
+	`, id)
+
+	var u models.User
+	var role string
+	var active int
+	var createdRaw, updatedRaw string
+	if err := row.Scan(
+		&u.ID, &u.NamaLengkap, &u.Email, &u.Username, &u.PasswordHash,
+		&role, &u.Jabatan, &active, &createdRaw, &updatedRaw,
+	); err != nil {
+		return nil, err
+	}
+	u.Role = models.Role(role)
+	u.IsActive = active == 1
+	u.CreatedAt = parseSQLiteTime(createdRaw)
+	u.UpdatedAt = parseSQLiteTime(updatedRaw)
+	return &u, nil
+}
+
+// UpdateUserPassword memperbarui hash kata sandi bcrypt untuk akun pengelola/pokdarwis.
+func (s *Store) UpdateUserPassword(ctx context.Context, id int64, passwordHash string) error {
+	res, err := s.DB.ExecContext(ctx, `
+		UPDATE users
+		SET password_hash = ?,
+		    updated_at = CURRENT_TIMESTAMP
+		WHERE id = ? AND is_active = 1
+	`, passwordHash, id)
+	if err != nil {
+		return fmt.Errorf("perbarui kata sandi pengguna #%d: %w", id, err)
+	}
+	affected, _ := res.RowsAffected()
+	if affected == 0 {
+		return fmt.Errorf("pengguna #%d tidak ditemukan atau nonaktif", id)
+	}
+	return nil
+}

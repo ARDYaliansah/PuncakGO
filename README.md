@@ -46,3 +46,45 @@ go test -v ./...
 | --- | --- | --- | --- |
 | `PENGELOLA_WISATA` | `pengelola` | `pengelola@puncakratu.id` | `PuncakRatu#2026` |
 | `POKDARWIS` | `pokdarwis` | `pokdarwis@puncakratu.id` | `Pokdarwis#2026` |
+
+> **Penting sebelum online**: Segera login dan ubah kata sandi bawaan melalui menu **Pengaturan** (`/admin/pengaturan`), lalu unggah gambar QRIS resmi Pokdarwis dan perbarui nomor rekening/WhatsApp di menu **Informasi Wisata** (`/admin/konten`).
+
+## Deploy Produksi (Web Publik)
+
+PuncakGo dikemas sebagai satu binary Go + SQLite (`CGO_ENABLED=0`) lengkap dengan [Dockerfile](Dockerfile) dan contoh variabel lingkungan di [.env.example](.env.example).
+
+### Variabel Lingkungan
+
+| Variabel | Default Dev | Rekomendasi Produksi | Keterangan |
+| --- | --- | --- | --- |
+| `APP_ENV` | `development` | `production` | Mengaktifkan validasi ketat `SESSION_SECRET` saat startup |
+| `SESSION_SECRET` | fallback dev | string acak >= 32 karakter | Kunci penandatanganan HMAC-SHA256 sesi login |
+| `COOKIE_SECURE` | `false` | `true` | Mengaktifkan flag `Secure` pada cookie sesi di balik HTTPS |
+| `PORT` / `APP_ADDR` | `127.0.0.1:8080` | `8080` (`PORT`) | Alamat/port HTTP server |
+| `DB_PATH` | `data/puncakgo.db` | `/app/data/puncakgo.db` | Lokasi SQLite; unggahan disimpan di folder `uploads/` sebelahnya |
+
+### Jalankan dengan Docker (VPS / Cloud)
+
+```powershell
+# 1. Build image produksi
+docker build -t puncakgo:1.0.0 .
+
+# 2. Jalankan container dengan volume persisten untuk SQLite & bukti bayar
+docker run -d --name puncakgo \
+  -p 8080:8080 \
+  -e APP_ENV=production \
+  -e SESSION_SECRET="ganti-dengan-secret-acak-minimal-32-karakter" \
+  -e COOKIE_SECURE=true \
+  -v puncakgo_data:/app/data \
+  --restart unless-stopped \
+  puncakgo:1.0.0
+```
+
+Pasang reverse proxy HTTPS (misal **Caddy** atau **Nginx + Certbot**) di depan port `8080`, atau deploy langsung repositori ini ke platform seperti **Railway**, **Render**, atau **Fly.io** yang mendukung `Dockerfile` dengan persistent disk pada `/app/data`.
+
+### Backup Database SQLite
+
+```powershell
+# Membuat salinan database yang konsisten (aman saat server berjalan)
+go run . backup data/backups/puncakgo-backup.db
+```
