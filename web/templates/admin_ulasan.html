@@ -1,0 +1,119 @@
+{{define "content"}}
+<section class="pg-page-header">
+  <div class="pg-page-header-top">
+    <div class="stack-2">
+      <h1 class="type-h1">Kelola ulasan pengunjung</h1>
+      <p class="type-body text-secondary">Tinjau ulasan wisatawan, atur penayangan pada beranda publik, atau hapus ulasan yang tidak relevan.</p>
+    </div>
+    <a href="/#ulasan" target="_blank" rel="noopener noreferrer" class="pg-btn pg-btn--outline">Lihat di Beranda</a>
+  </div>
+  <div class="pg-page-header-meta">
+    <span>Total ulasan tercatat: <strong class="pg-tabular">{{.TotalItems}}</strong></span>
+    <span>Rata-rata ulasan tayang: <strong>★ {{formatFloat1 .ReviewAvg}} / 5 ({{.ReviewCount}} tayang)</strong></span>
+  </div>
+</section>
+
+{{if .FlashSuccess}}
+<div class="alert alert-success" role="status">
+  <strong>Perubahan tersimpan</strong>
+  <span>{{.FlashSuccess}}</span>
+</div>
+{{end}}
+
+{{if .FlashError}}
+<div class="alert alert-danger" role="alert">
+  <strong>Terjadi kesalahan</strong>
+  <span>{{.FlashError}}</span>
+</div>
+{{end}}
+
+{{if .Reviews}}
+<div class="grid-cards cols-2">
+  {{range .Reviews}}
+  <article class="pg-card pg-elevation-light">
+    <div class="pg-review-header" style="justify-content: space-between;">
+      <div class="row-wrap">
+        <span class="pg-avatar" aria-hidden="true">{{initials .NamaWisatawan}}</span>
+        <div>
+          <strong>{{.NamaWisatawan}}</strong>
+          <div class="type-caption text-secondary">Kunjungan {{.TanggalKunjungan}}</div>
+        </div>
+      </div>
+      {{if .IsPublished}}
+      <span class="pg-badge pg-badge--success">
+        <span class="pg-badge-icon">{{badgeIcon "success"}}</span>
+        <span>Tayang</span>
+      </span>
+      {{else}}
+      <span class="pg-badge pg-badge--neutral">
+        <span class="pg-badge-icon">{{badgeIcon "neutral"}}</span>
+        <span>Disembunyikan</span>
+      </span>
+      {{end}}
+    </div>
+
+    <div class="pg-review-stars" aria-label="Rating {{.Rating}} dari 5">
+      <span class="pg-star-glyphs" aria-hidden="true">{{stars .Rating}}</span>
+      <span>{{.Rating}} dari 5</span>
+    </div>
+
+    <p class="type-body text-secondary">"{{.Komentar}}"</p>
+
+    <div class="pg-card-rows">
+      <div class="row-wrap" style="justify-content: space-between;">
+        <form action="/admin/ulasan/{{.ID}}/toggle" method="post" style="margin: 0;">
+          {{if .IsPublished}}
+            <input type="hidden" name="publish" value="0">
+            <button type="submit" class="pg-btn pg-btn--outline">Sembunyikan</button>
+          {{else}}
+            <input type="hidden" name="publish" value="1">
+            <button type="submit" class="pg-btn pg-btn--primary">Tampilkan di Publik</button>
+          {{end}}
+        </form>
+
+        <button type="button"
+                class="pg-btn pg-btn--danger"
+                data-pg-open-modal="modal-delete-review-{{.ID}}">
+          Hapus Ulasan
+        </button>
+      </div>
+    </div>
+  </article>
+
+  <!-- Modal Konfirmasi Hapus Ulasan (Fokus aman ke "Kembali" — Figma 12.2) -->
+  <div id="modal-delete-review-{{.ID}}" class="pg-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-delete-review-{{.ID}}-title" hidden>
+    <div class="pg-modal-dialog pg-elevation-high" tabindex="-1">
+      <span class="pg-modal-handle" aria-hidden="true"></span>
+      <div class="pg-modal-header">
+        <div class="pg-modal-title-group">
+          <span class="pg-modal-icon pg-modal-icon--danger" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9v4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </span>
+          <div class="stack-2" style="gap: 4px;">
+            <h2 id="modal-delete-review-{{.ID}}-title" class="type-h3">Hapus ulasan ini?</h2>
+            <p class="type-body text-secondary">Ulasan dari <strong>{{.NamaWisatawan}}</strong> akan dihapus permanen dari sistem.</p>
+          </div>
+        </div>
+        <button type="button" class="pg-modal-close-btn" data-pg-close-modal="modal-delete-review-{{.ID}}" aria-label="Tutup dialog">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="pg-modal-footer">
+        <button type="button" class="pg-btn pg-btn--outline pg-modal-close-trigger pg-modal-safe-action">Kembali</button>
+        <form action="/admin/ulasan/{{.ID}}/hapus" method="post" style="margin: 0;">
+          <button type="submit" class="pg-btn pg-btn--danger">Ya, Hapus</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {{end}}
+</div>
+{{else}}
+<div class="pg-table-card">
+  <div class="pg-table-empty">
+    <h2 class="type-h3">Belum ada ulasan pengunjung</h2>
+    <p class="type-body text-secondary">Ulasan yang dikirim wisatawan dari halaman beranda akan tampil di sini.</p>
+  </div>
+</div>
+{{end}}
+{{end}}

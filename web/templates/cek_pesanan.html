@@ -1,7 +1,12 @@
 {{define "content"}}
 <section class="hero" style="padding-block: var(--space-10);">
   <div class="container stack-3">
-    <span class="pg-badge pg-badge--primary" style="width: fit-content;">Layanan Mandiri Wisatawan</span>
+    <div>
+      <span class="pg-badge pg-badge--primary">
+        <span class="pg-badge-icon">{{badgeIcon "primary"}}</span>
+        <span>Layanan Mandiri Wisatawan</span>
+      </span>
+    </div>
     <h1 class="type-h1">Cek Pesanan &amp; E-Ticket</h1>
     <p class="type-body text-secondary">Masukkan kode booking (contoh: <code>PR-20261212-001</code>) atau nomor telepon yang digunakan saat pemesanan untuk melihat status dan E-Ticket Anda.</p>
   </div>
@@ -27,38 +32,66 @@
     </form>
 
     {{if .FlashError}}
-    <div class="alert alert-warning" role="status">
-      <strong>Data belum ditemukan</strong>
-      <span>{{.FlashError}}</span>
+    <div class="pg-table-card">
+      <div class="pg-table-empty">
+        <span class="pg-table-empty-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </span>
+        <h2 class="type-h3">Tidak ada data yang cocok</h2>
+        <p class="type-body text-secondary">{{.FlashError}}</p>
+        <div>
+          <a href="/cek-pesanan" class="pg-btn pg-btn--outline">Hapus filter</a>
+        </div>
+      </div>
     </div>
     {{end}}
 
     {{if .SearchResults}}
-    <div class="stack-4">
-      <h2 class="type-h3">Ditemukan {{len .SearchResults}} pesanan</h2>
-      <div class="pg-table-container">
-        <table class="table">
+    <section class="pg-table-card">
+      <div class="pg-table-card-header">
+        <div class="stack-2" style="gap: 2px;">
+          <h2 class="type-h3">Hasil Pencarian Pesanan</h2>
+          <p class="type-caption text-secondary">Wisata Desa Puncak Ratu · Ketuk tombol aksi untuk membuka rincian pembayaran atau E-Ticket.</p>
+        </div>
+        <span class="type-caption text-secondary pg-tabular">Ditemukan {{len .SearchResults}} pesanan</span>
+      </div>
+
+      <!-- Tabel Desktop (Komponen 11.1 & 11.5: baris 52px, tabular-nums) -->
+      <div class="pg-table-desktop">
+        <table class="pg-table">
           <thead>
             <tr>
-              <th>Kode Booking</th>
-              <th>Nama Pemesan</th>
-              <th>Tanggal Kunjungan</th>
-              <th>Tiket &amp; Total</th>
-              <th>Status</th>
-              <th>Aksi</th>
+              <th scope="col">Kode Booking</th>
+              <th scope="col">Nama Pemesan</th>
+              <th scope="col">Tanggal Kunjungan</th>
+              <th scope="col">Tiket &amp; Total</th>
+              <th scope="col">Status Pembayaran</th>
+              <th scope="col">Status Tiket</th>
+              <th scope="col">Aksi</th>
             </tr>
           </thead>
           <tbody>
             {{range .SearchResults}}
             <tr>
-              <td><strong class="pg-code-mono">{{.KodeBooking}}</strong></td>
+              <td class="pg-tabular"><strong class="pg-code-mono">{{.KodeBooking}}</strong></td>
               <td>{{.NamaLengkap}}</td>
-              <td>{{.TanggalKunjungan}}</td>
-              <td>{{.JenisTiket}} ({{.JumlahTiket}}x) · <strong>{{formatRupiah .TotalHarga}}</strong></td>
-              <td><span class="pg-badge {{statusBadgeClass .StatusPembayaran}}">{{statusLabel .StatusPembayaran}}</span></td>
+              <td class="pg-tabular">{{.TanggalKunjungan}}</td>
+              <td class="pg-tabular">{{.JenisTiket}} ({{.JumlahTiket}}x) · <strong>{{formatRupiah .TotalHarga}}</strong></td>
+              <td>
+                <span class="pg-badge {{paymentBadgeClass .StatusPembayaran}}">
+                  <span class="pg-badge-icon">{{badgeIcon (paymentBadgeClass .StatusPembayaran)}}</span>
+                  <span>{{paymentStatusLabel .StatusPembayaran}}</span>
+                </span>
+              </td>
+              <td>
+                <span class="pg-badge {{ticketBadgeClass .StatusPembayaran}}">
+                  <span class="pg-badge-icon">{{badgeIcon (ticketBadgeClass .StatusPembayaran)}}</span>
+                  <span>{{ticketStatusLabel .StatusPembayaran}}</span>
+                </span>
+              </td>
               <td>
                 <a href="/pembayaran/{{.KodeBooking}}" class="pg-btn pg-btn--outline">
-                  {{if hasETicket .StatusPembayaran}}Lihat E-Ticket{{else}}Bayar Sekarang{{end}}
+                  {{if hasETicket .StatusPembayaran}}Lihat E-Ticket{{else if eq .StatusPembayaran "PEMBAYARAN_GAGAL"}}Ulangi Pembayaran{{else}}Bayar Sekarang{{end}}
                 </a>
               </td>
             </tr>
@@ -66,7 +99,30 @@
           </tbody>
         </table>
       </div>
-    </div>
+
+      <!-- Rekaman pada Seluler (Komponen 11.4: Kartu Berpasangan) -->
+      <div class="pg-table-mobile">
+        {{range .SearchResults}}
+        <article class="pg-table-mobile-card">
+          <div class="pg-summary-row">
+            <strong class="pg-code-mono">{{.KodeBooking}}</strong>
+            <span class="pg-badge {{paymentBadgeClass .StatusPembayaran}}">
+              <span class="pg-badge-icon">{{badgeIcon (paymentBadgeClass .StatusPembayaran)}}</span>
+              <span>{{paymentStatusLabel .StatusPembayaran}}</span>
+            </span>
+          </div>
+          <div class="pg-summary-row"><span class="text-secondary">Pengunjung</span><strong>{{.NamaLengkap}}</strong></div>
+          <div class="pg-summary-row"><span class="text-secondary">Kunjungan</span><strong class="pg-tabular">{{.TanggalKunjungan}}</strong></div>
+          <div class="pg-summary-row"><span class="text-secondary">Jumlah tiket</span><strong>{{.JenisTiket}} ({{.JumlahTiket}}x)</strong></div>
+          <div class="pg-summary-row"><span class="text-secondary">Total</span><strong class="pg-tabular">{{formatRupiah .TotalHarga}}</strong></div>
+          <div class="pg-summary-row"><span class="text-secondary">Status Tiket</span><strong>{{ticketStatusLabel .StatusPembayaran}}</strong></div>
+          <a href="/pembayaran/{{.KodeBooking}}" class="pg-btn pg-btn--outline pg-btn--full">
+            {{if hasETicket .StatusPembayaran}}Lihat E-Ticket{{else if eq .StatusPembayaran "PEMBAYARAN_GAGAL"}}Ulangi Pembayaran{{else}}Bayar Sekarang{{end}}
+          </a>
+        </article>
+        {{end}}
+      </div>
+    </section>
     {{end}}
   </div>
 </section>

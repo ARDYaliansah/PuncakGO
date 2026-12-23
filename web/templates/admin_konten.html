@@ -4,273 +4,327 @@
 {{$gopay := ewalletByProvider .Destination.EWalletAccounts "GoPay"}}
 {{$shopeepay := ewalletByProvider .Destination.EWalletAccounts "ShopeePay"}}
 
-<section class="section" style="padding-block: var(--space-8);">
-  <div class="container stack-6">
-    <div class="row-wrap" style="justify-content: space-between;">
-      <div class="stack-2">
-        <span class="type-caption text-secondary">DASHBOARD PENGELOLA · FR-12</span>
-        <h1 class="type-h1">Kelola Informasi Wisata &amp; Fasilitas</h1>
-        <p class="type-body text-secondary">Setiap pembaruan profil, harga tiket, pembayaran digital, dan katalog fasilitas/UMKM langsung tercermin di halaman wisatawan.</p>
-      </div>
-      <a href="/admin/pemesanan" class="pg-btn pg-btn--outline">Kembali ke Pemesanan</a>
+<section class="pg-page-header">
+  <div class="pg-page-header-top">
+    <div class="stack-2">
+      <h1 class="type-h1">Informasi wisata &amp; fasilitas</h1>
+      <p class="type-body text-secondary">Setiap pembaruan profil, harga tiket, pembayaran digital, dan katalog fasilitas/UMKM langsung tercermin di halaman wisatawan.</p>
     </div>
-
-    {{if .FlashSuccess}}
-    <div class="alert alert-success" role="status">
-      <strong>Perubahan tersimpan</strong>
-      <span>{{.FlashSuccess}}</span>
-    </div>
-    {{end}}
-
-    {{if .FlashError}}
-    <div class="alert alert-danger" role="alert">
-      <strong>Periksa kembali data Anda</strong>
-      <span>{{.FlashError}}</span>
-    </div>
-    {{end}}
-
-    <!-- 1. FORMULIR PROFIL WISATA, HARGA TIKET, WA & PEMBAYARAN DIGITAL -->
-    <form action="/admin/konten/destinasi" method="post" class="pg-form-container stack-6">
-      <div class="stack-2">
-        <h2 class="type-h2">Profil Wisata, Harga Tiket &amp; Pembayaran Digital</h2>
-        <p class="type-caption text-secondary">Pastikan harga tiket, nomor WhatsApp Business, dan nama merchant QRIS sesuai dengan ketentuan resmi Pokdarwis.</p>
-      </div>
-
-      <div class="grid-cards cols-2">
-        <div class="pg-field">
-          <label for="dest-nama" class="pg-field-label">Nama destinasi wisata</label>
-          <input id="dest-nama" name="nama_wisata" type="text" class="pg-input" value="{{.Destination.NamaWisata}}" required>
-        </div>
-
-        <div class="pg-field">
-          <label for="dest-jam" class="pg-field-label">Jam operasional</label>
-          <input id="dest-jam" name="jam_operasional" type="text" class="pg-input" value="{{.Destination.JamOperasional}}" required>
-        </div>
-      </div>
-
-      <div class="pg-field">
-        <label for="dest-tagline" class="pg-field-label">Tagline singkat</label>
-        <input id="dest-tagline" name="tagline" type="text" class="pg-input" value="{{.Destination.Tagline}}" required>
-      </div>
-
-      <div class="pg-field">
-        <label for="dest-deskripsi" class="pg-field-label">Deskripsi profil wisata</label>
-        <textarea id="dest-deskripsi" name="deskripsi" rows="4" class="pg-textarea" required>{{.Destination.Deskripsi}}</textarea>
-      </div>
-
-      <div class="grid-cards cols-2">
-        <div class="pg-field">
-          <label for="dest-reguler" class="pg-field-label">Harga tiket reguler (Rp)</label>
-          <input id="dest-reguler" name="harga_tiket_reguler" type="number" min="0" class="pg-input" value="{{.Destination.HargaTiketReguler}}" required>
-        </div>
-
-        <div class="pg-field">
-          <label for="dest-paket" class="pg-field-label">Harga tiket paket wisata (Rp)</label>
-          <input id="dest-paket" name="harga_tiket_paket" type="number" min="0" class="pg-input" value="{{.Destination.HargaTiketPaket}}" required>
-        </div>
-      </div>
-
-      <div class="pg-field">
-        <label for="dest-ket-paket" class="pg-field-label">Keterangan paket wisata</label>
-        <input id="dest-ket-paket" name="keterangan_paket" type="text" class="pg-input" value="{{.Destination.KeteranganPaket}}" required>
-      </div>
-
-      <div class="grid-cards cols-2">
-        <div class="pg-field">
-          <label for="dest-alamat" class="pg-field-label">Alamat lengkap</label>
-          <input id="dest-alamat" name="alamat" type="text" class="pg-input" value="{{.Destination.Alamat}}" required>
-        </div>
-
-        <div class="pg-field">
-          <label for="dest-maps" class="pg-field-label">Tautan Google Maps</label>
-          <input id="dest-maps" name="google_maps_url" type="url" class="pg-input" value="{{.Destination.GoogleMapsURL}}" required>
-        </div>
-      </div>
-
-      <div class="grid-cards cols-2">
-        <div class="pg-field">
-          <label for="dest-wa-num" class="pg-field-label">Nomor WhatsApp Business (format 628...)</label>
-          <input id="dest-wa-num" name="whatsapp_number" type="tel" class="pg-input" value="{{.Destination.WhatsAppNumber}}" required>
-        </div>
-
-        <div class="pg-field">
-          <label for="dest-wa-disp" class="pg-field-label">Tampilan nomor WhatsApp</label>
-          <input id="dest-wa-disp" name="whatsapp_display" type="text" class="pg-input" value="{{.Destination.WhatsAppDisplay}}" required>
-        </div>
-      </div>
-
-      <div class="grid-cards cols-3">
-        <div class="pg-field">
-          <label for="dest-qris" class="pg-field-label">Nama Merchant QRIS</label>
-          <input id="dest-qris" name="qris_merchant_name" type="text" class="pg-input" value="{{.Destination.QRISMerchantName}}" required>
-        </div>
-        <div class="pg-field">
-          <label for="dest-ig" class="pg-field-label">Instagram resmi</label>
-          <input id="dest-ig" name="instagram_handle" type="text" class="pg-input" value="{{.Destination.InstagramHandle}}">
-        </div>
-        <div class="pg-field">
-          <label for="dest-tt" class="pg-field-label">TikTok resmi</label>
-          <input id="dest-tt" name="tiktok_handle" type="text" class="pg-input" value="{{.Destination.TikTokHandle}}">
-        </div>
-      </div>
-
-      <div class="pg-flat-panel stack-4">
-        <h3 class="type-h3">Rekening E-Wallet Resmi</h3>
-        <div class="grid-cards cols-2">
-          <div class="pg-field">
-            <label for="ew-dana-num" class="pg-field-label">Nomor DANA</label>
-            <input id="ew-dana-num" name="ewallet_dana_number" type="text" class="pg-input" value="{{$dana.AccountNumber}}">
-          </div>
-          <div class="pg-field">
-            <label for="ew-dana-name" class="pg-field-label">Atas Nama DANA</label>
-            <input id="ew-dana-name" name="ewallet_dana_name" type="text" class="pg-input" value="{{$dana.AccountName}}">
-          </div>
-          <div class="pg-field">
-            <label for="ew-ovo-num" class="pg-field-label">Nomor OVO</label>
-            <input id="ew-ovo-num" name="ewallet_ovo_number" type="text" class="pg-input" value="{{$ovo.AccountNumber}}">
-          </div>
-          <div class="pg-field">
-            <label for="ew-ovo-name" class="pg-field-label">Atas Nama OVO</label>
-            <input id="ew-ovo-name" name="ewallet_ovo_name" type="text" class="pg-input" value="{{$ovo.AccountName}}">
-          </div>
-          <div class="pg-field">
-            <label for="ew-gopay-num" class="pg-field-label">Nomor GoPay</label>
-            <input id="ew-gopay-num" name="ewallet_gopay_number" type="text" class="pg-input" value="{{$gopay.AccountNumber}}">
-          </div>
-          <div class="pg-field">
-            <label for="ew-gopay-name" class="pg-field-label">Atas Nama GoPay</label>
-            <input id="ew-gopay-name" name="ewallet_gopay_name" type="text" class="pg-input" value="{{$gopay.AccountName}}">
-          </div>
-          <div class="pg-field">
-            <label for="ew-sp-num" class="pg-field-label">Nomor ShopeePay</label>
-            <input id="ew-sp-num" name="ewallet_shopeepay_number" type="text" class="pg-input" value="{{$shopeepay.AccountNumber}}">
-          </div>
-          <div class="pg-field">
-            <label for="ew-sp-name" class="pg-field-label">Atas Nama ShopeePay</label>
-            <input id="ew-sp-name" name="ewallet_shopeepay_name" type="text" class="pg-input" value="{{$shopeepay.AccountName}}">
-          </div>
-        </div>
-      </div>
-
-      <input type="hidden" name="latitude" value="{{.Destination.Latitude}}">
-      <input type="hidden" name="longitude" value="{{.Destination.Longitude}}">
-
-      <div>
-        <button type="submit" class="pg-btn pg-btn--primary">Simpan Perubahan Wisata</button>
-      </div>
-    </form>
-
-    <!-- 2. CRUD FASILITAS, DAYA TARIK & KATALOG UMKM LOKAL -->
-    <div id="daftar-fasilitas" class="stack-6">
-      <form action="/admin/konten/fasilitas" method="post" class="pg-form-container stack-4">
-        <h2 class="type-h2">Tambah Fasilitas, Daya Tarik, atau UMKM Lokal</h2>
-        <div class="grid-cards cols-3">
-          <div class="pg-field">
-            <label for="new-fac-nama" class="pg-field-label">Nama fasilitas / UMKM <span class="pg-required">*</span></label>
-            <input id="new-fac-nama" name="nama" type="text" class="pg-input" placeholder="Contoh: Kedai Madu Hutan Tebul Barat" required>
-          </div>
-          <div class="pg-field">
-            <label for="new-fac-kat" class="pg-field-label">Kategori <span class="pg-required">*</span></label>
-            <select id="new-fac-kat" name="kategori" class="pg-input">
-              <option value="DAYA_TARIK">Daya Tarik Alam</option>
-              <option value="FASILITAS">Fasilitas Umum</option>
-              <option value="KULINER">Kuliner Lokal</option>
-              <option value="UMKM">Produk UMKM</option>
-            </select>
-          </div>
-          <div class="pg-field">
-            <label for="new-fac-harga" class="pg-field-label">Harga mulai (Rp, 0 = Gratis)</label>
-            <input id="new-fac-harga" name="harga_mulai" type="number" min="0" value="0" class="pg-input">
-          </div>
-        </div>
-
-        <div class="grid-cards cols-2">
-          <div class="pg-field">
-            <label for="new-fac-jam" class="pg-field-label">Jam layanan</label>
-            <input id="new-fac-jam" name="jam_layanan" type="text" class="pg-input" value="07.00 – 17.30 WIB">
-          </div>
-          <div class="pg-field">
-            <label for="new-fac-urutan" class="pg-field-label">Urutan tampil</label>
-            <input id="new-fac-urutan" name="urutan" type="number" min="1" value="9" class="pg-input">
-          </div>
-        </div>
-
-        <div class="pg-field">
-          <label for="new-fac-desc" class="pg-field-label">Deskripsi singkat <span class="pg-required">*</span></label>
-          <textarea id="new-fac-desc" name="deskripsi" rows="3" class="pg-textarea" placeholder="Jelaskan daya tarik, layanan, atau produk UMKM lokal secara ringkas..." required></textarea>
-        </div>
-
-        <div>
-          <button type="submit" class="pg-btn pg-btn--primary">Tambah ke Katalog</button>
-        </div>
-      </form>
-
-      <div class="stack-3">
-        <h2 class="type-h2">Daftar Fasilitas &amp; UMKM Terdaftar ({{len .Facilities}})</h2>
-        <div class="pg-table-container">
-          <table class="table">
-            <thead>
-              <tr>
-                <th>Nama</th>
-                <th>Kategori</th>
-                <th>Harga Mulai</th>
-                <th>Status</th>
-                <th>Aksi</th>
-              </tr>
-            </thead>
-            <tbody>
-              {{range .Facilities}}
-              <tr>
-                <td>
-                  <strong>{{.Nama}}</strong>
-                  <div class="type-caption text-secondary">{{.Deskripsi}}</div>
-                </td>
-                <td><span class="pg-badge pg-badge--primary">{{categoryLabel .Kategori}}</span></td>
-                <td>{{formatRupiah .HargaMulai}}</td>
-                <td>
-                  {{if .IsTersedia}}
-                  <span class="pg-badge pg-badge--success">Aktif</span>
-                  {{else}}
-                  <span class="pg-badge pg-badge--neutral">Nonaktif</span>
-                  {{end}}
-                </td>
-                <td>
-                  <div class="row-wrap">
-                    <button type="button"
-                            class="pg-btn pg-btn--outline"
-                            data-pg-edit-facility
-                            data-id="{{.ID}}"
-                            data-nama="{{.Nama}}"
-                            data-kategori="{{.Kategori}}"
-                            data-deskripsi="{{.Deskripsi}}"
-                            data-harga="{{.HargaMulai}}"
-                            data-jam="{{.JamLayanan}}"
-                            data-urutan="{{.Urutan}}"
-                            data-tersedia="{{if .IsTersedia}}1{{else}}0{{end}}">
-                      Ubah Data
-                    </button>
-                    <button type="button"
-                            class="pg-btn pg-btn--danger"
-                            data-pg-delete-facility
-                            data-id="{{.ID}}"
-                            data-nama="{{.Nama}}">
-                      Hapus
-                    </button>
-                  </div>
-                </td>
-              </tr>
-              {{end}}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
+    <a href="/admin/pemesanan" class="pg-btn pg-btn--outline">Kembali ke Pemesanan</a>
+  </div>
+  <div class="pg-page-header-meta">
+    <span>{{.Destination.NamaWisata}} · FR-12 Kelola Konten</span>
+    <span>{{len .Facilities}} item fasilitas &amp; UMKM terdaftar</span>
   </div>
 </section>
 
+{{if .FlashSuccess}}
+<div class="alert alert-success" role="status">
+  <strong>Perubahan tersimpan</strong>
+  <span>{{.FlashSuccess}}</span>
+</div>
+{{end}}
+
+{{if .FlashError}}
+<div class="alert alert-danger" role="alert">
+  <strong>Periksa kembali data Anda</strong>
+  <span>{{.FlashError}}</span>
+</div>
+{{end}}
+
+<!-- 1. FORMULIR PROFIL WISATA, HARGA TIKET, WA & PEMBAYARAN DIGITAL -->
+<form action="/admin/konten/destinasi" method="post" class="pg-form-container stack-6">
+  <div class="stack-2">
+    <h2 class="type-h2">Profil Wisata, Harga Tiket &amp; Pembayaran Digital</h2>
+    <p class="type-caption text-secondary">Pastikan harga tiket, nomor WhatsApp Business, dan nama merchant QRIS sesuai dengan ketentuan resmi Pokdarwis.</p>
+  </div>
+
+  <div class="grid-cards cols-2">
+    <div class="pg-field">
+      <label for="dest-nama" class="pg-field-label">Nama destinasi wisata</label>
+      <input id="dest-nama" name="nama_wisata" type="text" class="pg-input" value="{{.Destination.NamaWisata}}" required>
+    </div>
+
+    <div class="pg-field">
+      <label for="dest-jam" class="pg-field-label">Jam operasional</label>
+      <input id="dest-jam" name="jam_operasional" type="text" class="pg-input" value="{{.Destination.JamOperasional}}" required>
+    </div>
+  </div>
+
+  <div class="pg-field">
+    <label for="dest-tagline" class="pg-field-label">Tagline singkat</label>
+    <input id="dest-tagline" name="tagline" type="text" class="pg-input" value="{{.Destination.Tagline}}" required>
+  </div>
+
+  <div class="pg-field">
+    <label for="dest-deskripsi" class="pg-field-label">Deskripsi profil wisata</label>
+    <textarea id="dest-deskripsi" name="deskripsi" rows="4" class="pg-textarea" required>{{.Destination.Deskripsi}}</textarea>
+  </div>
+
+  <div class="grid-cards cols-2">
+    <div class="pg-field">
+      <label for="dest-reguler" class="pg-field-label">Harga tiket reguler (Rp)</label>
+      <input id="dest-reguler" name="harga_tiket_reguler" type="number" min="0" class="pg-input" value="{{.Destination.HargaTiketReguler}}" required>
+    </div>
+
+    <div class="pg-field">
+      <label for="dest-paket" class="pg-field-label">Harga tiket paket wisata (Rp)</label>
+      <input id="dest-paket" name="harga_tiket_paket" type="number" min="0" class="pg-input" value="{{.Destination.HargaTiketPaket}}" required>
+    </div>
+  </div>
+
+  <div class="pg-field">
+    <label for="dest-ket-paket" class="pg-field-label">Keterangan paket wisata</label>
+    <input id="dest-ket-paket" name="keterangan_paket" type="text" class="pg-input" value="{{.Destination.KeteranganPaket}}" required>
+  </div>
+
+  <div class="grid-cards cols-2">
+    <div class="pg-field">
+      <label for="dest-alamat" class="pg-field-label">Alamat lengkap</label>
+      <input id="dest-alamat" name="alamat" type="text" class="pg-input" value="{{.Destination.Alamat}}" required>
+    </div>
+
+    <div class="pg-field">
+      <label for="dest-maps" class="pg-field-label">Tautan Google Maps</label>
+      <input id="dest-maps" name="google_maps_url" type="url" class="pg-input" value="{{.Destination.GoogleMapsURL}}" required>
+    </div>
+  </div>
+
+  <div class="grid-cards cols-2">
+    <div class="pg-field">
+      <label for="dest-wa-num" class="pg-field-label">Nomor WhatsApp Business (format 628...)</label>
+      <input id="dest-wa-num" name="whatsapp_number" type="tel" class="pg-input" value="{{.Destination.WhatsAppNumber}}" required>
+    </div>
+
+    <div class="pg-field">
+      <label for="dest-wa-disp" class="pg-field-label">Tampilan nomor WhatsApp</label>
+      <input id="dest-wa-disp" name="whatsapp_display" type="text" class="pg-input" value="{{.Destination.WhatsAppDisplay}}" required>
+    </div>
+  </div>
+
+  <div class="grid-cards cols-3">
+    <div class="pg-field">
+      <label for="dest-qris" class="pg-field-label">Nama Merchant QRIS</label>
+      <input id="dest-qris" name="qris_merchant_name" type="text" class="pg-input" value="{{.Destination.QRISMerchantName}}" required>
+    </div>
+    <div class="pg-field">
+      <label for="dest-ig" class="pg-field-label">Instagram resmi</label>
+      <input id="dest-ig" name="instagram_handle" type="text" class="pg-input" value="{{.Destination.InstagramHandle}}">
+    </div>
+    <div class="pg-field">
+      <label for="dest-tt" class="pg-field-label">TikTok resmi</label>
+      <input id="dest-tt" name="tiktok_handle" type="text" class="pg-input" value="{{.Destination.TikTokHandle}}">
+    </div>
+  </div>
+
+  <div class="pg-flat-panel stack-4">
+    <h3 class="type-h3">Rekening E-Wallet Resmi</h3>
+    <div class="grid-cards cols-2">
+      <div class="pg-field">
+        <label for="ew-dana-num" class="pg-field-label">Nomor DANA</label>
+        <input id="ew-dana-num" name="ewallet_dana_number" type="text" class="pg-input" value="{{$dana.AccountNumber}}">
+      </div>
+      <div class="pg-field">
+        <label for="ew-dana-name" class="pg-field-label">Atas Nama DANA</label>
+        <input id="ew-dana-name" name="ewallet_dana_name" type="text" class="pg-input" value="{{$dana.AccountName}}">
+      </div>
+      <div class="pg-field">
+        <label for="ew-ovo-num" class="pg-field-label">Nomor OVO</label>
+        <input id="ew-ovo-num" name="ewallet_ovo_number" type="text" class="pg-input" value="{{$ovo.AccountNumber}}">
+      </div>
+      <div class="pg-field">
+        <label for="ew-ovo-name" class="pg-field-label">Atas Nama OVO</label>
+        <input id="ew-ovo-name" name="ewallet_ovo_name" type="text" class="pg-input" value="{{$ovo.AccountName}}">
+      </div>
+      <div class="pg-field">
+        <label for="ew-gopay-num" class="pg-field-label">Nomor GoPay</label>
+        <input id="ew-gopay-num" name="ewallet_gopay_number" type="text" class="pg-input" value="{{$gopay.AccountNumber}}">
+      </div>
+      <div class="pg-field">
+        <label for="ew-gopay-name" class="pg-field-label">Atas Nama GoPay</label>
+        <input id="ew-gopay-name" name="ewallet_gopay_name" type="text" class="pg-input" value="{{$gopay.AccountName}}">
+      </div>
+      <div class="pg-field">
+        <label for="ew-sp-num" class="pg-field-label">Nomor ShopeePay</label>
+        <input id="ew-sp-num" name="ewallet_shopeepay_number" type="text" class="pg-input" value="{{$shopeepay.AccountNumber}}">
+      </div>
+      <div class="pg-field">
+        <label for="ew-sp-name" class="pg-field-label">Atas Nama ShopeePay</label>
+        <input id="ew-sp-name" name="ewallet_shopeepay_name" type="text" class="pg-input" value="{{$shopeepay.AccountName}}">
+      </div>
+    </div>
+  </div>
+
+  <input type="hidden" name="latitude" value="{{.Destination.Latitude}}">
+  <input type="hidden" name="longitude" value="{{.Destination.Longitude}}">
+
+  <div>
+    <button type="submit" class="pg-btn pg-btn--primary">Simpan Perubahan Wisata</button>
+  </div>
+</form>
+
+<!-- 2. CRUD FASILITAS, DAYA TARIK & KATALOG UMKM LOKAL -->
+<div id="daftar-fasilitas" class="stack-6">
+  <form action="/admin/konten/fasilitas" method="post" class="pg-form-container stack-4">
+    <h2 class="type-h2">Tambah Fasilitas, Daya Tarik, atau UMKM Lokal</h2>
+    <div class="grid-cards cols-3">
+      <div class="pg-field">
+        <label for="new-fac-nama" class="pg-field-label">Nama fasilitas / UMKM <span class="pg-required">*</span></label>
+        <input id="new-fac-nama" name="nama" type="text" class="pg-input" placeholder="Contoh: Kedai Madu Hutan Tebul Barat" required>
+      </div>
+      <div class="pg-field">
+        <label for="new-fac-kat" class="pg-field-label">Kategori <span class="pg-required">*</span></label>
+        <select id="new-fac-kat" name="kategori" class="pg-input">
+          <option value="DAYA_TARIK">Daya Tarik Alam</option>
+          <option value="FASILITAS">Fasilitas Umum</option>
+          <option value="KULINER">Kuliner Lokal</option>
+          <option value="UMKM">Produk UMKM</option>
+        </select>
+      </div>
+      <div class="pg-field">
+        <label for="new-fac-harga" class="pg-field-label">Harga mulai (Rp, 0 = Gratis)</label>
+        <input id="new-fac-harga" name="harga_mulai" type="number" min="0" value="0" class="pg-input">
+      </div>
+    </div>
+
+    <div class="grid-cards cols-2">
+      <div class="pg-field">
+        <label for="new-fac-jam" class="pg-field-label">Jam layanan</label>
+        <input id="new-fac-jam" name="jam_layanan" type="text" class="pg-input" value="07.00 – 17.30 WIB">
+      </div>
+      <div class="pg-field">
+        <label for="new-fac-urutan" class="pg-field-label">Urutan tampil</label>
+        <input id="new-fac-urutan" name="urutan" type="number" min="1" value="9" class="pg-input">
+      </div>
+    </div>
+
+    <div class="pg-field">
+      <label for="new-fac-desc" class="pg-field-label">Deskripsi singkat <span class="pg-required">*</span></label>
+      <textarea id="new-fac-desc" name="deskripsi" rows="3" class="pg-textarea" placeholder="Jelaskan daya tarik, layanan, atau produk UMKM lokal secara ringkas..." required></textarea>
+    </div>
+
+    <div>
+      <button type="submit" class="pg-btn pg-btn--primary">Tambah ke Katalog</button>
+    </div>
+  </form>
+
+  <section class="pg-table-card">
+    <div class="pg-table-card-header">
+      <div class="stack-2" style="gap: 2px;">
+        <h2 class="type-h3">Daftar Fasilitas &amp; UMKM Terdaftar</h2>
+        <p class="type-caption text-secondary">Kelola ketersediaan fasilitas, daya tarik wisata, kuliner, dan produk UMKM.</p>
+      </div>
+      <span class="type-caption text-secondary pg-tabular">{{len .Facilities}} item</span>
+    </div>
+
+    <div class="pg-table-desktop">
+      <table class="pg-table">
+        <thead>
+          <tr>
+            <th scope="col">Nama</th>
+            <th scope="col">Kategori</th>
+            <th scope="col">Harga Mulai</th>
+            <th scope="col">Status</th>
+            <th scope="col">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{range .Facilities}}
+          <tr>
+            <td>
+              <strong>{{.Nama}}</strong>
+              <div class="type-caption text-secondary">{{.Deskripsi}}</div>
+            </td>
+            <td>
+              <span class="pg-badge pg-badge--primary">
+                <span class="pg-badge-icon">{{badgeIcon "primary"}}</span>
+                <span>{{categoryLabel .Kategori}}</span>
+              </span>
+            </td>
+            <td class="pg-tabular">{{formatRupiah .HargaMulai}}</td>
+            <td>
+              {{if .IsTersedia}}
+              <span class="pg-badge pg-badge--primary"><span class="pg-badge-icon">{{badgeIcon "primary"}}</span><span>Tersedia</span></span>
+              {{else}}
+              <span class="pg-badge pg-badge--neutral"><span class="pg-badge-icon">{{badgeIcon "neutral"}}</span><span>Tidak Tersedia</span></span>
+              {{end}}
+            </td>
+            <td>
+              <div class="row-wrap">
+                <button type="button"
+                        class="pg-btn pg-btn--outline"
+                        data-pg-edit-facility
+                        data-id="{{.ID}}"
+                        data-nama="{{.Nama}}"
+                        data-kategori="{{.Kategori}}"
+                        data-deskripsi="{{.Deskripsi}}"
+                        data-harga="{{.HargaMulai}}"
+                        data-jam="{{.JamLayanan}}"
+                        data-urutan="{{.Urutan}}"
+                        data-tersedia="{{if .IsTersedia}}1{{else}}0{{end}}">
+                  Ubah Data
+                </button>
+                <button type="button"
+                        class="pg-btn pg-btn--danger"
+                        data-pg-delete-facility
+                        data-id="{{.ID}}"
+                        data-nama="{{.Nama}}">
+                  Hapus
+                </button>
+              </div>
+            </td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pg-table-mobile">
+      {{range .Facilities}}
+      <article class="pg-table-mobile-card">
+        <div class="pg-summary-row">
+          <strong>{{.Nama}}</strong>
+          {{if .IsTersedia}}
+          <span class="pg-badge pg-badge--primary"><span class="pg-badge-icon">{{badgeIcon "primary"}}</span><span>Tersedia</span></span>
+          {{else}}
+          <span class="pg-badge pg-badge--neutral"><span class="pg-badge-icon">{{badgeIcon "neutral"}}</span><span>Tidak Tersedia</span></span>
+          {{end}}
+        </div>
+        <div class="pg-summary-row"><span class="text-secondary">Kategori</span><span>{{categoryLabel .Kategori}}</span></div>
+        <div class="pg-summary-row"><span class="text-secondary">Harga mulai</span><strong class="pg-tabular">{{formatRupiah .HargaMulai}}</strong></div>
+        <p class="type-caption text-secondary">{{.Deskripsi}}</p>
+        <div class="row-wrap">
+          <button type="button"
+                  class="pg-btn pg-btn--outline pg-btn--full"
+                  data-pg-edit-facility
+                  data-id="{{.ID}}"
+                  data-nama="{{.Nama}}"
+                  data-kategori="{{.Kategori}}"
+                  data-deskripsi="{{.Deskripsi}}"
+                  data-harga="{{.HargaMulai}}"
+                  data-jam="{{.JamLayanan}}"
+                  data-urutan="{{.Urutan}}"
+                  data-tersedia="{{if .IsTersedia}}1{{else}}0{{end}}">
+            Ubah Data
+          </button>
+          <button type="button"
+                  class="pg-btn pg-btn--danger pg-btn--full"
+                  data-pg-delete-facility
+                  data-id="{{.ID}}"
+                  data-nama="{{.Nama}}">
+            Hapus
+          </button>
+        </div>
+      </article>
+      {{end}}
+    </div>
+  </section>
+</div>
+
 <!-- MODAL EDIT FASILITAS / UMKM -->
 <div id="modal-edit-facility" class="pg-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-edit-facility-title" hidden>
-  <div class="pg-modal-dialog pg-elevation-high" style="max-width: 560px;" tabindex="-1">
+  <div class="pg-modal-dialog pg-elevation-high" tabindex="-1">
+    <span class="pg-modal-handle" aria-hidden="true"></span>
     <div class="pg-modal-header">
       <h2 id="modal-edit-facility-title" class="type-h3">Ubah Fasilitas / UMKM</h2>
       <button type="button" class="pg-modal-close-btn" data-pg-close-modal="modal-edit-facility" aria-label="Tutup dialog">
@@ -306,8 +360,8 @@
         <div class="pg-field">
           <label for="edit-fac-status" class="pg-field-label">Tampil di publik</label>
           <select id="edit-fac-status" name="is_tersedia" class="pg-input">
-            <option value="1">Aktif (Tampil)</option>
-            <option value="0">Nonaktif (Sembunyikan)</option>
+            <option value="1">Aktif (Tersedia)</option>
+            <option value="0">Nonaktif (Tidak Tersedia)</option>
           </select>
         </div>
       </div>
@@ -317,18 +371,24 @@
         <textarea id="edit-fac-desc" name="deskripsi" rows="3" class="pg-textarea" required></textarea>
       </div>
       <div class="pg-modal-footer">
-        <button type="button" class="pg-btn pg-btn--outline pg-modal-close-trigger">Batal</button>
+        <button type="button" class="pg-btn pg-btn--outline pg-modal-close-trigger pg-modal-safe-action">Batal</button>
         <button type="submit" class="pg-btn pg-btn--primary">Simpan Perubahan</button>
       </div>
     </form>
   </div>
 </div>
 
-<!-- MODAL KONFIRMASI HAPUS FASILITAS (Wajib untuk tombol danger) -->
+<!-- MODAL KONFIRMASI HAPUS FASILITAS (Fokus awal aman ke "Kembali" — Figma 12.2) -->
 <div id="modal-delete-facility" class="pg-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-delete-facility-title" hidden>
   <div class="pg-modal-dialog pg-elevation-high" tabindex="-1">
+    <span class="pg-modal-handle" aria-hidden="true"></span>
     <div class="pg-modal-header">
-      <h2 id="modal-delete-facility-title" class="type-h3">Konfirmasi Hapus Fasilitas</h2>
+      <div class="pg-modal-title-group">
+        <span class="pg-modal-icon pg-modal-icon--danger" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9v4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </span>
+        <h2 id="modal-delete-facility-title" class="type-h3">Hapus fasilitas ini?</h2>
+      </div>
       <button type="button" class="pg-modal-close-btn" data-pg-close-modal="modal-delete-facility" aria-label="Tutup dialog">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
@@ -337,7 +397,7 @@
       Yakin ingin menghapus <strong id="delete-facility-name"></strong> dari katalog Wisata Desa Puncak Ratu? Tindakan ini tidak dapat dibatalkan.
     </p>
     <div class="pg-modal-footer">
-      <button type="button" class="pg-btn pg-btn--outline pg-modal-close-trigger">Kembali</button>
+      <button type="button" class="pg-btn pg-btn--outline pg-modal-close-trigger pg-modal-safe-action">Kembali</button>
       <form id="form-delete-facility" method="post" style="margin: 0;">
         <button type="submit" class="pg-btn pg-btn--danger">Hapus Fasilitas</button>
       </form>

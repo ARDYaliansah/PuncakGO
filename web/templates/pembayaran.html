@@ -1,9 +1,24 @@
 {{define "content"}}
 <section class="hero no-print" style="padding-block: var(--space-10);">
-  <div class="container stack-3">
+  <div class="container stack-4">
+    <!-- Pemisahan Lencana Status per Entitas (Figma Komponen 08.2 & 08.3) -->
     <div class="row-wrap">
-      <span class="pg-badge {{statusBadgeClass .Booking.StatusPembayaran}}">Status: {{statusLabel .Booking.StatusPembayaran}}</span>
-      <span class="pg-badge pg-badge--primary">Kode Booking: {{.Booking.KodeBooking}}</span>
+      <span class="pg-badge pg-badge--primary">
+        <span class="pg-badge-icon">{{badgeIcon "primary"}}</span>
+        <span>Kode Booking: {{.Booking.KodeBooking}}</span>
+      </span>
+      <span class="pg-badge {{statusBadgeClass .Booking.StatusPembayaran}}">
+        <span class="pg-badge-icon">{{badgeIcon (statusBadgeClass .Booking.StatusPembayaran)}}</span>
+        <span>Pemesanan: {{statusLabel .Booking.StatusPembayaran}}</span>
+      </span>
+      <span class="pg-badge {{paymentBadgeClass .Booking.StatusPembayaran}}">
+        <span class="pg-badge-icon">{{badgeIcon (paymentBadgeClass .Booking.StatusPembayaran)}}</span>
+        <span>{{paymentStatusLabel .Booking.StatusPembayaran}}</span>
+      </span>
+      <span class="pg-badge {{ticketBadgeClass .Booking.StatusPembayaran}}">
+        <span class="pg-badge-icon">{{badgeIcon (ticketBadgeClass .Booking.StatusPembayaran)}}</span>
+        <span>{{ticketStatusLabel .Booking.StatusPembayaran}}</span>
+      </span>
     </div>
     <h1 class="type-h1">Pembayaran &amp; E-Ticket Digital</h1>
     <p class="type-body text-secondary">Simpan kode booking Anda untuk mengecek status pesanan atau menunjukkan E-Ticket di loket masuk Wisata Desa Puncak Ratu.</p>
@@ -21,12 +36,12 @@
 
     {{if .FlashError}}
     <div class="alert alert-danger no-print" role="alert">
-      <strong>Kendala Unggahan</strong>
+      <strong>Status Pembayaran Gagal — Tiket Belum Diterbitkan</strong>
       <span>{{.FlashError}}</span>
     </div>
     {{end}}
 
-    <!-- E-TICKET DIGITAL (Tampil saat MENUNGGU_VERIFIKASI / TERKONFIRMASI / SELESAI — FR-08) -->
+    <!-- E-TICKET DIGITAL (Hanya terbit pada cabang berhasil / sedang verifikasi; TIDAK terbit jika PEMBAYARAN_GAGAL — Figma 13.1) -->
     {{if hasETicket .Booking.StatusPembayaran}}
     <article id="eticket-card" class="pg-card pg-elevation-light pg-eticket">
       <div class="pg-eticket-header">
@@ -37,7 +52,16 @@
             <div class="type-caption text-secondary">{{.Destination.Alamat}}</div>
           </div>
         </div>
-        <span class="pg-badge {{statusBadgeClass .Booking.StatusPembayaran}}">{{statusLabel .Booking.StatusPembayaran}}</span>
+        <div class="row-wrap">
+          <span class="pg-badge {{paymentBadgeClass .Booking.StatusPembayaran}}">
+            <span class="pg-badge-icon">{{badgeIcon (paymentBadgeClass .Booking.StatusPembayaran)}}</span>
+            <span>{{paymentStatusLabel .Booking.StatusPembayaran}}</span>
+          </span>
+          <span class="pg-badge {{ticketBadgeClass .Booking.StatusPembayaran}}">
+            <span class="pg-badge-icon">{{badgeIcon (ticketBadgeClass .Booking.StatusPembayaran)}}</span>
+            <span>{{ticketStatusLabel .Booking.StatusPembayaran}}</span>
+          </span>
+        </div>
       </div>
 
       <div class="pg-eticket-body">
@@ -53,6 +77,10 @@
             <strong class="pg-code-mono">{{.Booking.KodeBooking}}</strong>
           </div>
           <div class="pg-summary-row">
+            <span class="text-secondary">ID Transaksi</span>
+            <strong class="pg-code-mono">{{.Booking.KodeTransaksi}}</strong>
+          </div>
+          <div class="pg-summary-row">
             <span class="text-secondary">Nama Pemesan</span>
             <strong>{{.Booking.NamaLengkap}}</strong>
           </div>
@@ -62,7 +90,7 @@
           </div>
           <div class="pg-summary-row">
             <span class="text-secondary">Tanggal Kunjungan</span>
-            <strong>{{.Booking.TanggalKunjungan}}</strong>
+            <strong class="pg-tabular">{{.Booking.TanggalKunjungan}}</strong>
           </div>
           <div class="pg-summary-row">
             <span class="text-secondary">Jenis &amp; Jumlah Tiket</span>
@@ -70,7 +98,7 @@
           </div>
           <div class="pg-summary-row">
             <span class="text-secondary">Metode &amp; Total Bayar</span>
-            <strong>{{.Booking.MetodePembayaran}} · {{formatRupiah .Booking.TotalHarga}}</strong>
+            <strong class="pg-tabular">{{.Booking.MetodePembayaran}} · {{formatRupiah .Booking.TotalHarga}}</strong>
           </div>
           {{if .Booking.BuktiPembayaranURL}}
           <div class="pg-summary-row no-print">
@@ -88,11 +116,12 @@
            target="_blank" rel="noopener noreferrer" class="pg-btn pg-btn--ghost">
           Kirim Konfirmasi ke WhatsApp
         </a>
+        <a href="/#ulasan" class="pg-btn pg-btn--ghost">Beri Ulasan Kunjungan</a>
       </div>
     </article>
     {{end}}
 
-    <!-- INSTRUKSI PEMBAYARAN DIGITAL & KONFIRMASI (FR-07) -->
+    <!-- INSTRUKSI PEMBAYARAN DIGITAL & KONFIRMASI / ULANGI PEMBAYARAN (FR-07, Figma 13.1) -->
     <div class="pg-booking-layout no-print">
       <div class="stack-6">
         <div class="pg-card pg-elevation-light">
@@ -104,7 +133,7 @@
           <div class="pg-flat-panel pg-summary-row">
             <div class="stack-2">
               <span class="type-caption text-secondary">Total yang harus dibayar</span>
-              <strong class="type-h1" style="color: var(--color-primary-700);">{{formatRupiah .Booking.TotalHarga}}</strong>
+              <strong class="type-h1 pg-tabular" style="color: var(--color-primary-700);">{{formatRupiah .Booking.TotalHarga}}</strong>
             </div>
             <button type="button" class="pg-btn pg-btn--outline" data-pg-copy="{{.Booking.TotalHarga}}">Salin Nominal</button>
           </div>
@@ -112,7 +141,10 @@
           <div class="pg-qris-box pg-flat-panel">
             <img src="{{.Destination.QRISImageURL}}" alt="QRIS Resmi {{.Destination.QRISMerchantName}}" width="180" height="180">
             <div class="stack-2">
-              <span class="pg-badge pg-badge--primary" style="width: fit-content;">QRIS Resmi</span>
+              <span class="pg-badge pg-badge--primary" style="width: fit-content;">
+                <span class="pg-badge-icon">{{badgeIcon "primary"}}</span>
+                <span>QRIS Resmi</span>
+              </span>
               <strong>{{.Destination.QRISMerchantName}}</strong>
               <p class="type-caption text-secondary">Pindai kode QRIS menggunakan aplikasi mobile banking atau e-wallet pilihan Anda, lalu masukkan nominal tepat sebesar {{formatRupiah .Booking.TotalHarga}}.</p>
             </div>
@@ -125,7 +157,7 @@
               <div class="pg-flat-panel stack-3">
                 <div class="row-wrap" style="justify-content: space-between;">
                   <strong>{{.Provider}}</strong>
-                  <span class="tag">{{.AccountNumber}}</span>
+                  <span class="tag pg-tabular">{{.AccountNumber}}</span>
                 </div>
                 <span class="type-caption text-secondary">a.n. {{.AccountName}}</span>
                 <div>
@@ -138,17 +170,21 @@
 
           <div class="alert alert-information">
             <strong>Langkah Pembayaran Singkat</strong>
-            <span>1) Lakukan pembayaran via QRIS atau salah satu e-wallet di atas. 2) Simpan tangkapan layar bukti bayar. 3) Unggah bukti bayar pada formulir konfirmasi di samping agar E-Ticket langsung diterbitkan. 4) Pengelola memverifikasi pembayaran Anda.</span>
+            <span>1) Lakukan pembayaran via QRIS atau salah satu e-wallet di atas. 2) Simpan tangkapan layar bukti bayar. 3) Unggah bukti bayar pada formulir konfirmasi di samping agar E-Ticket diterbitkan. 4) Bila pembayaran gagal, ulangi pembayaran pada formulir yang sama tanpa memesan ulang.</span>
           </div>
         </div>
       </div>
 
-      <!-- Formulir Konfirmasi Pembayaran / Unggah Bukti Bayar -->
+      <!-- Formulir Konfirmasi Pembayaran / Unggah Bukti Bayar / Ulangi Pembayaran -->
       <aside class="stack-6">
         <form action="/pembayaran/{{.Booking.KodeBooking}}/konfirmasi" method="post" enctype="multipart/form-data" class="pg-form-container stack-4">
-          <h2 class="type-h3">2. Konfirmasi &amp; Unggah Bukti Bayar</h2>
+          <h2 class="type-h3">
+            {{if eq .Booking.StatusPembayaran "PEMBAYARAN_GAGAL"}}2. Ulangi Pembayaran &amp; Unggah Bukti Baru{{else}}2. Konfirmasi &amp; Unggah Bukti Bayar{{end}}
+          </h2>
           <p class="type-caption text-secondary">
-            {{if eq .Booking.StatusPembayaran "MENUNGGU_BAYAR"}}
+            {{if eq .Booking.StatusPembayaran "PEMBAYARAN_GAGAL"}}
+              Pembayaran sebelumnya belum berhasil. Periksa kembali nominal {{formatRupiah .Booking.TotalHarga}}, lakukan transfer ulang, lalu kirim bukti pembayaran yang valid di bawah ini.
+            {{else if eq .Booking.StatusPembayaran "MENUNGGU_BAYAR"}}
               Setelah membayar, kirim konfirmasi di bawah ini agar status berubah menjadi <strong>Menunggu Verifikasi</strong> dan E-Ticket Digital muncul.
             {{else}}
               Anda dapat memperbarui bukti pembayaran di bawah ini jika diperlukan.
@@ -173,7 +209,7 @@
           </div>
 
           <button type="submit" class="pg-btn pg-btn--primary pg-btn--full" data-pg-submit-loading="Memproses pembayaran...">
-            Konfirmasi Pembayaran
+            {{if eq .Booking.StatusPembayaran "PEMBAYARAN_GAGAL"}}Ulangi Pembayaran{{else}}Konfirmasi Pembayaran{{end}}
           </button>
 
           <a href="/cek-pesanan?q={{.Booking.KodeBooking}}" class="pg-btn pg-btn--ghost pg-btn--full">
@@ -181,13 +217,35 @@
           </a>
         </form>
 
+        <!-- Resep Kartu 09.1: Ringkasan Pemesanan -->
         <div class="pg-card pg-elevation-light">
-          <h3 class="type-h3">Ringkasan Data Pemesanan</h3>
-          <div class="pg-flat-panel stack-2">
-            <div class="pg-summary-row"><span class="text-secondary">Pemesan</span><strong>{{.Booking.NamaLengkap}}</strong></div>
-            <div class="pg-summary-row"><span class="text-secondary">Tanggal</span><strong>{{.Booking.TanggalKunjungan}}</strong></div>
-            <div class="pg-summary-row"><span class="text-secondary">Tiket</span><strong>{{.Booking.JenisTiket}} ({{.Booking.JumlahTiket}}x)</strong></div>
-            <div class="pg-summary-row"><span class="text-secondary">Total</span><strong>{{formatRupiah .Booking.TotalHarga}}</strong></div>
+          <div class="pg-card-meta"><span class="pg-code-mono">{{.Booking.KodeBooking}}</span></div>
+          <h3 class="type-h3">Kunjungan {{.Booking.NamaLengkap}}</h3>
+          <p class="type-caption text-secondary">{{.Destination.NamaWisata}} · Pamekasan</p>
+          <div>
+            <span class="pg-badge {{statusBadgeClass .Booking.StatusPembayaran}}">
+              <span class="pg-badge-icon">{{badgeIcon (statusBadgeClass .Booking.StatusPembayaran)}}</span>
+              <span>{{statusLabel .Booking.StatusPembayaran}}</span>
+            </span>
+          </div>
+          <div class="pg-card-rows">
+            <div class="pg-card-row"><span class="text-secondary">Kunjungan</span><strong class="pg-tabular">{{.Booking.TanggalKunjungan}}</strong></div>
+            <div class="pg-card-row"><span class="text-secondary">Tiket</span><strong>{{.Booking.JenisTiket}} ({{.Booking.JumlahTiket}}x)</strong></div>
+            <div class="pg-card-row"><span class="text-secondary">Total</span><strong class="pg-tabular">{{formatRupiah .Booking.TotalHarga}}</strong></div>
+          </div>
+          <div class="pg-status-group">
+            <div>
+              <span class="pg-badge {{paymentBadgeClass .Booking.StatusPembayaran}}">
+                <span class="pg-badge-icon">{{badgeIcon (paymentBadgeClass .Booking.StatusPembayaran)}}</span>
+                <span>{{paymentStatusLabel .Booking.StatusPembayaran}}</span>
+              </span>
+            </div>
+            <div>
+              <span class="pg-badge {{ticketBadgeClass .Booking.StatusPembayaran}}">
+                <span class="pg-badge-icon">{{badgeIcon (ticketBadgeClass .Booking.StatusPembayaran)}}</span>
+                <span>{{ticketStatusLabel .Booking.StatusPembayaran}}</span>
+              </span>
+            </div>
           </div>
         </div>
       </aside>

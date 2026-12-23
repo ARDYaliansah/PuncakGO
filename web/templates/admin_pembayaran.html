@@ -1,0 +1,203 @@
+{{define "content"}}
+<section class="pg-page-header">
+  <div class="pg-page-header-top">
+    <div class="stack-2">
+      <h1 class="type-h1">Data pembayaran</h1>
+      <p class="type-body text-secondary">Periksa transaksi QRIS &amp; e-wallet, unggahan bukti transfer, dan konfirmasi pembayaran tiket masuk.</p>
+    </div>
+    <a href="/admin/pemesanan/export.csv?q={{urlEscape .BookingFilter.Query}}&amp;status={{urlEscape .BookingFilter.Status}}&amp;tanggal={{urlEscape .BookingFilter.Date}}" class="pg-btn pg-btn--outline">Unduh data</a>
+  </div>
+  <div class="pg-page-header-meta">
+    <span>Pembayaran terkonfirmasi: <strong class="pg-tabular">{{formatRupiah .BookingStats.TotalPendapatan}}</strong></span>
+    <span>Menunggu verifikasi: {{.BookingStats.MenungguVerifikasi}} · Pembayaran gagal: {{.BookingStats.PembayaranGagal}}</span>
+  </div>
+</section>
+
+{{if .FlashSuccess}}
+<div class="alert alert-success" role="status">
+  <strong>Perubahan tersimpan</strong>
+  <span>{{.FlashSuccess}}</span>
+</div>
+{{end}}
+
+{{if .FlashError}}
+<div class="alert alert-danger" role="alert">
+  <strong>Terjadi kesalahan</strong>
+  <span>{{.FlashError}}</span>
+</div>
+{{end}}
+
+<!-- TABEL DATA PEMBAYARAN (Figma Komponen 11.2) -->
+<section class="pg-table-card" id="tabel-pembayaran">
+  <div class="pg-table-card-header">
+    <div class="stack-2" style="gap: 2px;">
+      <h2 class="type-h3">Data pembayaran</h2>
+      <p class="type-caption text-secondary">Seluruh transaksi pembayaran · Terpisah dari status pemakaian tiket</p>
+    </div>
+    <span class="type-caption text-secondary pg-tabular">{{.TotalItems}} data ditemukan</span>
+  </div>
+
+  <form action="/admin/pembayaran" method="get" class="pg-table-toolbar pg-filter-grid">
+    <div class="pg-field">
+      <label for="pay-q" class="pg-field-label">Cari transaksi atau nomor pesanan</label>
+      <div class="pg-input-wrap">
+        <span class="pg-input-icon pg-input-icon--leading" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </span>
+        <input id="pay-q" name="q" type="search" class="pg-input pg-input--has-leading" placeholder="Cari transaksi atau nomor pesanan" value="{{.BookingFilter.Query}}">
+      </div>
+    </div>
+
+    <div class="pg-field">
+      <label for="pay-status" class="pg-field-label">Status pembayaran</label>
+      <select id="pay-status" name="status" class="pg-input">
+        <option value="ALL" {{if eq .BookingFilter.Status "ALL"}}selected{{end}}>Semua status</option>
+        <option value="MENUNGGU_BAYAR" {{if eq .BookingFilter.Status "MENUNGGU_BAYAR"}}selected{{end}}>Menunggu Pembayaran</option>
+        <option value="MENUNGGU_VERIFIKASI" {{if eq .BookingFilter.Status "MENUNGGU_VERIFIKASI"}}selected{{end}}>Menunggu Verifikasi</option>
+        <option value="TERKONFIRMASI" {{if eq .BookingFilter.Status "TERKONFIRMASI"}}selected{{end}}>Pembayaran Berhasil</option>
+        <option value="PEMBAYARAN_GAGAL" {{if eq .BookingFilter.Status "PEMBAYARAN_GAGAL"}}selected{{end}}>Pembayaran Gagal</option>
+      </select>
+    </div>
+
+    <div class="pg-field">
+      <label for="pay-tanggal" class="pg-field-label">Tanggal transaksi</label>
+      <input id="pay-tanggal" name="tanggal" type="date" class="pg-input" value="{{.BookingFilter.Date}}">
+    </div>
+
+    <div class="row-wrap" style="align-self: end;">
+      <button type="submit" class="pg-btn pg-btn--primary">Terapkan Filter</button>
+      <a href="/admin/pembayaran" class="pg-btn pg-btn--outline">Hapus filter</a>
+    </div>
+  </form>
+
+  {{if .AdminBookings}}
+  <div class="pg-table-desktop">
+    <table class="pg-table" data-pg-table="tabel-pembayaran">
+      <thead>
+        <tr>
+          <th scope="col"><input type="checkbox" class="pg-checkbox" data-pg-select-all="tabel-pembayaran" aria-label="Pilih semua transaksi"></th>
+          <th scope="col">ID Transaksi</th>
+          <th scope="col">Referensi Pesanan</th>
+          <th scope="col">Metode</th>
+          <th scope="col">Total</th>
+          <th scope="col">Status Pembayaran</th>
+          <th scope="col">Tanggal Kunjungan</th>
+          <th scope="col">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .AdminBookings}}
+        <tr data-pg-row-id="{{.KodeTransaksi}}">
+          <td><input type="checkbox" class="pg-checkbox" data-pg-row-select="tabel-pembayaran" data-row-id="{{.KodeTransaksi}}" aria-label="Pilih transaksi {{.KodeTransaksi}}"></td>
+          <td class="pg-tabular"><strong class="pg-code-mono">{{.KodeTransaksi}}</strong></td>
+          <td class="pg-tabular">
+            <span class="pg-code-mono">{{.KodeBooking}}</span>
+            <div class="type-caption text-secondary">{{.NamaLengkap}}</div>
+          </td>
+          <td>{{.MetodePembayaran}}</td>
+          <td class="pg-tabular"><strong>{{formatRupiah .TotalHarga}}</strong></td>
+          <td>
+            <span class="pg-badge {{paymentBadgeClass .StatusPembayaran}}">
+              <span class="pg-badge-icon">{{badgeIcon (paymentBadgeClass .StatusPembayaran)}}</span>
+              <span>{{paymentStatusLabel .StatusPembayaran}}</span>
+            </span>
+          </td>
+          <td class="pg-tabular">{{.TanggalKunjungan}}</td>
+          <td>
+            <button type="button"
+                    class="pg-table-action-link"
+                    data-pg-booking-detail
+                    data-kode="{{.KodeBooking}}"
+                    data-nama="{{.NamaLengkap}}"
+                    data-email="{{.Email}}"
+                    data-telepon="{{.NomorTelepon}}"
+                    data-tanggal="{{.TanggalKunjungan}}"
+                    data-jenis="{{.JenisTiket}}"
+                    data-jumlah="{{.JumlahTiket}}"
+                    data-total="{{formatRupiah .TotalHarga}}"
+                    data-metode="{{.MetodePembayaran}}"
+                    data-status="{{.StatusPembayaran}}"
+                    data-status-label="{{statusLabel .StatusPembayaran}}"
+                    data-bukti="{{.BuktiPembayaranURL}}"
+                    data-catatan="{{.Catatan}}">
+              Detail
+            </button>
+          </td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Rekaman Pembayaran pada Seluler (Figma Komponen 11.4) -->
+  <div class="pg-table-mobile">
+    {{range .AdminBookings}}
+    <article class="pg-table-mobile-card" data-pg-mobile-row-id="{{.KodeTransaksi}}">
+      <div class="pg-summary-row">
+        <strong class="pg-code-mono">{{.KodeTransaksi}}</strong>
+        <span class="pg-badge {{paymentBadgeClass .StatusPembayaran}}">
+          <span class="pg-badge-icon">{{badgeIcon (paymentBadgeClass .StatusPembayaran)}}</span>
+          <span>{{paymentStatusLabel .StatusPembayaran}}</span>
+        </span>
+      </div>
+      <div class="pg-summary-row"><span class="text-secondary">Pesanan</span><strong class="pg-code-mono">{{.KodeBooking}}</strong></div>
+      <div class="pg-summary-row"><span class="text-secondary">Pengunjung</span><strong>{{.NamaLengkap}}</strong></div>
+      <div class="pg-summary-row"><span class="text-secondary">Metode</span><strong>{{.MetodePembayaran}}</strong></div>
+      <div class="pg-summary-row"><span class="text-secondary">Tanggal</span><strong class="pg-tabular">{{.TanggalKunjungan}}</strong></div>
+      <div class="pg-summary-row"><span class="text-secondary">Total</span><strong class="pg-tabular">{{formatRupiah .TotalHarga}}</strong></div>
+      <button type="button"
+              class="pg-btn pg-btn--outline pg-btn--full"
+              data-pg-booking-detail
+              data-kode="{{.KodeBooking}}"
+              data-nama="{{.NamaLengkap}}"
+              data-email="{{.Email}}"
+              data-telepon="{{.NomorTelepon}}"
+              data-tanggal="{{.TanggalKunjungan}}"
+              data-jenis="{{.JenisTiket}}"
+              data-jumlah="{{.JumlahTiket}}"
+              data-total="{{formatRupiah .TotalHarga}}"
+              data-metode="{{.MetodePembayaran}}"
+              data-status="{{.StatusPembayaran}}"
+              data-status-label="{{statusLabel .StatusPembayaran}}"
+              data-bukti="{{.BuktiPembayaranURL}}"
+              data-catatan="{{.Catatan}}">
+        Lihat Detail
+      </button>
+    </article>
+    {{end}}
+  </div>
+
+  <div class="pg-table-pagination">
+    <span class="type-caption text-secondary pg-tabular">Menampilkan {{.RangeStart}}–{{.RangeEnd}} dari {{.TotalItems}} transaksi · Halaman {{.Page}} dari {{.TotalPages}}</span>
+    <div class="pg-page-controls">
+      {{if gt .Page 1}}
+        <a href="/admin/pembayaran?page={{sub .Page 1}}&amp;q={{urlEscape .BookingFilter.Query}}&amp;status={{urlEscape .BookingFilter.Status}}&amp;tanggal={{urlEscape .BookingFilter.Date}}" class="pg-page-btn">Sebelumnya</a>
+      {{else}}
+        <span class="pg-page-btn" aria-disabled="true">Sebelumnya</span>
+      {{end}}
+      {{range $p := seq 1 .TotalPages}}
+        <a href="/admin/pembayaran?page={{$p}}&amp;q={{urlEscape $.BookingFilter.Query}}&amp;status={{urlEscape $.BookingFilter.Status}}&amp;tanggal={{urlEscape $.BookingFilter.Date}}" class="pg-page-btn pg-tabular{{if eq $p $.Page}} is-active{{end}}"{{if eq $p $.Page}} aria-current="page"{{end}}>{{$p}}</a>
+      {{end}}
+      {{if lt .Page .TotalPages}}
+        <a href="/admin/pembayaran?page={{add .Page 1}}&amp;q={{urlEscape .BookingFilter.Query}}&amp;status={{urlEscape .BookingFilter.Status}}&amp;tanggal={{urlEscape .BookingFilter.Date}}" class="pg-page-btn">Berikutnya</a>
+      {{else}}
+        <span class="pg-page-btn" aria-disabled="true">Berikutnya</span>
+      {{end}}
+    </div>
+  </div>
+  {{else}}
+  <div class="pg-table-empty">
+    <span class="pg-table-empty-icon" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </span>
+    <h3 class="type-h3">Tidak ada data yang cocok</h3>
+    <p class="type-body text-secondary">Coba kata kunci lain atau hapus filter tanggal dan status.</p>
+    <div>
+      <a href="/admin/pembayaran" class="pg-btn pg-btn--outline">Hapus filter</a>
+    </div>
+  </div>
+  {{end}}
+</section>
+
+{{template "admin_booking_modals" .}}
+{{end}}

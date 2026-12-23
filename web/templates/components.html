@@ -11,10 +11,10 @@
 
     <nav aria-label="Navigasi utama">
       <ul class="pg-nav-links">
-        <li><a href="/#informasi" class="pg-nav-link{{if eq .ActiveNav "home"}} is-active{{end}}">Informasi Wisata</a></li>
-        <li><a href="/#fasilitas" class="pg-nav-link">Fasilitas &amp; UMKM</a></li>
-        <li><a href="/#lokasi" class="pg-nav-link">Lokasi</a></li>
-        <li><a href="/cek-pesanan" class="pg-nav-link{{if eq .ActiveNav "cek-pesanan"}} is-active{{end}}">Cek Pesanan</a></li>
+        <li><a href="/" class="pg-nav-link{{if eq .ActiveNav "home"}} is-active{{end}}"{{if eq .ActiveNav "home"}} aria-current="page"{{end}}>Beranda</a></li>
+        <li><a href="/#fasilitas" class="pg-nav-link">Informasi Wisata</a></li>
+        <li><a href="/pesan" class="pg-nav-link{{if eq .ActiveNav "pesan"}} is-active{{end}}"{{if eq .ActiveNav "pesan"}} aria-current="page"{{end}}>Pemesanan</a></li>
+        <li><a href="/cek-pesanan" class="pg-nav-link{{if eq .ActiveNav "cek-pesanan"}} is-active{{end}}"{{if eq .ActiveNav "cek-pesanan"}} aria-current="page"{{end}}>Riwayat &amp; Tiket</a></li>
         <li><a href="/#ulasan" class="pg-nav-link">Ulasan</a></li>
       </ul>
     </nav>
@@ -23,7 +23,7 @@
       <div class="pg-navbar-cta">
         <a href="/pesan" class="pg-btn pg-btn--primary">Pesan Tiket</a>
       </div>
-      <button type="button" class="pg-nav-toggle" data-pg-nav-toggle="pg-mobile-drawer" aria-expanded="false" aria-controls="pg-mobile-drawer" aria-label="Buka menu navigasi">
+      <button type="button" class="pg-nav-toggle" data-pg-nav-toggle="pg-mobile-drawer" aria-expanded="false" aria-controls="pg-mobile-drawer" aria-label="Buka menu utama">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
     </div>
@@ -32,13 +32,14 @@
   <div id="pg-mobile-drawer" class="pg-mobile-drawer" hidden>
     <div class="container pg-mobile-drawer-inner">
       <ul class="pg-mobile-nav-list">
-        <li><a href="/#informasi" class="pg-mobile-nav-link{{if eq .ActiveNav "home"}} is-active{{end}}">Informasi Wisata</a></li>
-        <li><a href="/#fasilitas" class="pg-mobile-nav-link">Fasilitas &amp; UMKM</a></li>
-        <li><a href="/#lokasi" class="pg-mobile-nav-link">Lokasi</a></li>
-        <li><a href="/cek-pesanan" class="pg-mobile-nav-link{{if eq .ActiveNav "cek-pesanan"}} is-active{{end}}">Cek Pesanan / E-Ticket</a></li>
+        <li><a href="/" class="pg-mobile-nav-link{{if eq .ActiveNav "home"}} is-active{{end}}"{{if eq .ActiveNav "home"}} aria-current="page"{{end}}>Beranda</a></li>
+        <li><a href="/#fasilitas" class="pg-mobile-nav-link">Informasi Wisata</a></li>
+        <li><a href="/pesan" class="pg-mobile-nav-link{{if eq .ActiveNav "pesan"}} is-active{{end}}"{{if eq .ActiveNav "pesan"}} aria-current="page"{{end}}>Pemesanan</a></li>
+        <li><a href="/cek-pesanan" class="pg-mobile-nav-link{{if eq .ActiveNav "cek-pesanan"}} is-active{{end}}"{{if eq .ActiveNav "cek-pesanan"}} aria-current="page"{{end}}>Riwayat &amp; Cek Pesanan</a></li>
         <li><a href="/#ulasan" class="pg-mobile-nav-link">Ulasan Pengunjung</a></li>
       </ul>
       <a href="/pesan" class="pg-btn pg-btn--primary pg-btn--full">Pesan Tiket</a>
+      <div class="type-caption text-secondary">Desa Wisata Puncak Ratu · Wisatawan</div>
     </div>
   </div>
 </header>

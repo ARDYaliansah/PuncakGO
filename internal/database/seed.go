@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"strings"
 
 	"puncakGO/internal/auth"
 	"puncakGO/internal/models"
@@ -310,14 +311,15 @@ func (s *Store) seedBookings(ctx context.Context) error {
 	}
 
 	for _, b := range bookings {
+		trxCode := "TRX-" + strings.TrimPrefix(b.Kode, "PR-")
 		_, err := s.DB.ExecContext(ctx, `
 			INSERT OR IGNORE INTO bookings (
-				kode_booking, nama_lengkap, email, nomor_telepon,
+				kode_booking, kode_transaksi, nama_lengkap, email, nomor_telepon,
 				jenis_tiket, tanggal_kunjungan, jumlah_tiket, total_harga,
 				metode_pembayaran, status_pembayaran, bukti_pembayaran_url, catatan
-			) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+			) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 		`,
-			b.Kode, b.Nama, b.Email, b.Telepon,
+			b.Kode, trxCode, b.Nama, b.Email, b.Telepon,
 			b.JenisTiket, b.Tanggal, b.Jumlah, b.Total,
 			b.Metode, string(b.Status), b.BuktiURL, b.Catatan,
 		)

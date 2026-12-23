@@ -1,0 +1,101 @@
+{{define "content"}}
+<section class="pg-page-header">
+  <div class="pg-page-header-top">
+    <div class="stack-2">
+      <h1 class="type-h1">Pengaturan pengelola &amp; pembayaran</h1>
+      <p class="type-body text-secondary">Ringkasan kanal pembayaran resmi QRIS/e-wallet, kontak WhatsApp Business, serta akun Pengelola Wisata dan Pokdarwis.</p>
+    </div>
+    <a href="/admin/konten" class="pg-btn pg-btn--primary">Ubah Kanal &amp; Tarif</a>
+  </div>
+  <div class="pg-page-header-meta">
+    <span>Sesi aktif: <strong>{{if .CurrentUser}}{{.CurrentUser.NamaLengkap}} ({{roleLabel .CurrentUser.Role}}){{end}}</strong></span>
+    <span>Kontrol Akses RBAC (NFR-04) aktif</span>
+  </div>
+</section>
+
+<div class="grid-cards cols-2">
+  <article class="pg-card pg-elevation-light">
+    <div class="pg-card-meta"><span>Kanal pembayaran resmi</span></div>
+    <h2 class="type-h3">QRIS &amp; E-Wallet Aktif</h2>
+    <div class="pg-card-rows">
+      <div class="pg-card-row"><span class="text-secondary">Merchant QRIS</span><strong>{{.Destination.QRISMerchantName}}</strong></div>
+      {{range .Destination.EWalletAccounts}}
+      <div class="pg-card-row"><span class="text-secondary">{{.Provider}}</span><strong class="pg-tabular">{{.AccountNumber}} · {{.AccountName}}</strong></div>
+      {{end}}
+    </div>
+    <a href="/admin/konten" class="pg-btn pg-btn--outline">Perbarui Rekening Pembayaran</a>
+  </article>
+
+  <article class="pg-card pg-elevation-light">
+    <div class="pg-card-meta"><span>Kontak &amp; operasional</span></div>
+    <h2 class="type-h3">Layanan Wisatawan</h2>
+    <div class="pg-card-rows">
+      <div class="pg-card-row"><span class="text-secondary">WhatsApp Business</span><strong class="pg-tabular">{{.Destination.WhatsAppDisplay}}</strong></div>
+      <div class="pg-card-row"><span class="text-secondary">Jam Operasional</span><strong>{{.Destination.JamOperasional}}</strong></div>
+      <div class="pg-card-row"><span class="text-secondary">Instagram</span><strong>{{.Destination.InstagramHandle}}</strong></div>
+      <div class="pg-card-row"><span class="text-secondary">TikTok</span><strong>{{.Destination.TikTokHandle}}</strong></div>
+    </div>
+    <a href="/ui-kit" target="_blank" rel="noopener noreferrer" class="pg-btn pg-btn--outline">Lihat Dokumentasi UI Kit</a>
+  </article>
+</div>
+
+<section class="pg-table-card">
+  <div class="pg-table-card-header">
+    <div class="stack-2" style="gap: 2px;">
+      <h2 class="type-h3">Akun Berwenang (RBAC NFR-04)</h2>
+      <p class="type-caption text-secondary">Hanya akun Pengelola Wisata dan Pokdarwis aktif yang dapat mengakses data pemesanan dan pembayaran.</p>
+    </div>
+    <span class="type-caption text-secondary pg-tabular">{{len .AdminUsers}} akun terdaftar</span>
+  </div>
+
+  <div class="pg-table-desktop">
+    <table class="pg-table">
+      <thead>
+        <tr>
+          <th scope="col">Nama Lengkap</th>
+          <th scope="col">Username / Email</th>
+          <th scope="col">Peran</th>
+          <th scope="col">Jabatan</th>
+          <th scope="col">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .AdminUsers}}
+        <tr>
+          <td><strong>{{.NamaLengkap}}</strong></td>
+          <td>{{.Username}} · <span class="text-secondary">{{.Email}}</span></td>
+          <td>
+            <span class="pg-badge pg-badge--primary">
+              <span class="pg-badge-icon">{{badgeIcon "primary"}}</span>
+              <span>{{roleLabel .Role}}</span>
+            </span>
+          </td>
+          <td>{{.Jabatan}}</td>
+          <td>
+            {{if .IsActive}}
+            <span class="pg-badge pg-badge--success"><span class="pg-badge-icon">{{badgeIcon "success"}}</span><span>Aktif</span></span>
+            {{else}}
+            <span class="pg-badge pg-badge--neutral"><span class="pg-badge-icon">{{badgeIcon "neutral"}}</span><span>Nonaktif</span></span>
+            {{end}}
+          </td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pg-table-mobile">
+    {{range .AdminUsers}}
+    <article class="pg-table-mobile-card">
+      <div class="pg-summary-row">
+        <strong>{{.NamaLengkap}}</strong>
+        <span class="pg-badge pg-badge--primary"><span class="pg-badge-icon">{{badgeIcon "primary"}}</span><span>{{roleLabel .Role}}</span></span>
+      </div>
+      <div class="pg-summary-row"><span class="text-secondary">Username</span><strong>{{.Username}}</strong></div>
+      <div class="pg-summary-row"><span class="text-secondary">Email</span><span>{{.Email}}</span></div>
+      <div class="pg-summary-row"><span class="text-secondary">Jabatan</span><span>{{.Jabatan}}</span></div>
+    </article>
+    {{end}}
+  </div>
+</section>
+{{end}}

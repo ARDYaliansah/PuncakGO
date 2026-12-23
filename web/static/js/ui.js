@@ -110,17 +110,44 @@
     }
   }
 
+  var modalOpenerMap = {};
+
+  function getFocusableElements(container) {
+    if (!container) return [];
+    var selector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    return Array.prototype.slice.call(container.querySelectorAll(selector)).filter(function (el) {
+      return !el.hasAttribute('hidden') && el.offsetParent !== null;
+    });
+  }
+
   function bindNavbar() {
     document.querySelectorAll('[data-pg-nav-toggle]').forEach(function (toggle) {
+      var targetId = toggle.getAttribute('data-pg-nav-toggle');
+      var drawer = targetId ? document.getElementById(targetId) : null;
+      if (!drawer) return;
+
+      function setDrawerOpen(open) {
+        drawer.hidden = !open;
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? 'Tutup menu utama' : 'Buka menu utama');
+        toggle.innerHTML = open ? ICONS.close : ICONS.menu;
+
+        if (open) {
+          var firstFocusable = drawer.querySelector('a, button');
+          if (firstFocusable) firstFocusable.focus();
+        } else {
+          toggle.focus();
+        }
+      }
+
       toggle.addEventListener('click', function () {
-        var targetId = toggle.getAttribute('data-pg-nav-toggle');
-        var drawer = targetId ? document.getElementById(targetId) : null;
-        if (!drawer) return;
-        var isOpen = !drawer.hidden;
-        drawer.hidden = isOpen;
-        toggle.setAttribute('aria-expanded', String(!isOpen));
-        toggle.setAttribute('aria-label', isOpen ? 'Buka menu navigasi' : 'Tutup menu navigasi');
-        toggle.innerHTML = isOpen ? ICONS.menu : ICONS.close;
+        setDrawerOpen(drawer.hidden);
+      });
+
+      drawer.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && !drawer.hidden) {
+          setDrawerOpen(false);
+        }
       });
     });
   }
@@ -194,14 +221,35 @@
     });
   }
 
-  function openModal(modalId) {
+  function openModal(modalId, triggerEl) {
     var modal = document.getElementById(modalId);
     if (!modal) return;
+    var opener = triggerEl || document.activeElement;
+    if (opener && typeof opener.focus === 'function') {
+      modalOpenerMap[modalId] = opener;
+    }
+
     modal.hidden = false;
     modal.classList.add('is-open');
     document.body.classList.add('pg-modal-open');
+
     var dialog = modal.querySelector('.pg-modal-dialog');
-    if (dialog) dialog.focus();
+    if (!dialog) return;
+
+    var safeAction = dialog.querySelector('.pg-modal-safe-action');
+    if (safeAction) {
+      safeAction.focus();
+      return;
+    }
+    var focusables = getFocusableElements(dialog);
+    var safeFallback = focusables.find(function (el) {
+      return !el.classList.contains('pg-btn--danger');
+    });
+    if (safeFallback) {
+      safeFallback.focus();
+    } else {
+      dialog.focus();
+    }
   }
 
   function closeModal(modalId) {
@@ -209,7 +257,15 @@
     if (!modal) return;
     modal.classList.remove('is-open');
     modal.hidden = true;
-    document.body.classList.remove('pg-modal-open');
+    if (!document.querySelector('.pg-modal-backdrop.is-open')) {
+      document.body.classList.remove('pg-modal-open');
+    }
+
+    var opener = modalOpenerMap[modalId];
+    if (opener && typeof opener.focus === 'function') {
+      opener.focus();
+    }
+    delete modalOpenerMap[modalId];
   }
 
   function bindModals() {
@@ -230,7 +286,7 @@
             if (descEl) descEl.textContent = customMsg;
           }
         }
-        openModal(targetId);
+        openModal(targetId, trigger);
       });
     });
 
@@ -255,10 +311,37 @@
     });
 
     document.addEventListener('keydown', function (event) {
-      if (event.key !== 'Escape') return;
-      document.querySelectorAll('.pg-modal-backdrop.is-open').forEach(function (modal) {
-        closeModal(modal.id);
-      });
+      var openModals = Array.prototype.slice.call(
+        document.querySelectorAll('.pg-modal-backdrop.is-open')
+      );
+      var activeModal = openModals[openModals.length - 1];
+      if (!activeModal) return;
+
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeModal(activeModal.id);
+        return;
+      }
+
+      if (event.key === 'Tab') {
+        var dialog = activeModal.querySelector('.pg-modal-dialog');
+        if (!dialog) return;
+        var focusables = getFocusableElements(dialog);
+        if (!focusables.length) {
+          event.preventDefault();
+          dialog.focus();
+          return;
+        }
+        var first = focusables[0];
+        var last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     });
   }
 
@@ -460,16 +543,60 @@
           setText('detail-metode', metode);
           setText('detail-catatan', catatan || 'Tidak ada catatan.');
 
-          var badge = document.getElementById('detail-status-badge');
-          if (badge) {
-            badge.textContent = statusLabel;
-            var badgeClass = 'pg-badge pg-badge--neutral';
-            if (status === 'MENUNGGU_BAYAR') badgeClass = 'pg-badge pg-badge--information';
-            if (status === 'MENUNGGU_VERIFIKASI') badgeClass = 'pg-badge pg-badge--warning';
-            if (status === 'TERKONFIRMASI') badgeClass = 'pg-badge pg-badge--success';
-            if (status === 'DIBATALKAN') badgeClass = 'pg-badge pg-badge--danger';
-            badge.className = badgeClass;
+          var badgeIconFor = function (cls) {
+            if (cls.indexOf('warning') !== -1) {
+              return '<span class="pg-badge-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+            }
+            if (cls.indexOf('danger') !== -1 || cls.indexOf('neutral') !== -1) {
+              return '<span class="pg-badge-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="m15 9-6 6M9 9l6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>';
+            }
+            return '<span class="pg-badge-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="m8.5 12.5 2.2 2.2 4.8-5.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+          };
+
+          var setBadge = function (el, cls, text) {
+            if (!el) return;
+            el.className = 'pg-badge ' + cls;
+            el.innerHTML = badgeIconFor(cls) + '<span></span>';
+            var labelSpan = el.querySelector('span:last-child');
+            if (labelSpan) labelSpan.textContent = text;
+          };
+
+          var badgeClass = 'pg-badge--neutral';
+          if (status === 'MENUNGGU_BAYAR' || status === 'MENUNGGU_VERIFIKASI') badgeClass = 'pg-badge--warning';
+          if (status === 'TERKONFIRMASI') badgeClass = 'pg-badge--success';
+          if (status === 'DIBATALKAN' || status === 'PEMBAYARAN_GAGAL') badgeClass = 'pg-badge--danger';
+          setBadge(document.getElementById('detail-status-badge'), badgeClass, 'Pemesanan: ' + statusLabel);
+
+          var payText = 'Menunggu Pembayaran';
+          var payClass = 'pg-badge--warning';
+          if (status === 'MENUNGGU_VERIFIKASI') {
+            payText = 'Menunggu Verifikasi';
+            payClass = 'pg-badge--warning';
+          } else if (status === 'TERKONFIRMASI' || status === 'SELESAI') {
+            payText = 'Pembayaran Berhasil';
+            payClass = 'pg-badge--success';
+          } else if (status === 'PEMBAYARAN_GAGAL') {
+            payText = 'Pembayaran Gagal';
+            payClass = 'pg-badge--danger';
+          } else if (status === 'DIBATALKAN') {
+            payText = 'Pemesanan Dibatalkan';
+            payClass = 'pg-badge--danger';
           }
+          setBadge(document.getElementById('detail-payment-badge'), payClass, 'Pembayaran: ' + payText);
+
+          var tText = 'Tiket Belum Terbit';
+          var tClass = 'pg-badge--neutral';
+          if (status === 'TERKONFIRMASI') {
+            tText = 'Tiket Aktif';
+            tClass = 'pg-badge--information';
+          } else if (status === 'MENUNGGU_VERIFIKASI') {
+            tText = 'Menunggu Aktivasi';
+            tClass = 'pg-badge--warning';
+          } else if (status === 'SELESAI') {
+            tText = 'Selesai Berkunjung';
+            tClass = 'pg-badge--neutral';
+          }
+          setBadge(document.getElementById('detail-ticket-badge'), tClass, 'Tiket: ' + tText);
 
           var buktiWrap = document.getElementById('detail-bukti-wrap');
           if (buktiWrap) {
@@ -502,13 +629,15 @@
           var actionUrl = '/admin/pemesanan/' + encodeURIComponent(activeCode) + '/status';
           var fConfirm = document.getElementById('form-confirm-booking');
           var fComplete = document.getElementById('form-complete-booking');
+          var fFail = document.getElementById('form-fail-payment');
           var fCancel = document.getElementById('form-cancel-booking');
           if (fConfirm) fConfirm.setAttribute('action', actionUrl);
           if (fComplete) fComplete.setAttribute('action', actionUrl);
+          if (fFail) fFail.setAttribute('action', actionUrl);
           if (fCancel) fCancel.setAttribute('action', actionUrl);
           setText('cancel-target-kode', activeCode);
 
-          openModal('modal-booking-detail');
+          openModal('modal-booking-detail', btn);
         });
       });
 
@@ -516,7 +645,7 @@
       if (cancelTrigger) {
         cancelTrigger.addEventListener('click', function () {
           closeModal('modal-booking-detail');
-          openModal('modal-confirm-cancel-booking');
+          openModal('modal-confirm-cancel-booking', cancelTrigger);
         });
       }
     }
@@ -537,7 +666,7 @@
         setVal('edit-fac-urutan', btn.getAttribute('data-urutan') || '1');
         setVal('edit-fac-status', btn.getAttribute('data-tersedia') || '1');
         setVal('edit-fac-desc', btn.getAttribute('data-deskripsi') || '');
-        openModal('modal-edit-facility');
+        openModal('modal-edit-facility', btn);
       });
     });
 
@@ -549,8 +678,117 @@
         if (form) form.setAttribute('action', '/admin/konten/fasilitas/' + encodeURIComponent(id) + '/hapus');
         var label = document.getElementById('delete-facility-name');
         if (label) label.textContent = nama;
-        openModal('modal-delete-facility');
+        openModal('modal-delete-facility', btn);
       });
+    });
+  }
+
+  function bindDataTables() {
+    document.querySelectorAll('[data-pg-select-all]').forEach(function (master) {
+      var tableId = master.getAttribute('data-pg-select-all');
+      if (!tableId) return;
+      var boxes = document.querySelectorAll('[data-pg-row-select="' + tableId + '"]');
+
+      function syncRow(box) {
+        var tr = box.closest('tr');
+        if (tr) tr.classList.toggle('is-selected', box.checked);
+        var rowId = box.getAttribute('data-row-id');
+        if (rowId) {
+          var mobileCard = document.querySelector('[data-pg-mobile-row-id="' + rowId + '"]');
+          if (mobileCard) mobileCard.classList.toggle('is-selected', box.checked);
+        }
+      }
+
+      master.addEventListener('change', function () {
+        boxes.forEach(function (box) {
+          box.checked = master.checked;
+          syncRow(box);
+        });
+      });
+
+      boxes.forEach(function (box) {
+        box.addEventListener('change', function () {
+          syncRow(box);
+          var allChecked = boxes.length > 0 && Array.prototype.every.call(boxes, function (item) {
+            return item.checked;
+          });
+          master.checked = allChecked;
+        });
+      });
+    });
+  }
+
+  function bindBookingConfirmationModal() {
+    var form = document.getElementById('booking-form');
+    var modal = document.getElementById('modal-confirm-booking');
+    var trigger = document.getElementById('booking-preview-trigger');
+    var submitConfirm = document.getElementById('confirm-bk-submit');
+    if (!form || !modal || !trigger || !submitConfirm) return;
+
+    trigger.addEventListener('click', function () {
+      var inputs = form.querySelectorAll('input[data-pg-input]');
+      var hasInvalid = false;
+      inputs.forEach(function (input) {
+        var variant = input.getAttribute('data-pg-input');
+        var res = validateInputValue(variant, input.value, input.required);
+        input.setAttribute('data-pg-touched', 'true');
+        var feedbackEl = document.getElementById(input.id + '-feedback');
+        input.classList.toggle('is-error', res.state === 'error');
+        input.classList.toggle('is-valid', res.state === 'valid');
+        if (res.state === 'error') {
+          hasInvalid = true;
+          input.setAttribute('aria-invalid', 'true');
+          if (feedbackEl) {
+            feedbackEl.className = 'pg-field-feedback is-error';
+            feedbackEl.textContent = res.message;
+          }
+        } else if (res.state === 'valid') {
+          input.removeAttribute('aria-invalid');
+          if (feedbackEl) {
+            feedbackEl.className = 'pg-field-feedback is-valid';
+            feedbackEl.textContent = res.message;
+          }
+        }
+      });
+
+      if (hasInvalid) {
+        var firstErr = form.querySelector('.pg-input.is-error');
+        if (firstErr) firstErr.focus();
+        return;
+      }
+
+      var nama = (document.getElementById('booking-nama') || {}).value || '-';
+      var tanggal = (document.getElementById('booking-tanggal') || {}).value || '-';
+      var qty = Math.max(1, parseInt(((document.getElementById('booking-jumlah') || {}).value || '1'), 10) || 1);
+      var metode = (document.getElementById('booking-metode') || {}).value || 'QRIS';
+      var selected = 'REGULER';
+      form.querySelectorAll('input[name="jenis_tiket"]').forEach(function (r) {
+        if (r.checked) selected = r.value;
+      });
+      var regulerPrice = Number(form.getAttribute('data-price-reguler') || '10000');
+      var paketPrice = Number(form.getAttribute('data-price-paket') || '35000');
+      var unit = selected === 'PAKET' ? paketPrice : regulerPrice;
+      var total = unit * qty;
+
+      var setEl = function (id, text) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = text;
+      };
+      setEl('confirm-bk-nama', nama);
+      setEl('confirm-bk-tanggal', tanggal);
+      setEl('confirm-bk-tiket', qty + ' × ' + formatRupiah(unit) + ' (' + (selected === 'PAKET' ? 'Paket' : 'Reguler') + ')');
+      setEl('confirm-bk-metode', metode);
+      setEl('confirm-bk-total', formatRupiah(total));
+
+      openModal('modal-confirm-booking', trigger);
+    });
+
+    submitConfirm.addEventListener('click', function () {
+      submitConfirm.disabled = true;
+      submitConfirm.setAttribute('aria-busy', 'true');
+      submitConfirm.classList.add('pg-btn--loading');
+      submitConfirm.innerHTML = ICONS.spinner + '<span>Menyimpan pesanan...</span>';
+      form.submit();
     });
   }
 
@@ -564,6 +802,8 @@
     bindCopyButtons();
     bindSubmitLoading();
     bindAdminModals();
+    bindDataTables();
+    bindBookingConfirmationModal();
   });
 
   window.PuncakGoUI = {

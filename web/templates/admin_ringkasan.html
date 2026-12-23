@@ -1,0 +1,140 @@
+{{define "content"}}
+<section class="pg-page-header">
+  <div class="pg-page-header-top">
+    <div class="stack-2">
+      <h1 class="type-h1">Ringkasan pengelola</h1>
+      <p class="type-body text-secondary">Pantau pesanan masuk, verifikasi pembayaran digital, statistik pengunjung, dan konten Wisata Desa Puncak Ratu.</p>
+    </div>
+    <a href="/admin/pemesanan" class="pg-btn pg-btn--primary">Tinjau Pemesanan</a>
+  </div>
+  <div class="pg-page-header-meta">
+    <span>{{if .CurrentUser}}{{roleLabel .CurrentUser.Role}} · {{.CurrentUser.NamaLengkap}}{{else}}Pengelola Wisata{{end}} · {{.Destination.NamaWisata}}</span>
+    <span>Tarif saat ini: Reguler {{formatRupiah .Destination.HargaTiketReguler}} · Paket {{formatRupiah .Destination.HargaTiketPaket}}</span>
+  </div>
+</section>
+
+<!-- Resep Kartu 09.2: Statistik Pengelola -->
+<div class="pg-stats-grid">
+  <article class="pg-card pg-elevation-light">
+    <div class="pg-card-meta"><span>Total pesanan</span></div>
+    <h2 class="type-h3">Total Pesanan</h2>
+    <div class="type-h1 pg-tabular">{{.BookingStats.TotalPesanan}}</div>
+    <div>
+      <span class="pg-badge pg-badge--warning">
+        <span class="pg-badge-icon">{{badgeIcon "warning"}}</span>
+        <span>Menunggu bayar: {{.BookingStats.MenungguBayar}}</span>
+      </span>
+    </div>
+    <a href="/admin/pemesanan" class="pg-btn pg-btn--outline">Lihat pemesanan</a>
+  </article>
+
+  <article class="pg-card pg-elevation-light">
+    <div class="pg-card-meta"><span>Perlu tindakan</span></div>
+    <h2 class="type-h3">Menunggu Verifikasi</h2>
+    <div class="type-h1 pg-tabular" style="color: var(--color-warning-800);">{{.BookingStats.MenungguVerifikasi}}</div>
+    <div>
+      <span class="pg-badge pg-badge--warning">
+        <span class="pg-badge-icon">{{badgeIcon "warning"}}</span>
+        <span>Gagal bayar: {{.BookingStats.PembayaranGagal}}</span>
+      </span>
+    </div>
+    <a href="/admin/pembayaran?status=MENUNGGU_VERIFIKASI" class="pg-btn pg-btn--outline">Periksa pembayaran</a>
+  </article>
+
+  <article class="pg-card pg-elevation-light">
+    <div class="pg-card-meta"><span>Pendapatan terkonfirmasi</span></div>
+    <h2 class="type-h3">Nilai Penjualan</h2>
+    <div class="type-h2 pg-tabular" style="color: var(--color-success-800);">{{formatRupiah .BookingStats.TotalPendapatan}}</div>
+    <div>
+      <span class="pg-badge pg-badge--success">
+        <span class="pg-badge-icon">{{badgeIcon "success"}}</span>
+        <span>{{.BookingStats.Terkonfirmasi}} aktif · {{.BookingStats.Selesai}} selesai</span>
+      </span>
+    </div>
+    <a href="/admin/laporan" class="pg-btn pg-btn--outline">Lihat laporan</a>
+  </article>
+
+  <article class="pg-card pg-elevation-light">
+    <div class="pg-card-meta"><span>Pengalaman &amp; katalog</span></div>
+    <h2 class="type-h3">Pengunjung &amp; Ulasan</h2>
+    <div class="type-h1 pg-tabular" style="color: var(--color-primary-700);">{{.BookingStats.TotalPengunjung}}</div>
+    <div>
+      <span class="pg-badge pg-badge--primary">
+        <span class="pg-badge-icon">{{badgeIcon "primary"}}</span>
+        <span>★ {{formatFloat1 .ReviewAvg}} ({{.ReviewCount}} ulasan) · {{len .Facilities}} fasilitas</span>
+      </span>
+    </div>
+    <a href="/admin/ulasan" class="pg-btn pg-btn--outline">Kelola ulasan</a>
+  </article>
+</div>
+
+<!-- Pemesanan Terbaru (Komponen 11.1) -->
+<section class="pg-table-card">
+  <div class="pg-table-card-header">
+    <div class="stack-2" style="gap: 2px;">
+      <h2 class="type-h3">Pemesanan Terbaru</h2>
+      <p class="type-caption text-secondary">Lima transaksi terakhir yang masuk ke sistem reservasi PuncakGo.</p>
+    </div>
+    <a href="/admin/pemesanan" class="pg-btn pg-btn--outline">Semua Pemesanan</a>
+  </div>
+
+  {{if .AdminBookings}}
+  <div class="pg-table-desktop">
+    <table class="pg-table">
+      <thead>
+        <tr>
+          <th scope="col">ID Pemesanan</th>
+          <th scope="col">Pengunjung</th>
+          <th scope="col">Tanggal Kunjungan</th>
+          <th scope="col">Total</th>
+          <th scope="col">Status Pembayaran</th>
+          <th scope="col">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .AdminBookings}}
+        <tr>
+          <td class="pg-tabular"><strong class="pg-code-mono">{{.KodeBooking}}</strong></td>
+          <td>{{.NamaLengkap}}</td>
+          <td class="pg-tabular">{{.TanggalKunjungan}}</td>
+          <td class="pg-tabular"><strong>{{formatRupiah .TotalHarga}}</strong></td>
+          <td>
+            <span class="pg-badge {{paymentBadgeClass .StatusPembayaran}}">
+              <span class="pg-badge-icon">{{badgeIcon (paymentBadgeClass .StatusPembayaran)}}</span>
+              <span>{{paymentStatusLabel .StatusPembayaran}}</span>
+            </span>
+          </td>
+          <td>
+            <a href="/admin/pemesanan?q={{.KodeBooking}}" class="pg-table-action-link">Detail</a>
+          </td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pg-table-mobile">
+    {{range .AdminBookings}}
+    <article class="pg-table-mobile-card">
+      <div class="pg-summary-row">
+        <strong class="pg-code-mono">{{.KodeBooking}}</strong>
+        <span class="pg-badge {{paymentBadgeClass .StatusPembayaran}}">
+          <span class="pg-badge-icon">{{badgeIcon (paymentBadgeClass .StatusPembayaran)}}</span>
+          <span>{{paymentStatusLabel .StatusPembayaran}}</span>
+        </span>
+      </div>
+      <div class="pg-summary-row"><span class="text-secondary">Pengunjung</span><strong>{{.NamaLengkap}}</strong></div>
+      <div class="pg-summary-row"><span class="text-secondary">Kunjungan</span><strong class="pg-tabular">{{.TanggalKunjungan}}</strong></div>
+      <div class="pg-summary-row"><span class="text-secondary">Total</span><strong class="pg-tabular">{{formatRupiah .TotalHarga}}</strong></div>
+      <a href="/admin/pemesanan?q={{.KodeBooking}}" class="pg-btn pg-btn--outline pg-btn--full">Lihat Detail</a>
+    </article>
+    {{end}}
+  </div>
+  {{else}}
+  <div class="pg-table-empty">
+    <h3 class="type-h3">Belum ada transaksi masuk</h3>
+    <p class="type-body text-secondary">Pemesanan tiket dari wisatawan akan otomatis tampil di sini.</p>
+  </div>
+  {{end}}
+</section>
+{{end}}

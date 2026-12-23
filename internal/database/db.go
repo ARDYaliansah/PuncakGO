@@ -258,10 +258,7 @@ func (s *Store) ListReviews(ctx context.Context, limit int) ([]models.Review, er
 // ListBookings mengambil daftar pemesanan untuk pengelola berwenang (NFR-04).
 func (s *Store) ListBookings(ctx context.Context) ([]models.Booking, error) {
 	rows, err := s.DB.QueryContext(ctx, `
-		SELECT id, kode_booking, nama_lengkap, email, nomor_telepon,
-		       jenis_tiket, tanggal_kunjungan, jumlah_tiket, total_harga,
-		       metode_pembayaran, status_pembayaran, bukti_pembayaran_url,
-		       catatan, verified_by, created_at, updated_at
+		SELECT `+bookingSelectColumns+`
 		FROM bookings
 		ORDER BY created_at DESC, id DESC
 	`)
@@ -272,26 +269,11 @@ func (s *Store) ListBookings(ctx context.Context) ([]models.Booking, error) {
 
 	var items []models.Booking
 	for rows.Next() {
-		var b models.Booking
-		var status string
-		var verifiedBy sql.NullInt64
-		var createdRaw, updatedRaw string
-		if err := rows.Scan(
-			&b.ID, &b.KodeBooking, &b.NamaLengkap, &b.Email, &b.NomorTelepon,
-			&b.JenisTiket, &b.TanggalKunjungan, &b.JumlahTiket, &b.TotalHarga,
-			&b.MetodePembayaran, &status, &b.BuktiPembayaranURL,
-			&b.Catatan, &verifiedBy, &createdRaw, &updatedRaw,
-		); err != nil {
-			return nil, err
+		b, scanErr := scanBookingRow(rows)
+		if scanErr != nil {
+			return nil, scanErr
 		}
-		b.StatusPembayaran = models.BookingStatus(status)
-		if verifiedBy.Valid {
-			v := verifiedBy.Int64
-			b.VerifiedBy = &v
-		}
-		b.CreatedAt = parseSQLiteTime(createdRaw)
-		b.UpdatedAt = parseSQLiteTime(updatedRaw)
-		items = append(items, b)
+		items = append(items, *b)
 	}
 	return items, rows.Err()
 }

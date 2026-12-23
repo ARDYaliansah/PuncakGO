@@ -1,5 +1,5 @@
 /* ==========================================================================
-   PuncakGo UI Component Library Styles (Figma Komponen 05, 06, 07 + Core UI)
+   PuncakGo UI Component Library Styles (Figma Komponen 05–12 + Core UI)
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
@@ -355,17 +355,28 @@
 }
 
 /* --------------------------------------------------------------------------
-   4. BADGE (radius.full — WCAG AA >= 4.5:1)
+   4. BADGE / LENCANA STATUS (Komponen 08 — Tinggi 28px, radius.full, WCAG AA)
    -------------------------------------------------------------------------- */
 .pg-badge {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
-  padding: var(--space-1) var(--space-3);
+  gap: 6px;
+  min-height: var(--badge-height); /* 28px */
+  padding: var(--space-1) var(--space-3); /* inset 12 x 4 */
   border-radius: var(--radius-full); /* 999px */
-  font-size: var(--type-caption-size);
-  line-height: var(--type-caption-lh);
+  font-size: var(--type-caption-size); /* 12px */
+  line-height: var(--type-caption-lh); /* 16px */
   font-weight: 600;
+  white-space: nowrap;
+}
+
+.pg-badge-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
 }
 
 .pg-badge--primary {
@@ -395,11 +406,137 @@
 
 .pg-badge--neutral {
   background-color: var(--color-neutral-100);
-  color: var(--color-neutral-700);
+  color: var(--color-neutral-600);
+}
+
+.pg-status-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.pg-status-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
 }
 
 /* --------------------------------------------------------------------------
-   5. MODAL / DIALOG (radius.xl 24px, elevation.high, backdrop redup)
+   4B. KARTU RESEP (Komponen 09 — 6 Resep Kartu Standar)
+   -------------------------------------------------------------------------- */
+.pg-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-lh);
+  color: var(--color-neutral-600);
+}
+
+.pg-card-icon-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-primary-50);
+  color: var(--color-primary-700);
+  flex-shrink: 0;
+}
+
+.pg-card-price {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+}
+
+.pg-card-price-value {
+  font-size: var(--type-h2-size);
+  line-height: var(--type-h2-lh);
+  font-weight: 600;
+  color: var(--color-neutral-900);
+  font-variant-numeric: tabular-nums;
+}
+
+.pg-card-price-unit {
+  font-size: var(--type-button-size);
+  line-height: var(--type-button-lh);
+  color: var(--color-neutral-600);
+}
+
+.pg-card-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-neutral-200);
+}
+
+.pg-card-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  font-size: var(--type-button-size);
+  line-height: var(--type-button-lh);
+}
+
+.pg-card-delta {
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-lh);
+  font-weight: 600;
+  color: var(--color-primary-700);
+}
+
+.pg-card-footnote {
+  margin: 0;
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-lh);
+  color: var(--color-neutral-600);
+}
+
+.pg-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary-50);
+  color: var(--color-primary-800);
+  font-size: var(--type-button-size);
+  line-height: var(--type-button-lh);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.pg-review-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.pg-review-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--type-button-size);
+  line-height: var(--type-button-lh);
+  font-weight: 600;
+  color: var(--color-neutral-900);
+}
+
+.pg-star-glyphs {
+  color: var(--color-warning-600);
+  letter-spacing: 1px;
+}
+
+/* --------------------------------------------------------------------------
+   5. MODAL / DIALOG (Komponen 12 — Max 576px, 40% Backdrop, Bottom Sheet)
    -------------------------------------------------------------------------- */
 body.pg-modal-open {
   overflow: hidden;
@@ -413,7 +550,7 @@ body.pg-modal-open {
   align-items: center;
   justify-content: center;
   padding: var(--space-4);
-  background-color: rgba(15, 23, 42, 0.56);
+  background-color: var(--modal-backdrop);
 }
 
 .pg-modal-backdrop[hidden] {
@@ -421,8 +558,11 @@ body.pg-modal-open {
 }
 
 .pg-modal-dialog {
+  position: relative;
   width: 100%;
-  max-width: 480px;
+  max-width: var(--modal-max-width); /* 576px */
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);             /* 16px */
@@ -432,6 +572,10 @@ body.pg-modal-open {
   border: 1px solid var(--color-neutral-200);
 }
 
+.pg-modal-handle {
+  display: none;
+}
+
 .pg-modal-header {
   display: flex;
   align-items: flex-start;
@@ -439,12 +583,55 @@ body.pg-modal-open {
   gap: var(--space-4);
 }
 
+.pg-modal-title-group {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.pg-modal-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-primary-50);
+  color: var(--color-primary-700);
+  flex-shrink: 0;
+}
+
+.pg-modal-icon--success {
+  background-color: var(--color-success-50);
+  color: var(--color-success-700);
+}
+
+.pg-modal-icon--danger {
+  background-color: var(--color-danger-50);
+  color: var(--color-danger-700);
+}
+
+.pg-modal-icon--information {
+  background-color: var(--color-information-50);
+  color: var(--color-information-700);
+}
+
+.pg-modal-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--color-neutral-50);
+  border: 1px solid var(--color-neutral-200);
+}
+
 .pg-modal-close-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   border: none;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -472,8 +659,49 @@ body.pg-modal-open {
   padding-top: var(--space-2);
 }
 
+@media (max-width: 640px) {
+  .pg-modal-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .pg-modal-dialog {
+    max-width: 100%;
+    max-height: 90dvh;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    border-bottom: 0;
+    padding: var(--space-6);
+    padding-bottom: var(--space-8); /* ruang aman 32px di bawah */
+  }
+
+  .pg-modal-handle {
+    display: block;
+    width: 40px;
+    height: 4px;
+    border-radius: var(--radius-full);
+    background-color: var(--color-neutral-300);
+    margin: -8px auto 0;
+    flex-shrink: 0;
+  }
+
+  .pg-modal-footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .pg-modal-footer .pg-btn,
+  .pg-modal-footer form,
+  .pg-modal-footer .row-wrap {
+    width: 100%;
+  }
+
+  .pg-modal-footer .row-wrap {
+    flex-direction: column;
+  }
+}
+
 /* --------------------------------------------------------------------------
-   6. NAVBAR & FOOTER (elevation.medium pada Navbar)
+   6. NAVBAR, SIDEBAR 260PX, JEJAK HALAMAN & FOOTER (Komponen 10)
    -------------------------------------------------------------------------- */
 .pg-navbar {
   position: sticky;
@@ -488,7 +716,7 @@ body.pg-modal-open {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  min-height: 72px;
+  min-height: var(--navbar-height); /* 80px */
 }
 
 .pg-brand {
@@ -497,6 +725,7 @@ body.pg-modal-open {
   gap: var(--space-3);
   text-decoration: none;
   color: var(--color-neutral-900);
+  min-height: 48px;
 }
 
 .pg-brand-title {
@@ -522,31 +751,40 @@ body.pg-modal-open {
 .pg-nav-links {
   display: none;
   align-items: center;
-  gap: var(--space-6);
+  gap: var(--space-2);
   list-style: none;
   margin: var(--space-0);
   padding: var(--space-0);
 }
 
-@media (min-width: 900px) {
+@media (min-width: 960px) {
   .pg-nav-links {
     display: flex;
   }
 }
 
 .pg-nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-sm);
   font-size: var(--type-button-size);
   line-height: var(--type-button-lh);
   font-weight: 600;
   color: var(--color-neutral-700);
   text-decoration: none;
-  padding-block: var(--space-2);
   border-bottom: 2px solid transparent;
-  transition: color 0.15s ease, border-color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
-.pg-nav-link:hover,
+.pg-nav-link:hover {
+  background-color: var(--color-neutral-50);
+  color: var(--color-primary-700);
+}
+
 .pg-nav-link.is-active {
+  background-color: var(--color-primary-50);
   color: var(--color-primary-700);
   border-bottom-color: var(--color-primary-700);
 }
@@ -580,7 +818,7 @@ body.pg-modal-open {
   cursor: pointer;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 960px) {
   .pg-nav-toggle {
     display: none;
   }
@@ -605,20 +843,24 @@ body.pg-modal-open {
 .pg-mobile-nav-list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-1);
   list-style: none;
   margin: var(--space-0);
   padding: var(--space-0);
 }
 
 .pg-mobile-nav-link {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 48px;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-sm);
+  border-inline-start: 3px solid transparent;
   text-decoration: none;
   font-size: var(--type-button-size);
   line-height: var(--type-button-lh);
-  font-weight: 600;
+  font-weight: 400;
   color: var(--color-neutral-700);
 }
 
@@ -626,6 +868,195 @@ body.pg-modal-open {
 .pg-mobile-nav-link:hover {
   background-color: var(--color-primary-50);
   color: var(--color-primary-700);
+}
+
+.pg-mobile-nav-link.is-active {
+  border-inline-start-color: var(--color-primary-700);
+  font-weight: 600;
+}
+
+/* Ruang Kerja Pengelola: Sidebar 260px, Breadcrumb, Kepala Halaman (10.2) */
+.pg-admin-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: var(--surface-page);
+}
+
+.pg-admin-sidebar {
+  display: none;
+}
+
+.pg-admin-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background-color: var(--color-neutral-0);
+  border-bottom: 1px solid var(--color-neutral-200);
+}
+
+.pg-admin-main-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.pg-admin-content {
+  padding-block: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+@media (min-width: 960px) {
+  .pg-admin-shell {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .pg-admin-topbar {
+    display: none;
+  }
+
+  .pg-admin-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    width: var(--sidebar-width); /* 260px */
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    padding: var(--space-5) var(--space-4);
+    background-color: var(--color-neutral-0);
+    border-right: 1px solid var(--color-neutral-200);
+    box-shadow: var(--elevation-medium);
+    z-index: 30;
+  }
+
+  .pg-admin-content {
+    padding-block: var(--space-8);
+  }
+}
+
+.pg-sidebar-role {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-neutral-200);
+}
+
+.pg-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+}
+
+.pg-sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 48px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  border-inline-start: 3px solid transparent;
+  text-decoration: none;
+  font-size: var(--type-button-size);
+  line-height: var(--type-button-lh);
+  font-weight: 600;
+  color: var(--color-neutral-700);
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.pg-sidebar-link:hover {
+  background-color: var(--color-neutral-50);
+  color: var(--color-primary-700);
+}
+
+.pg-sidebar-link.is-active {
+  background-color: var(--color-primary-50);
+  color: var(--color-primary-700);
+  border-inline-start-color: var(--color-primary-700);
+}
+
+.pg-sidebar-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-neutral-200);
+}
+
+.pg-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-neutral-0);
+  border: 1px solid var(--color-neutral-200);
+  border-radius: var(--radius-md);
+  font-size: var(--type-button-size);
+  line-height: var(--type-button-lh);
+}
+
+.pg-breadcrumb-link {
+  color: var(--color-information-700);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.pg-breadcrumb-link:hover {
+  text-decoration: underline;
+}
+
+.pg-breadcrumb-sep {
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-neutral-400);
+}
+
+.pg-breadcrumb-current {
+  color: var(--color-neutral-900);
+  font-weight: 600;
+}
+
+.pg-page-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  background-color: var(--color-neutral-0);
+  border: 1px solid var(--color-neutral-200);
+  border-radius: var(--radius-lg);
+}
+
+.pg-page-header-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.pg-page-header-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-neutral-200);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-lh);
+  color: var(--color-neutral-600);
 }
 
 .pg-footer {
@@ -1093,4 +1524,305 @@ body.pg-modal-open {
   border: 1px solid var(--color-neutral-200);
   object-fit: contain;
   background-color: var(--color-neutral-50);
+}
+
+/* --------------------------------------------------------------------------
+   9. TABEL, KOSONG, MEMUAT, PAGINASI & REKAMAN SELULER (Komponen 11)
+   -------------------------------------------------------------------------- */
+.pg-table-card {
+  background-color: var(--color-neutral-0);
+  border: 1px solid var(--color-neutral-200);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.pg-table-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-6);
+  border-bottom: 1px solid var(--color-neutral-200);
+}
+
+.pg-table-toolbar {
+  padding: var(--space-4) var(--space-6);
+  border-bottom: 1px solid var(--color-neutral-200);
+  background-color: var(--color-neutral-0);
+}
+
+.pg-table-desktop {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .pg-table-desktop {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+  }
+}
+
+.pg-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.pg-table th {
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--type-caption-size); /* 12px */
+  line-height: var(--type-caption-lh); /* 16px */
+  font-weight: 600;
+  color: var(--color-neutral-600);
+  background-color: var(--color-neutral-50);
+  border-bottom: 1px solid var(--color-neutral-200);
+  white-space: nowrap;
+}
+
+.pg-table td {
+  padding: var(--space-3) var(--space-4);
+  height: var(--table-row-height); /* 52px */
+  font-size: var(--type-button-size); /* 14px */
+  line-height: var(--type-button-lh); /* 20px */
+  color: var(--color-neutral-900);
+  border-bottom: 1px solid var(--color-neutral-200);
+  vertical-align: middle;
+}
+
+.pg-table tbody tr {
+  transition: background-color 0.12s ease;
+}
+
+.pg-table tbody tr:hover {
+  background-color: var(--color-neutral-50);
+}
+
+.pg-table tbody tr.is-selected {
+  background-color: var(--color-primary-50);
+}
+
+.pg-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.pg-checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-primary-700);
+  cursor: pointer;
+}
+
+.pg-table-action-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-sm);
+  border: 0;
+  background: transparent;
+  color: var(--color-information-700);
+  font-family: var(--font-family-sans);
+  font-size: var(--type-button-size);
+  line-height: var(--type-button-lh);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.pg-table-action-link:hover {
+  background-color: var(--color-information-50);
+  text-decoration: underline;
+}
+
+.pg-table-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6);
+  border-top: 1px solid var(--color-neutral-200);
+  background-color: var(--color-neutral-0);
+}
+
+.pg-page-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pg-page-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-neutral-200);
+  background-color: var(--color-neutral-0);
+  color: var(--color-neutral-700);
+  font-family: var(--font-family-sans);
+  font-size: var(--type-button-size);
+  line-height: var(--type-button-lh);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.pg-page-btn:hover:not(.is-active):not([aria-disabled="true"]):not(:disabled) {
+  background-color: var(--color-neutral-50);
+  border-color: var(--color-neutral-300);
+}
+
+.pg-page-btn.is-active {
+  border-color: var(--color-primary-700);
+  background-color: var(--color-primary-50);
+  color: var(--color-primary-700);
+}
+
+.pg-page-btn[aria-disabled="true"],
+.pg-page-btn:disabled {
+  background-color: var(--color-neutral-100);
+  color: var(--color-neutral-400);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.pg-table-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: var(--space-3);
+  padding: var(--space-10) var(--space-6);
+}
+
+.pg-table-empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-neutral-100);
+  color: var(--color-neutral-600);
+}
+
+.pg-table-loading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-6);
+}
+
+.pg-table-loading-head {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--type-button-size);
+  font-weight: 600;
+  color: var(--color-neutral-700);
+}
+
+.pg-skeleton-row {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 0.8fr;
+  gap: var(--space-4);
+}
+
+.pg-skeleton-bar {
+  height: 14px;
+  border-radius: var(--radius-xs);
+  background: linear-gradient(90deg, var(--color-neutral-100) 25%, var(--color-neutral-200) 50%, var(--color-neutral-100) 75%);
+  background-size: 200% 100%;
+  animation: pg-shimmer 1.4s infinite;
+}
+
+@keyframes pg-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.pg-table-mobile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .pg-table-mobile {
+    display: none;
+  }
+}
+
+.pg-table-mobile-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-neutral-200);
+  background-color: var(--color-neutral-0);
+}
+
+.pg-table-mobile-card.is-selected {
+  border-color: var(--color-primary-700);
+  background-color: var(--color-primary-50);
+}
+
+/* --------------------------------------------------------------------------
+   10. ALUR PENGGUNA VISUAL (Komponen 13 — Dokumentasi Alur pada /ui-kit)
+   -------------------------------------------------------------------------- */
+.pg-flow-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.pg-flow-node {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-neutral-200);
+  background-color: var(--color-neutral-0);
+  font-size: var(--type-button-size);
+  line-height: var(--type-button-lh);
+  font-weight: 600;
+  color: var(--color-neutral-900);
+}
+
+.pg-flow-node--pill {
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary-700);
+  border-color: var(--color-primary-700);
+  color: var(--color-neutral-0);
+}
+
+.pg-flow-node--decision {
+  background-color: var(--color-warning-50);
+  border-color: var(--color-warning-600);
+  color: var(--color-warning-800);
+}
+
+.pg-flow-node--success {
+  background-color: var(--color-success-50);
+  border-color: var(--color-success-600);
+  color: var(--color-success-800);
+}
+
+.pg-flow-node--danger {
+  background-color: var(--color-danger-50);
+  border-color: var(--color-danger-600);
+  color: var(--color-danger-700);
+}
+
+.pg-flow-arrow {
+  color: var(--color-neutral-500);
+  font-weight: 600;
 }

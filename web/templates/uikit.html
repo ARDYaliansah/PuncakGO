@@ -2,28 +2,28 @@
 <section class="hero">
   <div class="container stack-4">
     <div class="row-wrap">
-      <span class="pg-badge pg-badge--primary">Tahap 2 · Pustaka Komponen UI</span>
-      <span class="pg-badge pg-badge--information">Figma PuncakGo · WCAG AA</span>
+      <span class="pg-badge pg-badge--primary"><span class="pg-badge-icon">{{badgeIcon "primary"}}</span><span>Figma 01–13 Lengkap</span></span>
+      <span class="pg-badge pg-badge--information"><span class="pg-badge-icon">{{badgeIcon "information"}}</span><span>Design System · WCAG AA</span></span>
     </div>
-    <h1 class="type-h1">Pustaka Komponen UI Inti PuncakGo</h1>
+    <h1 class="type-h1">Pustaka Komponen UI PuncakGo (05–13)</h1>
     <p class="type-body text-secondary">
-      Seluruh elevasi, tombol (6 varian × 4 state), isian formulir (7 varian dengan validasi tidak menghalangi), lencana, dan dialog modal yang mematuhi aturan visual serta interaksi Figma PuncakGo.
+      Dokumentasi interaktif seluruh komponen sistem desain PuncakGo: Elevasi (05), Tombol (06), Isian Formulir (07), Lencana Status (08), 6 Resep Kartu (09), Navigasi &amp; Ruang Kerja Pengelola (10), Tabel &amp; Rekaman Seluler (11), Modal &amp; Bottom Sheet (12), serta Alur Pengguna (13).
     </p>
   </div>
 </section>
 
-<!-- 1. ELEVATION & CONTAINERS -->
+<!-- KOMPONEN 05: ELEVATION & CONTAINERS -->
 <section class="section">
   <div class="container stack-6">
     <div class="section-header">
       <span class="type-caption text-secondary">KOMPONEN 05 · BAYANGAN / ELEVASI</span>
       <h2 class="type-h2">Elevation &amp; Containers</h2>
-      <p class="type-body text-secondary">Seluruh bayangan berbasis neutral.900 (#0F172A). Kontainer datar (formulir, tabel, panel dalam kartu) cukup memakai garis neutral.200 tanpa menumpuk shadow.</p>
+      <p class="type-body text-secondary">Seluruh bayangan berbasis neutral.900 (#0F172A). Kontainer datar (formulir, tabel, panel dalam kartu) memakai garis neutral.200 tanpa menumpuk shadow.</p>
     </div>
 
     <div class="grid-cards cols-3">
       <article class="pg-card pg-elevation-light">
-        <span class="pg-badge pg-badge--primary">elevation.light</span>
+        <span class="pg-badge pg-badge--primary"><span class="pg-badge-icon">{{badgeIcon "primary"}}</span><span>elevation.light</span></span>
         <h3 class="type-h3">Kartu Informasi</h3>
         <p class="type-body text-secondary">Padding 24px, gap 16px, radius 16px, bayangan 0 2px 8px rgba(15, 23, 42, 0.06).</p>
         <div class="pg-flat-panel">
@@ -32,15 +32,15 @@
       </article>
 
       <article class="pg-card pg-elevation-medium">
-        <span class="pg-badge pg-badge--information">elevation.medium</span>
+        <span class="pg-badge pg-badge--information"><span class="pg-badge-icon">{{badgeIcon "information"}}</span><span>elevation.medium</span></span>
         <h3 class="type-h3">Navbar &amp; Sidebar</h3>
         <p class="type-body text-secondary">Digunakan untuk bilah navigasi dan bilah samping: 0 8px 24px rgba(15, 23, 42, 0.10).</p>
       </article>
 
       <article class="pg-card pg-elevation-high">
-        <span class="pg-badge pg-badge--warning">elevation.high</span>
+        <span class="pg-badge pg-badge--warning"><span class="pg-badge-icon">{{badgeIcon "warning"}}</span><span>elevation.high</span></span>
         <h3 class="type-h3">Modal &amp; Dialog</h3>
-        <p class="type-body text-secondary">Lapisan tertinggi dengan backdrop redup dan radius 24px: 0 24px 48px rgba(15, 23, 42, 0.16).</p>
+        <p class="type-body text-secondary">Lapisan tertinggi dengan backdrop 40% dan radius 24px: 0 24px 48px rgba(15, 23, 42, 0.16).</p>
         <div>
           <button type="button" class="pg-btn pg-btn--outline" data-pg-open-modal="modal-info-puncakgo">Lihat Detail Modal</button>
         </div>
@@ -49,7 +49,7 @@
   </div>
 </section>
 
-<!-- 2. BUTTONS (6 VARIAN x 4 STATE) -->
+<!-- KOMPONEN 06: BUTTONS (6 VARIAN x 4 STATE) -->
 <section class="section" style="background-color: var(--color-neutral-0); border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle);">
   <div class="container stack-6">
     <div class="section-header">
@@ -63,7 +63,7 @@
         <button type="button" class="pg-btn pg-btn--primary">Pesan Tiket</button>
         <button type="button" class="pg-btn pg-btn--outline">Lihat Detail</button>
         <button type="button" class="pg-btn pg-btn--ghost">Hubungi Pengelola</button>
-        <button type="button" class="pg-btn pg-btn--danger" data-pg-open-modal="modal-confirm-cancel" data-pg-confirm-title="Konfirmasi Pembatalan Pesanan" data-pg-confirm-message="Pesanan tiket yang dibatalkan tidak dapat dikembalikan. Lanjutkan pembatalan pesanan?">Batalkan Pesanan</button>
+        <button type="button" class="pg-btn pg-btn--danger" data-pg-open-modal="modal-confirm-cancel" data-pg-confirm-title="Batalkan pemesanan ini?" data-pg-confirm-message="Pesanan PR-20261115-001 milik Siti Aminah akan dibatalkan. Tiket tidak dapat digunakan setelah pembatalan dikonfirmasi.">Batalkan Pesanan</button>
         <button type="button" class="pg-btn pg-btn--success">Tandai Selesai</button>
         <button type="button" class="pg-btn pg-btn--loading" disabled aria-busy="true">
           <svg class="pg-spinner" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity="0.25" stroke-width="3"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
@@ -81,18 +81,17 @@
   </div>
 </section>
 
-<!-- 3. FORM INPUTS (7 VARIAN) -->
+<!-- KOMPONEN 07: FORM INPUTS (7 VARIAN) -->
 <section class="section">
   <div class="container stack-6">
     <div class="section-header">
       <span class="type-caption text-secondary">KOMPONEN 07 · ISIAN FORMULIR</span>
       <h2 class="type-h2">7 Varian Input &amp; Validasi Non-Blocking</h2>
-      <p class="type-body text-secondary">Tinggi tetap 48px, inset horizontal 16px, radius 8px, jarak label 8px. Coba isi atau kosongkan lalu keluar dari kolom (blur) untuk melihat validasi hijau (#15803D) dan pesan perbaikan merah (#BE123C).</p>
+      <p class="type-body text-secondary">Tinggi tetap 48px, inset horizontal 16px, radius 8px, jarak label 8px. Validasi hijau (#15803D) saat valid dan pesan perbaikan merah (#BE123C) saat kesalahan.</p>
     </div>
 
     <form class="pg-form-container stack-6" novalidate onsubmit="return false;">
       <div class="grid-cards cols-2">
-        <!-- 1. Nama Pengguna -->
         <div class="pg-field">
           <label for="demo-nama" class="pg-field-label">Nama lengkap <span class="pg-required" aria-hidden="true">*</span></label>
           <div class="pg-input-wrap">
@@ -101,7 +100,6 @@
           <p id="demo-nama-feedback" class="pg-field-feedback" aria-live="polite">Gunakan nama asli untuk keperluan konfirmasi e-ticket.</p>
         </div>
 
-        <!-- 2. Email -->
         <div class="pg-field">
           <label for="demo-email" class="pg-field-label">Email <span class="pg-required" aria-hidden="true">*</span></label>
           <div class="pg-input-wrap">
@@ -110,7 +108,6 @@
           <p id="demo-email-feedback" class="pg-field-feedback" aria-live="polite">Konfirmasi pemesanan dan e-ticket akan dikirim ke email ini.</p>
         </div>
 
-        <!-- 3. Nomor Telepon -->
         <div class="pg-field">
           <label for="demo-tel" class="pg-field-label">Nomor telepon / WhatsApp <span class="pg-required" aria-hidden="true">*</span></label>
           <div class="pg-input-wrap">
@@ -119,7 +116,6 @@
           <p id="demo-tel-feedback" class="pg-field-feedback" aria-live="polite">Masukkan 10–13 digit nomor aktif untuk koordinasi kunjungan.</p>
         </div>
 
-        <!-- 4. Tanggal Kunjungan -->
         <div class="pg-field">
           <label for="demo-tanggal" class="pg-field-label">Tanggal kunjungan <span class="pg-required" aria-hidden="true">*</span></label>
           <div class="pg-input-wrap">
@@ -131,7 +127,6 @@
           <p id="demo-tanggal-feedback" class="pg-field-feedback" aria-live="polite">Jam operasional Puncak Ratu: setiap hari 07.00 – 17.30 WIB.</p>
         </div>
 
-        <!-- 5. Jumlah Tiket -->
         <div class="pg-field">
           <label for="demo-tiket" class="pg-field-label">Jumlah tiket <span class="pg-required" aria-hidden="true">*</span></label>
           <div class="pg-input-wrap">
@@ -140,7 +135,6 @@
           <p id="demo-tiket-feedback" class="pg-field-feedback" aria-live="polite">Minimal 1 tiket per pemesanan.</p>
         </div>
 
-        <!-- 6. Pencarian Wisata -->
         <div class="pg-field">
           <label for="demo-cari" class="pg-field-label">Pencarian wisata</label>
           <div class="pg-input-wrap">
@@ -152,7 +146,6 @@
           <p id="demo-cari-feedback" class="pg-field-feedback" aria-live="polite">Ketik minimal 2 karakter untuk menyaring informasi wisata.</p>
         </div>
 
-        <!-- 7. Kata Sandi -->
         <div class="pg-field">
           <label for="demo-sandi" class="pg-field-label">Kata sandi <span class="pg-required" aria-hidden="true">*</span></label>
           <div class="pg-input-wrap">
@@ -164,7 +157,6 @@
           <p id="demo-sandi-feedback" class="pg-field-feedback" aria-live="polite">Minimal 8 karakter untuk keamanan akun pengelola.</p>
         </div>
 
-        <!-- Contoh State Kesalahan -->
         <div class="pg-field">
           <label for="demo-error-sample" class="pg-field-label">Contoh status kesalahan</label>
           <div class="pg-input-wrap">
@@ -177,20 +169,298 @@
   </div>
 </section>
 
-<!-- 4. BADGES -->
-<section class="section" style="background-color: var(--color-neutral-0); border-top: 1px solid var(--border-subtle);">
+<!-- KOMPONEN 08: LENCANA STATUS (7 KATALOG RESMI + PEMISAHAN KONTEKS) -->
+<section class="section" style="background-color: var(--color-neutral-0); border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle);">
   <div class="container stack-6">
     <div class="section-header">
-      <span class="type-caption text-secondary">LENCANA &amp; STATUS</span>
-      <h2 class="type-h2">Badge (radius.full)</h2>
+      <span class="type-caption text-secondary">KOMPONEN 08 · LENCANA STATUS (TINGGI 28 PX · INSET 12×4 · RADIUS 999)</span>
+      <h2 class="type-h2">Katalog Lencana Status &amp; Pemisahan Makna</h2>
+      <p class="type-body text-secondary">Status singkat dengan simbol pendamping agar dapat dibaca tanpa menebak warna. Ketersediaan, pembayaran, pemesanan, dan siklus tiket ditampilkan terpisah.</p>
     </div>
+
+    <div class="pg-table-card">
+      <div class="pg-table-desktop">
+        <table class="pg-table">
+          <thead>
+            <tr>
+              <th scope="col">Spesimen Ringkas</th>
+              <th scope="col">Konteks / Token Teks–Latar</th>
+              <th scope="col">Makna &amp; Penggunaan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="pg-badge pg-badge--primary"><span class="pg-badge-icon">{{badgeIcon "primary"}}</span><span>Tersedia</span></span></td>
+              <td><strong>Ketersediaan</strong><div class="type-caption text-secondary pg-code-mono">primary.800 / primary.50</div></td>
+              <td>Pilihan dapat dipesan pada konteks dan tanggal yang ditampilkan.</td>
+            </tr>
+            <tr>
+              <td><span class="pg-badge pg-badge--neutral"><span class="pg-badge-icon">{{badgeIcon "neutral"}}</span><span>Tidak Tersedia</span></span></td>
+              <td><strong>Ketersediaan</strong><div class="type-caption text-secondary pg-code-mono">neutral.600 / neutral.100</div></td>
+              <td>Pilihan belum dapat dipesan. Jelaskan alasannya pada konten pendamping.</td>
+            </tr>
+            <tr>
+              <td><span class="pg-badge pg-badge--warning"><span class="pg-badge-icon">{{badgeIcon "warning"}}</span><span>Menunggu Pembayaran</span></span></td>
+              <td><strong>Pembayaran</strong><div class="type-caption text-secondary pg-code-mono">warning.800 / warning.50</div></td>
+              <td>Tagihan belum dilunasi. Bukan berarti pemesanan telah dibatalkan.</td>
+            </tr>
+            <tr>
+              <td><span class="pg-badge pg-badge--success"><span class="pg-badge-icon">{{badgeIcon "success"}}</span><span>Pembayaran Berhasil</span></span></td>
+              <td><strong>Pembayaran</strong><div class="type-caption text-secondary pg-code-mono">success.800 / success.50</div></td>
+              <td>Dana transaksi telah terkonfirmasi; bukan status pemakaian tiket.</td>
+            </tr>
+            <tr>
+              <td><span class="pg-badge pg-badge--success"><span class="pg-badge-icon">{{badgeIcon "success"}}</span><span>Pemesanan Berhasil</span></span></td>
+              <td><strong>Pemesanan</strong><div class="type-caption text-secondary pg-code-mono">success.800 / success.50</div></td>
+              <td>Pesanan tercatat dan terkonfirmasi. Tampilkan terpisah dari status transaksi.</td>
+            </tr>
+            <tr>
+              <td><span class="pg-badge pg-badge--danger"><span class="pg-badge-icon">{{badgeIcon "danger"}}</span><span>Pemesanan Dibatalkan</span></span></td>
+              <td><strong>Pemesanan</strong><div class="type-caption text-secondary pg-code-mono">danger.700 / danger.50</div></td>
+              <td>Pesanan dibatalkan. Jangan mengartikan status ini sebagai dana telah dikembalikan.</td>
+            </tr>
+            <tr>
+              <td><span class="pg-badge pg-badge--information"><span class="pg-badge-icon">{{badgeIcon "information"}}</span><span>Tiket Aktif</span></span></td>
+              <td><strong>Tiket</strong><div class="type-caption text-secondary pg-code-mono">information.700 / information.50</div></td>
+              <td>Tiket siap digunakan sesuai tanggal kunjungan; bukan penanda pembayaran.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- KOMPONEN 09: 6 RESEP KARTU -->
+<section class="section">
+  <div class="container stack-6">
+    <div class="section-header">
+      <span class="type-caption text-secondary">KOMPONEN 09 · KARTU (6 RESEP RESMI)</span>
+      <h2 class="type-h2">6 Resep Kartu Standar PuncakGo</h2>
+      <p class="type-body text-secondary">Padding 24px, gap 16px, radius 16px, elevasi ringan, dengan satu tujuan utama per kartu.</p>
+    </div>
+
+    <div class="grid-cards cols-3">
+      <!-- 1. card.wisata -->
+      <article class="pg-card pg-elevation-light">
+        <div class="pg-card-meta"><span>card.wisata · Wisata alam</span></div>
+        <h3 class="type-h3">Desa Wisata Puncak Ratu</h3>
+        <p class="type-body text-secondary">Kenali suasana alam dan cerita masyarakat lokal sebelum merencanakan kunjungan.</p>
+        <div><span class="pg-badge pg-badge--primary"><span class="pg-badge-icon">{{badgeIcon "primary"}}</span><span>Tersedia</span></span></div>
+        <div class="pg-card-rows"><div class="pg-card-row"><span class="text-secondary">Lokasi</span><strong>Pamekasan</strong></div></div>
+        <div><a href="/#informasi" class="pg-btn pg-btn--primary">Lihat Detail</a></div>
+      </article>
+
+      <!-- 2. card.fasilitas -->
+      <article class="pg-card pg-elevation-light">
+        <div class="pg-card-meta"><span>card.fasilitas · Fasilitas</span></div>
+        <h3 class="type-h3">Area istirahat keluarga</h3>
+        <p class="type-body text-secondary">Gazebo teduh untuk beristirahat bersama keluarga di area wisata.</p>
+        <div><span class="pg-badge pg-badge--primary"><span class="pg-badge-icon">{{badgeIcon "primary"}}</span><span>Tersedia</span></span></div>
+        <div class="pg-card-rows"><div class="pg-card-row"><span class="text-secondary">Akses</span><strong>Area kunjungan</strong></div></div>
+        <div><a href="/#lokasi" class="pg-btn pg-btn--outline">Hubungi Pengelola</a></div>
+      </article>
+
+      <!-- 3. card.harga -->
+      <article class="pg-card pg-elevation-light">
+        <div class="pg-card-meta"><span>card.harga · Tiket Reguler</span></div>
+        <h3 class="type-h3">Tiket masuk Puncak Ratu</h3>
+        <div class="pg-card-price"><span class="pg-card-price-value">Rp 10.000</span><span class="pg-card-price-unit">/ orang</span></div>
+        <div><span class="pg-badge pg-badge--primary"><span class="pg-badge-icon">{{badgeIcon "primary"}}</span><span>Tersedia</span></span></div>
+        <div><a href="/pesan" class="pg-btn pg-btn--primary">Pesan Tiket</a></div>
+      </article>
+
+      <!-- 4. card.pemesanan -->
+      <article class="pg-card pg-elevation-light">
+        <div class="pg-card-meta"><span class="pg-code-mono">PR-20261212-001 · card.pemesanan</span></div>
+        <h3 class="type-h3">Kunjungan Siti Aminah</h3>
+        <div><span class="pg-badge pg-badge--success"><span class="pg-badge-icon">{{badgeIcon "success"}}</span><span>Pemesanan Berhasil</span></span></div>
+        <div class="pg-card-rows"><div class="pg-card-row"><span class="text-secondary">Total</span><strong class="pg-tabular">Rp 140.000</strong></div></div>
+        <div class="pg-status-group">
+          <div><span class="pg-badge pg-badge--success"><span class="pg-badge-icon">{{badgeIcon "success"}}</span><span>Pembayaran Berhasil</span></span></div>
+          <div><span class="pg-badge pg-badge--information"><span class="pg-badge-icon">{{badgeIcon "information"}}</span><span>Tiket Aktif</span></span></div>
+        </div>
+        <div><a href="/cek-pesanan?q=PR-20261212-001" class="pg-btn pg-btn--primary">Lihat Tiket</a></div>
+      </article>
+
+      <!-- 5. card.statistik -->
+      <article class="pg-card pg-elevation-light">
+        <div class="pg-card-meta"><span>card.statistik · Pengelola</span></div>
+        <h3 class="type-h3">Tiket terjual hari ini</h3>
+        <div class="type-h1 pg-tabular">120 tiket</div>
+        <div><span class="pg-badge pg-badge--success"><span class="pg-badge-icon">{{badgeIcon "success"}}</span><span>Pembayaran Berhasil</span></span></div>
+        <p class="pg-card-delta">+20 tiket dibanding hari sebelumnya (100 tiket)</p>
+        <div><a href="/admin/laporan" class="pg-btn pg-btn--outline">Lihat laporan</a></div>
+      </article>
+
+      <!-- 6. card.ulasan -->
+      <article class="pg-card pg-elevation-light">
+        <div class="pg-review-header">
+          <span class="pg-avatar" aria-hidden="true">SA</span>
+          <div>
+            <strong>Siti Aminah</strong>
+            <div class="type-caption text-secondary">card.ulasan · Kunjungan 15 Nov</div>
+          </div>
+        </div>
+        <div class="pg-review-stars"><span class="pg-star-glyphs">★★★★★</span><span>5 dari 5</span></div>
+        <p class="type-body text-secondary">"Informasinya mudah dipahami dan pemesanan tiket sangat cepat."</p>
+        <div><a href="/#ulasan" class="pg-btn pg-btn--ghost">Lihat semua ulasan</a></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- KOMPONEN 10 & 11: NAVIGASI, BREADCRUMB, TABEL KOSONG & MEMUAT -->
+<section class="section" style="background-color: var(--color-neutral-0); border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle);">
+  <div class="container stack-6">
+    <div class="section-header">
+      <span class="type-caption text-secondary">KOMPONEN 10 &amp; 11 · NAVIGASI, TABEL, KEADAAN KOSONG &amp; MEMUAT</span>
+      <h2 class="type-h2">Jejak Halaman, Tabel Interaktif &amp; Skeleton Loading</h2>
+      <p class="type-body text-secondary">Bilah navigasi 80px, sidebar pengelola 260px, breadcrumb pemisah chevron, tabel 52px dengan seleksi baris &amp; paginasi, serta keadaan kosong dan memuat.</p>
+    </div>
+
+    <nav class="pg-breadcrumb" aria-label="Contoh jejak halaman">
+      <a href="/admin/ringkasan" class="pg-breadcrumb-link">Ringkasan</a>
+      <span class="pg-breadcrumb-sep" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <a href="/admin/pemesanan" class="pg-breadcrumb-link">Pemesanan</a>
+      <span class="pg-breadcrumb-sep" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="pg-breadcrumb-current" aria-current="page">Data pemesanan</span>
+    </nav>
+
+    <div class="pg-table-card" id="uikit-demo-table">
+      <div class="pg-table-card-header">
+        <div class="stack-2" style="gap: 2px;">
+          <h3 class="type-h3">Contoh Data Pemesanan (Komponen 11.1)</h3>
+          <p class="type-caption text-secondary">Baris 52px, angka tabular-nums, seleksi baris opsional, dan kartu seluler berpasangan</p>
+        </div>
+        <span class="type-caption text-secondary pg-tabular">2 data contoh</span>
+      </div>
+      <div class="pg-table-desktop">
+        <table class="pg-table" data-pg-table="uikit-demo-table">
+          <thead>
+            <tr>
+              <th scope="col"><input type="checkbox" class="pg-checkbox" data-pg-select-all="uikit-demo-table" aria-label="Pilih semua contoh"></th>
+              <th scope="col">ID Pemesanan</th>
+              <th scope="col">Pengunjung</th>
+              <th scope="col">Tanggal</th>
+              <th scope="col">Total</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-pg-row-id="PR-DEMO-01">
+              <td><input type="checkbox" class="pg-checkbox" data-pg-row-select="uikit-demo-table" data-row-id="PR-DEMO-01" aria-label="Pilih PR-DEMO-01"></td>
+              <td class="pg-tabular"><strong class="pg-code-mono">PR-20261212-001</strong></td>
+              <td>Siti Aminah</td>
+              <td class="pg-tabular">2026-12-12</td>
+              <td class="pg-tabular"><strong>Rp 140.000</strong></td>
+              <td><span class="pg-badge pg-badge--success"><span class="pg-badge-icon">{{badgeIcon "success"}}</span><span>Pemesanan Berhasil</span></span></td>
+            </tr>
+            <tr data-pg-row-id="PR-DEMO-02">
+              <td><input type="checkbox" class="pg-checkbox" data-pg-row-select="uikit-demo-table" data-row-id="PR-DEMO-02" aria-label="Pilih PR-DEMO-02"></td>
+              <td class="pg-tabular"><strong class="pg-code-mono">PR-20261213-002</strong></td>
+              <td>Budi Santoso</td>
+              <td class="pg-tabular">2026-12-13</td>
+              <td class="pg-tabular"><strong>Rp 30.000</strong></td>
+              <td><span class="pg-badge pg-badge--warning"><span class="pg-badge-icon">{{badgeIcon "warning"}}</span><span>Menunggu Pembayaran</span></span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pg-table-mobile">
+        <article class="pg-table-mobile-card" data-pg-mobile-row-id="PR-DEMO-01">
+          <div class="pg-summary-row"><strong class="pg-code-mono">PR-20261212-001</strong><span class="pg-badge pg-badge--success"><span class="pg-badge-icon">{{badgeIcon "success"}}</span><span>Pemesanan Berhasil</span></span></div>
+          <div class="pg-summary-row"><span class="text-secondary">Pengunjung</span><strong>Siti Aminah</strong></div>
+          <div class="pg-summary-row"><span class="text-secondary">Total</span><strong class="pg-tabular">Rp 140.000</strong></div>
+        </article>
+      </div>
+      <div class="pg-table-pagination">
+        <span class="type-caption text-secondary pg-tabular">Menampilkan 1–2 dari 2 data · Halaman 1 dari 1</span>
+        <div class="pg-page-controls">
+          <span class="pg-page-btn" aria-disabled="true">Sebelumnya</span>
+          <span class="pg-page-btn is-active pg-tabular" aria-current="page">1</span>
+          <span class="pg-page-btn" aria-disabled="true">Berikutnya</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-cards cols-2">
+      <div class="pg-table-card">
+        <div class="pg-table-card-header"><strong>Keadaan Kosong (11.3)</strong><span class="type-caption text-secondary">Hasil pencarian</span></div>
+        <div class="pg-table-empty">
+          <span class="pg-table-empty-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+          <h3 class="type-h3">Tidak ada data yang cocok</h3>
+          <p class="type-body text-secondary">Coba kata kunci lain atau hapus filter tanggal dan status.</p>
+          <button type="button" class="pg-btn pg-btn--outline">Hapus filter</button>
+        </div>
+      </div>
+
+      <div class="pg-table-card">
+        <div class="pg-table-card-header"><strong>Keadaan Memuat (11.3)</strong><span class="type-caption text-secondary">Skeleton</span></div>
+        <div class="pg-table-loading" role="status">
+          <div class="pg-table-loading-head">
+            <svg class="pg-spinner" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity="0.25" stroke-width="3"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+            <span>Memuat data pemesanan...</span>
+          </div>
+          <div class="pg-skeleton-row"><div class="pg-skeleton-bar"></div><div class="pg-skeleton-bar"></div><div class="pg-skeleton-bar"></div></div>
+          <div class="pg-skeleton-row"><div class="pg-skeleton-bar"></div><div class="pg-skeleton-bar"></div><div class="pg-skeleton-bar"></div></div>
+          <div class="pg-skeleton-row"><div class="pg-skeleton-bar"></div><div class="pg-skeleton-bar"></div><div class="pg-skeleton-bar"></div></div>
+          <p class="type-caption text-secondary">Tunggu hingga data siap; aksi tabel belum tersedia.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- KOMPONEN 12 & 13: MODAL DIALOG & ALUR PENGGUNA -->
+<section class="section">
+  <div class="container stack-6">
+    <div class="section-header">
+      <span class="type-caption text-secondary">KOMPONEN 12 &amp; 13 · DIALOG &amp; ALUR PENGGUNA</span>
+      <h2 class="type-h2">Modal 576px, Bottom Sheet Seluler &amp; Alur PuncakGo</h2>
+      <p class="type-body text-secondary">Dialog konfirmasi dengan backdrop 40%, focus trap Tab/Shift+Tab, fokus awal aman pada dialog berbahaya, serta alur pengguna Wisatawan &amp; Pengelola.</p>
+    </div>
+
     <div class="row-wrap">
-      <span class="pg-badge pg-badge--primary">Wisata Alam</span>
-      <span class="pg-badge pg-badge--success">Terkonfirmasi</span>
-      <span class="pg-badge pg-badge--warning">Menunggu Verifikasi</span>
-      <span class="pg-badge pg-badge--danger">Dibatalkan</span>
-      <span class="pg-badge pg-badge--information">Menunggu Bayar</span>
-      <span class="pg-badge pg-badge--neutral">Selesai</span>
+      <button type="button" class="pg-btn pg-btn--primary" data-pg-open-modal="modal-payment-success-demo">Buka Modal Pembayaran Berhasil</button>
+      <button type="button" class="pg-btn pg-btn--outline" data-pg-open-modal="modal-info-puncakgo">Buka Modal Informasi</button>
+      <button type="button" class="pg-btn pg-btn--danger" data-pg-open-modal="modal-confirm-cancel" data-pg-confirm-title="Batalkan pemesanan ini?" data-pg-confirm-message="Pesanan PR-20261115-001 milik Siti Aminah akan dibatalkan. Fokus awal diarahkan ke tombol Kembali.">Uji Modal Pembatalan Aman</button>
+    </div>
+
+    <div class="pg-card pg-elevation-light">
+      <h3 class="type-h3">13.1 Alur Wisatawan (dengan Cabang Pembayaran Gagal)</h3>
+      <div class="pg-flow-grid">
+        <span class="pg-flow-node pg-flow-node--pill">Mulai</span>
+        <span class="pg-flow-arrow">→</span>
+        <span class="pg-flow-node">Beranda &amp; Profil</span>
+        <span class="pg-flow-arrow">→</span>
+        <span class="pg-flow-node">Pesan Tiket (/pesan)</span>
+        <span class="pg-flow-arrow">→</span>
+        <span class="pg-flow-node">Bayar QRIS / E-Wallet</span>
+        <span class="pg-flow-arrow">→</span>
+        <span class="pg-flow-node pg-flow-node--decision">Pembayaran berhasil?</span>
+        <span class="pg-flow-arrow">→</span>
+        <span class="pg-flow-node pg-flow-node--success">E-Ticket &amp; Ulasan</span>
+        <span class="pg-flow-arrow">/</span>
+        <span class="pg-flow-node pg-flow-node--danger">Gagal → Ulangi Pembayaran</span>
+      </div>
+    </div>
+
+    <div class="pg-card pg-elevation-light">
+      <h3 class="type-h3">13.2 Alur Pengelola Wisata &amp; Pokdarwis</h3>
+      <div class="pg-flow-grid">
+        <span class="pg-flow-node pg-flow-node--pill">Mulai</span>
+        <span class="pg-flow-arrow">→</span>
+        <span class="pg-flow-node">Login (/admin/login)</span>
+        <span class="pg-flow-arrow">→</span>
+        <span class="pg-flow-node">Ringkasan (/admin/ringkasan)</span>
+        <span class="pg-flow-arrow">→</span>
+        <span class="pg-flow-node">Pemesanan &amp; Pembayaran</span>
+        <span class="pg-flow-arrow">→</span>
+        <span class="pg-flow-node">Laporan &amp; Pengunjung</span>
+        <span class="pg-flow-arrow">→</span>
+        <span class="pg-flow-node">Konten &amp; Ulasan</span>
+      </div>
     </div>
   </div>
 </section>
@@ -198,36 +468,85 @@
 <!-- MODAL INFORMASI -->
 <div id="modal-info-puncakgo" class="pg-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-info-puncakgo-title" aria-describedby="modal-info-puncakgo-desc" hidden>
   <div class="pg-modal-dialog pg-elevation-high" tabindex="-1">
+    <span class="pg-modal-handle" aria-hidden="true"></span>
     <div class="pg-modal-header">
-      <h2 id="modal-info-puncakgo-title" class="type-h3">Tentang PuncakGo</h2>
+      <div class="pg-modal-title-group">
+        <span class="pg-modal-icon pg-modal-icon--information" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 8v5M12 16h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </span>
+        <h2 id="modal-info-puncakgo-title" class="type-h3">Tentang PuncakGo</h2>
+      </div>
       <button type="button" class="pg-modal-close-btn" data-pg-close-modal="modal-info-puncakgo" aria-label="Tutup dialog">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
     </div>
     <p id="modal-info-puncakgo-desc" class="type-body text-secondary">
-      Dialog ini memakai border-radius 24px (radius.xl), padding 24px, gap 16px, dan bayangan elevation.high di atas backdrop redup.
+      Dialog ini memakai lebar maksimum 576px di desktop, lembar bawah di seluler, radius 24px, padding 24px, backdrop 40%, dan elevasi tinggi.
     </p>
     <div class="pg-modal-footer">
-      <button type="button" class="pg-btn pg-btn--primary pg-modal-close-trigger">Saya Mengerti</button>
+      <button type="button" class="pg-btn pg-btn--primary pg-modal-close-trigger pg-modal-safe-action">Saya Mengerti</button>
     </div>
   </div>
 </div>
 
-<!-- MODAL KONFIRMASI DESTRUKTIF (WAJIB UNTUK BUTTON DANGER) -->
+<!-- MODAL PEMBAYARAN BERHASIL (Komponen 12.1) -->
+<div id="modal-payment-success-demo" class="pg-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-payment-success-demo-title" aria-describedby="modal-payment-success-demo-desc" hidden>
+  <div class="pg-modal-dialog pg-elevation-high" tabindex="-1">
+    <span class="pg-modal-handle" aria-hidden="true"></span>
+    <div class="pg-modal-header">
+      <div class="pg-modal-title-group">
+        <span class="pg-modal-icon pg-modal-icon--success" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="m8.5 12.5 2.2 2.2 4.8-5.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <div class="stack-2" style="gap: 4px;">
+          <h2 id="modal-payment-success-demo-title" class="type-h3">Pembayaran berhasil</h2>
+          <p id="modal-payment-success-demo-desc" class="type-body text-secondary">Pembayaran Rp 30.000 telah terkonfirmasi. Tiket kunjungan Anda siap dilihat.</p>
+        </div>
+      </div>
+      <button type="button" class="pg-modal-close-btn" data-pg-close-modal="modal-payment-success-demo" aria-label="Tutup dialog">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="pg-modal-summary">
+      <div><span class="pg-badge pg-badge--success"><span class="pg-badge-icon">{{badgeIcon "success"}}</span><span>Pembayaran Berhasil</span></span></div>
+      <div class="pg-summary-row"><span class="text-secondary">Pesanan</span><strong class="pg-code-mono">PR-20261212-001</strong></div>
+      <div class="pg-summary-row"><span class="text-secondary">Metode</span><strong>QRIS</strong></div>
+      <div class="pg-summary-row"><span class="text-secondary">Kunjungan</span><strong class="pg-tabular">2026-12-12</strong></div>
+      <div class="pg-status-group">
+        <div><span class="pg-badge pg-badge--success"><span class="pg-badge-icon">{{badgeIcon "success"}}</span><span>Pemesanan Berhasil</span></span></div>
+        <div><span class="pg-badge pg-badge--information"><span class="pg-badge-icon">{{badgeIcon "information"}}</span><span>Tiket Aktif</span></span></div>
+      </div>
+    </div>
+    <div class="pg-modal-footer">
+      <button type="button" class="pg-btn pg-btn--outline pg-modal-close-trigger pg-modal-safe-action">Tutup</button>
+      <a href="/cek-pesanan?q=PR-20261212-001" class="pg-btn pg-btn--primary">Lihat Tiket</a>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL KONFIRMASI DESTRUKTIF (Fokus awal aman pada "Kembali") -->
 <div id="modal-confirm-cancel" class="pg-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-confirm-cancel-title" aria-describedby="modal-confirm-cancel-desc" hidden>
   <div class="pg-modal-dialog pg-elevation-high" tabindex="-1">
+    <span class="pg-modal-handle" aria-hidden="true"></span>
     <div class="pg-modal-header">
-      <h2 id="modal-confirm-cancel-title" class="type-h3">Konfirmasi Pembatalan Pesanan</h2>
+      <div class="pg-modal-title-group">
+        <span class="pg-modal-icon pg-modal-icon--danger" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9v4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </span>
+        <div class="stack-2" style="gap: 4px;">
+          <h2 id="modal-confirm-cancel-title" class="type-h3">Batalkan pemesanan ini?</h2>
+          <p id="modal-confirm-cancel-desc" class="type-body text-secondary">
+            Pesanan tiket yang dibatalkan tidak dapat dikembalikan. Fokus awal tetap berada pada tombol aman "Kembali".
+          </p>
+        </div>
+      </div>
       <button type="button" class="pg-modal-close-btn" data-pg-close-modal="modal-confirm-cancel" aria-label="Tutup dialog">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
     </div>
-    <p id="modal-confirm-cancel-desc" class="type-body text-secondary">
-      Pesanan tiket yang dibatalkan tidak dapat dikembalikan. Lanjutkan pembatalan pesanan?
-    </p>
     <div class="pg-modal-footer">
-      <button type="button" class="pg-btn pg-btn--outline pg-modal-close-trigger">Kembali</button>
-      <button type="button" class="pg-btn pg-btn--danger pg-modal-close-trigger">Batalkan Pesanan</button>
+      <button type="button" class="pg-btn pg-btn--outline pg-modal-close-trigger pg-modal-safe-action">Kembali</button>
+      <button type="button" class="pg-btn pg-btn--danger pg-modal-close-trigger">Ya, Batalkan</button>
     </div>
   </div>
 </div>

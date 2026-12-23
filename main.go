@@ -14,7 +14,7 @@ import (
 	"puncakGO/internal/handlers"
 )
 
-const version = "1.0.0-tahap1"
+const version = "1.0.0"
 
 func run(args []string) error {
 	if len(args) == 0 {

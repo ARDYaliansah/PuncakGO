@@ -24,7 +24,31 @@ export {
   type InputVariant,
   type ValidationResult,
 } from './form-inputs';
-export { renderBadge, type BadgeProps, type BadgeVariant } from './badge';
+export {
+  STATUS_BADGE_CATALOG,
+  renderBadge,
+  renderStatusBadge,
+  type BadgeProps,
+  type BadgeVariant,
+  type StatusBadgeKey,
+  type StatusBadgeSpec,
+  type StatusContext,
+} from './badge';
+export {
+  renderFasilitasCard,
+  renderHargaCard,
+  renderPemesananCard,
+  renderStatistikCard,
+  renderUlasanCard,
+  renderWisataCard,
+  type CardKeyValueRow,
+  type FasilitasCardProps,
+  type HargaCardProps,
+  type PemesananCardProps,
+  type StatistikCardProps,
+  type UlasanCardProps,
+  type WisataCardProps,
+} from './card';
 export {
   bindModals,
   closeModal,
@@ -34,15 +58,32 @@ export {
 } from './modal';
 export {
   bindNavbar,
+  renderAdminSidebar,
+  renderBreadcrumb,
   renderNavbar,
+  renderPageHeader,
+  type AdminSidebarProps,
+  type BreadcrumbItem,
   type NavItem,
   type NavbarProps,
+  type PageHeaderProps,
 } from './navbar';
+export {
+  bindDataTables,
+  renderDataTable,
+  renderTableEmptyState,
+  renderTableLoadingState,
+  renderTablePagination,
+  type DataTableProps,
+  type TableColumn,
+  type TableRowData,
+} from './table';
 export { renderFooter, type FooterProps } from './footer';
 
 import { bindFormInputs } from './form-inputs';
 import { bindModals } from './modal';
 import { bindNavbar } from './navbar';
+import { bindDataTables } from './table';
 
 /**
  * Menginisialisasi seluruh interaksi pustaka komponen UI PuncakGo pada dokumen aktif.
@@ -50,5 +91,6 @@ import { bindNavbar } from './navbar';
 export function initPuncakGoUI(root: ParentNode = document): void {
   bindNavbar(root);
   bindFormInputs(root);
+  bindDataTables(root);
   bindModals(root);
 }

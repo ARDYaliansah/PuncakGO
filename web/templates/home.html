@@ -1,11 +1,17 @@
 {{define "content"}}
-<!-- 1. HERO SECTION (FR-01) -->
+<!-- 1. HERO SECTION (FR-01, Komponen 08 & 09) -->
 <section id="informasi" class="hero">
   <div class="container pg-hero-grid">
     <div class="stack-6">
       <div class="row-wrap">
-        <span class="pg-badge pg-badge--primary">Desa Tebul Barat · Pegantenan, Pamekasan</span>
-        <span class="pg-badge pg-badge--information">{{.Destination.JamOperasional}}</span>
+        <span class="pg-badge pg-badge--primary">
+          <span class="pg-badge-icon">{{badgeIcon "primary"}}</span>
+          <span>Desa Tebul Barat · Pegantenan, Pamekasan</span>
+        </span>
+        <span class="pg-badge pg-badge--information">
+          <span class="pg-badge-icon">{{badgeIcon "information"}}</span>
+          <span>{{.Destination.JamOperasional}}</span>
+        </span>
       </div>
 
       <!-- Maksimal 1 H1 utama per halaman sesuai aturan tipografi Figma -->
@@ -22,28 +28,41 @@
       </div>
     </div>
 
+    <!-- Resep Kartu 09.1: Informasi Wisata -->
     <aside class="pg-card pg-elevation-light" aria-label="Ringkasan informasi kunjungan Puncak Ratu">
+      <div class="pg-card-meta">
+        <span>Wisata alam · Pamekasan</span>
+        <span class="pg-card-icon-badge" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="2"/></svg>
+        </span>
+      </div>
       <div class="row-wrap" style="justify-content: space-between;">
-        <span class="pg-badge pg-badge--success">Buka Setiap Hari</span>
+        <span class="pg-badge pg-badge--primary">
+          <span class="pg-badge-icon">{{badgeIcon "primary"}}</span>
+          <span>Tersedia</span>
+        </span>
         {{if gt .ReviewCount 0}}
-        <span class="pg-badge pg-badge--warning">★ {{formatFloat1 .ReviewAvg}} ({{.ReviewCount}} ulasan)</span>
+        <span class="pg-badge pg-badge--warning">
+          <span class="pg-badge-icon">{{badgeIcon "warning"}}</span>
+          <span>★ {{formatFloat1 .ReviewAvg}} ({{.ReviewCount}} ulasan)</span>
+        </span>
         {{end}}
       </div>
       <h2 class="type-h3">Ringkasan Kunjungan</h2>
-      <div class="pg-flat-panel stack-3">
-        <div class="pg-summary-row">
+      <div class="pg-card-rows">
+        <div class="pg-card-row">
           <span class="text-secondary">Tiket Reguler</span>
-          <strong>{{formatRupiah .Destination.HargaTiketReguler}} / orang</strong>
+          <strong class="pg-tabular">{{formatRupiah .Destination.HargaTiketReguler}} / orang</strong>
         </div>
-        <div class="pg-summary-row">
-          <span class="text-secondary">Tiket Paket Keluarga</span>
-          <strong>{{formatRupiah .Destination.HargaTiketPaket}} / orang</strong>
+        <div class="pg-card-row">
+          <span class="text-secondary">Tiket Paket Wisata</span>
+          <strong class="pg-tabular">{{formatRupiah .Destination.HargaTiketPaket}} / orang</strong>
         </div>
-        <div class="pg-summary-row">
+        <div class="pg-card-row">
           <span class="text-secondary">Jam Buka</span>
           <strong>07.00 – 17.30 WIB</strong>
         </div>
-        <div class="pg-summary-row">
+        <div class="pg-card-row">
           <span class="text-secondary">Pembayaran</span>
           <strong>QRIS &amp; E-Wallet</strong>
         </div>
@@ -53,7 +72,7 @@
   </div>
 </section>
 
-<!-- 2. HARGA TIKET & PEMBAYARAN TRANSPARAN (FR-02) -->
+<!-- 2. HARGA TIKET & PEMBAYARAN TRANSPARAN (FR-02, Resep Kartu 09.1 card.harga) -->
 <section id="tiket" class="section">
   <div class="container">
     <div class="section-header">
@@ -64,25 +83,55 @@
 
     <div class="grid-cards cols-2">
       <article class="pg-card pg-elevation-light">
-        <div class="row-wrap" style="justify-content: space-between;">
-          <h3 class="type-h3">Tiket Masuk Reguler</h3>
-          <span class="pg-badge pg-badge--success">Tersedia Harian</span>
+        <div class="pg-card-meta">
+          <span>Tiket kunjungan · Reguler</span>
         </div>
-        <div class="type-h1" style="color: var(--color-primary-700);">{{formatRupiah .Destination.HargaTiketReguler}} <span class="type-caption text-secondary">/ orang</span></div>
+        <h3 class="type-h3">Tiket Masuk Reguler</h3>
+        <div class="pg-card-price">
+          <span class="pg-card-price-value" style="color: var(--color-primary-700);">{{formatRupiah .Destination.HargaTiketReguler}}</span>
+          <span class="pg-card-price-unit">/ orang</span>
+        </div>
+        <div>
+          <span class="pg-badge pg-badge--primary">
+            <span class="pg-badge-icon">{{badgeIcon "primary"}}</span>
+            <span>Tersedia</span>
+          </span>
+        </div>
         <p class="type-body text-secondary">Akses penuh ke panorama perbukitan Puncak Ratu, gardu pandang, area wisata keluarga, dan gazebo istirahat.</p>
-        <div class="pg-card-footer">
+        <div class="pg-card-rows">
+          <div class="pg-card-row">
+            <span class="text-secondary">Berlaku untuk</span>
+            <strong>Semua hari operasional</strong>
+          </div>
+        </div>
+        <div>
           <a href="/pesan?tiket=REGULER" class="pg-btn pg-btn--outline">Pesan Tiket Reguler</a>
         </div>
       </article>
 
       <article class="pg-card pg-elevation-light">
-        <div class="row-wrap" style="justify-content: space-between;">
-          <h3 class="type-h3">Tiket Paket Wisata</h3>
-          <span class="pg-badge pg-badge--primary">Pilihan Favorit</span>
+        <div class="pg-card-meta">
+          <span>Tiket kunjungan · Paket Lengkap</span>
         </div>
-        <div class="type-h1" style="color: var(--color-primary-700);">{{formatRupiah .Destination.HargaTiketPaket}} <span class="type-caption text-secondary">/ orang</span></div>
+        <h3 class="type-h3">Tiket Paket Wisata</h3>
+        <div class="pg-card-price">
+          <span class="pg-card-price-value" style="color: var(--color-primary-700);">{{formatRupiah .Destination.HargaTiketPaket}}</span>
+          <span class="pg-card-price-unit">/ orang</span>
+        </div>
+        <div>
+          <span class="pg-badge pg-badge--primary">
+            <span class="pg-badge-icon">{{badgeIcon "primary"}}</span>
+            <span>Pilihan Favorit · Tersedia</span>
+          </span>
+        </div>
         <p class="type-body text-secondary">{{.Destination.KeteranganPaket}}</p>
-        <div class="pg-card-footer">
+        <div class="pg-card-rows">
+          <div class="pg-card-row">
+            <span class="text-secondary">Termasuk</span>
+            <strong>Spot foto &amp; voucher minuman</strong>
+          </div>
+        </div>
+        <div>
           <a href="/pesan?tiket=PAKET" class="pg-btn pg-btn--primary">Pesan Tiket Paket</a>
         </div>
       </article>
@@ -90,7 +139,7 @@
   </div>
 </section>
 
-<!-- 3. KATALOG FASILITAS, DAYA TARIK & UMKM + PENCARIAN & FILTER (FR-03) -->
+<!-- 3. KATALOG FASILITAS, DAYA TARIK & UMKM + PENCARIAN & FILTER (FR-03, Resep Kartu 09.1 card.fasilitas) -->
 <section id="fasilitas" class="section" style="background-color: var(--color-neutral-0); border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle);">
   <div class="container stack-6">
     <div class="section-header" style="margin-bottom: var(--space-2);">
@@ -127,18 +176,36 @@
                data-pg-facility-item
                data-pg-group="{{facilityFilterGroup .}}"
                data-pg-search="{{.Nama}} {{.Deskripsi}} {{categoryLabel .Kategori}} {{facilityFilterGroup .}}">
-        <div class="row-wrap" style="justify-content: space-between;">
-          <span class="pg-badge pg-badge--primary">{{facilityFilterGroup .}}</span>
-          <span class="tag">{{formatRupiah .HargaMulai}}</span>
+        <div class="pg-card-meta">
+          <span>{{categoryLabel .Kategori}} · Puncak Ratu</span>
+          <span class="tag">{{facilityFilterGroup .}}</span>
         </div>
         <h3 class="type-h3">{{.Nama}}</h3>
         <p class="type-body text-secondary">{{.Deskripsi}}</p>
-        <div class="type-caption text-secondary">Layanan: {{.JamLayanan}}</div>
+        <div>
+          <span class="pg-badge pg-badge--primary">
+            <span class="pg-badge-icon">{{badgeIcon "primary"}}</span>
+            <span>Tersedia</span>
+          </span>
+        </div>
+        <div class="pg-card-rows">
+          <div class="pg-card-row">
+            <span class="text-secondary">Tarif mulai</span>
+            <strong class="pg-tabular">{{formatRupiah .HargaMulai}}</strong>
+          </div>
+          <div class="pg-card-row">
+            <span class="text-secondary">Jam layanan</span>
+            <span>{{.JamLayanan}}</span>
+          </div>
+        </div>
       </article>
       {{end}}
     </div>
 
-    <div class="pg-flat-panel stack-3" data-pg-facility-empty hidden>
+    <div class="pg-table-empty" data-pg-facility-empty hidden>
+      <span class="pg-table-empty-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </span>
       <h3 class="type-h3">Fasilitas tidak ditemukan</h3>
       <p class="type-body text-secondary">Coba gunakan kata kunci lain atau tampilkan semua kategori wisata Puncak Ratu.</p>
       <div>
@@ -159,7 +226,12 @@
 
     <div class="pg-location-grid">
       <div class="pg-card pg-elevation-light">
-        <span class="pg-badge pg-badge--information">Koordinat: {{.Destination.Latitude}}, {{.Destination.Longitude}}</span>
+        <div>
+          <span class="pg-badge pg-badge--information">
+            <span class="pg-badge-icon">{{badgeIcon "information"}}</span>
+            <span>Koordinat: {{.Destination.Latitude}}, {{.Destination.Longitude}}</span>
+          </span>
+        </div>
         <h3 class="type-h3">Alamat &amp; Panduan Rute</h3>
         <p class="type-body">{{.Destination.Alamat}}</p>
 
@@ -201,14 +273,17 @@
   </div>
 </section>
 
-<!-- 5. ULASAN PENGUNJUNG & FORMULIR KIRIM ULASAN (FR-10) -->
+<!-- 5. ULASAN PENGUNJUNG & FORMULIR KIRIM ULASAN (FR-10, Resep Kartu 09.2 card.ulasan) -->
 <section id="ulasan" class="section" style="background-color: var(--color-neutral-0); border-top: 1px solid var(--border-subtle);">
   <div class="container stack-6">
     <div class="section-header" style="margin-bottom: var(--space-2);">
       <div class="row-wrap">
         <span class="type-caption text-secondary">ULASAN PELANGGAN (FR-10)</span>
         {{if gt .ReviewCount 0}}
-        <span class="pg-badge pg-badge--warning">Rata-rata ★ {{formatFloat1 .ReviewAvg}} / 5 dari {{.ReviewCount}} ulasan</span>
+        <span class="pg-badge pg-badge--warning">
+          <span class="pg-badge-icon">{{badgeIcon "warning"}}</span>
+          <span>Rata-rata ★ {{formatFloat1 .ReviewAvg}} / 5 dari {{.ReviewCount}} ulasan</span>
+        </span>
         {{end}}
       </div>
       <h2 class="type-h2">Cerita dari Pengunjung Puncak Ratu</h2>
@@ -233,12 +308,19 @@
       <div class="stack-4">
         {{range .Reviews}}
         <article class="pg-card pg-elevation-light">
-          <div class="row-wrap" style="justify-content: space-between;">
-            <strong>{{.NamaWisatawan}}</strong>
-            <span class="pg-badge pg-badge--warning" aria-label="Rating {{.Rating}} dari 5">{{stars .Rating}} ({{.Rating}}/5)</span>
+          <div class="pg-review-header">
+            <span class="pg-avatar" aria-hidden="true">{{initials .NamaWisatawan}}</span>
+            <div>
+              <strong>{{.NamaWisatawan}}</strong>
+              <div class="type-caption text-secondary">Kunjungan {{.TanggalKunjungan}}</div>
+            </div>
           </div>
-          <p class="type-body text-secondary">{{.Komentar}}</p>
-          <div class="type-caption text-secondary">Tanggal kunjungan: {{.TanggalKunjungan}}</div>
+          <div class="pg-review-stars" aria-label="Rating {{.Rating}} dari 5">
+            <span class="pg-star-glyphs" aria-hidden="true">{{stars .Rating}}</span>
+            <span>{{.Rating}} dari 5</span>
+          </div>
+          <p class="type-body text-secondary">"{{.Komentar}}"</p>
+          <p class="pg-card-footnote">Sumber ulasan: Pengunjung Wisata Desa Puncak Ratu</p>
         </article>
         {{end}}
       </div>

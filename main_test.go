@@ -666,3 +666,247 @@ func jsonNumber(v int64) string {
 	b, _ := json.Marshal(v)
 	return string(b)
 }
+
+func TestFigma08To13UIKitAndComponents(t *testing.T) {
+	app, _ := setupTestApp(t)
+	router := app.Routes()
+
+	req := httptest.NewRequest(http.MethodGet, "/ui-kit", nil)
+	rec := httptest.NewRecorder()
+	router.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("GET /ui-kit = %d, harap %d", rec.Code, http.StatusOK)
+	}
+
+	body := rec.Body.String()
+	expected := []string{
+		"Katalog Lencana Status",
+		"Tidak Tersedia",
+		"Menunggu Pembayaran",
+		"Pembayaran Berhasil",
+		"Pemesanan Berhasil",
+		"Pemesanan Dibatalkan",
+		"Tiket Aktif",
+		"6 Resep Kartu Standar PuncakGo",
+		"card.wisata",
+		"card.fasilitas",
+		"card.harga",
+		"card.pemesanan",
+		"card.statistik",
+		"card.ulasan",
+		"pg-breadcrumb",
+		"Tidak ada data yang cocok",
+		"Hapus filter",
+		"Memuat data pemesanan...",
+		"pg-table-mobile-card",
+		"modal-payment-success-demo",
+		"pg-modal-safe-action",
+		"13.1 Alur Wisatawan",
+		"13.2 Alur Pengelola",
+	}
+	for _, needle := range expected {
+		if !strings.Contains(body, needle) {
+			t.Errorf("halaman /ui-kit belum memuat spesifikasi Figma 08–13: %q", needle)
+		}
+	}
+}
+
+func TestPaymentFailedRetryFlowFigma13(t *testing.T) {
+	app, store := setupTestApp(t)
+	router := app.Routes()
+	cookies := loginAdminHelper(t, router, "pokdarwis", "Pokdarwis#2026")
+
+	// 1. Buat pesanan baru melalui API
+	createPayload, _ := json.Marshal(map[string]any{
+		"nama_lengkap":      "Rafi Akbar",
+		"email":             "rafi@contoh.id",
+		"nomor_telepon":     "081234560099",
+		"jenis_tiket":       "REGULER",
+		"tanggal_kunjungan": time.Now().AddDate(0, 0, 2).Format("2006-01-02"),
+		"jumlah_tiket":      2,
+		"metode_pembayaran": "QRIS",
+	})
+	createReq := httptest.NewRequest(http.MethodPost, "/api/bookings", bytes.NewReader(createPayload))
+	createReq.Header.Set("Content-Type", "application/json")
+	createRec := httptest.NewRecorder()
+	router.ServeHTTP(createRec, createReq)
+	if createRec.Code != http.StatusCreated {
+		t.Fatalf("POST /api/bookings = %d, harap %d", createRec.Code, http.StatusCreated)
+	}
+	var created struct {
+		Booking models.Booking `json:"booking"`
+	}
+	_ = json.Unmarshal(createRec.Body.Bytes(), &created)
+	code := created.Booking.KodeBooking
+
+	// 2. Pengelola menandai pembayaran gagal -> E-Ticket tidak boleh terbit (Figma 13.1)
+	failForm := url.Values{
+		"status":             {string(models.StatusPembayaranGagal)},
+		"catatan_pembayaran": {"Bukti transfer buram, mohon unggah ulang."},
+		"redirect_to":        {"/admin/pembayaran"},
+	}
+	failReq := httptest.NewRequest(http.MethodPost, "/admin/pemesanan/"+code+"/status", strings.NewReader(failForm.Encode()))
+	failReq.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	for _, c := range cookies {
+		failReq.AddCookie(c)
+	}
+	failRec := httptest.NewRecorder()
+	router.ServeHTTP(failRec, failReq)
+	if failRec.Code != http.StatusSeeOther || !strings.HasPrefix(failRec.Header().Get("Location"), "/admin/pembayaran") {
+		t.Fatalf("POST gagal bayar redirect = %d (%q), harap ke /admin/pembayaran", failRec.Code, failRec.Header().Get("Location"))
+	}
+
+	payFailRec := httptest.NewRecorder()
+	router.ServeHTTP(payFailRec, httptest.NewRequest(http.MethodGet, "/pembayaran/"+code, nil))
+	failBody := payFailRec.Body.String()
+	if strings.Contains(failBody, `id="eticket-card"`) {
+		t.Fatalf("E-Ticket tidak boleh terbit ketika status PEMBAYARAN_GAGAL")
+	}
+	for _, want := range []string{"Pembayaran Gagal", "Bukti transfer buram, mohon unggah ulang.", "Ulangi Pembayaran"} {
+		if !strings.Contains(failBody, want) {
+			t.Errorf("halaman pembayaran gagal tidak menampilkan %q", want)
+		}
+	}
+
+	// 3. Wisatawan mengulangi pembayaran -> kembali MENUNGGU_VERIFIKASI & E-Ticket terbit kembali
+	retryForm := url.Values{"metode_pembayaran": {"DANA"}}
+	retryReq := httptest.NewRequest(http.MethodPost, "/pembayaran/"+code+"/konfirmasi", strings.NewReader(retryForm.Encode()))
+	retryReq.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	retryRec := httptest.NewRecorder()
+	router.ServeHTTP(retryRec, retryReq)
+	if retryRec.Code != http.StatusSeeOther {
+		t.Fatalf("POST ulangi pembayaran = %d, harap %d", retryRec.Code, http.StatusSeeOther)
+	}
+
+	updated, err := store.GetBookingByCode(context.Background(), code)
+	if err != nil || updated.StatusPembayaran != models.StatusMenungguVerifikasi {
+		t.Fatalf("status setelah ulangi pembayaran = %v, harap MENUNGGU_VERIFIKASI", updated)
+	}
+
+	// 4. Pengelola konfirmasi berhasil -> status TERKONFIRMASI -> label Pembayaran Berhasil & Tiket Aktif tampil
+	okForm := url.Values{"status": {string(models.StatusTerkonfirmasi)}}
+	okReq := httptest.NewRequest(http.MethodPost, "/admin/pemesanan/"+code+"/status", strings.NewReader(okForm.Encode()))
+	okReq.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	for _, c := range cookies {
+		okReq.AddCookie(c)
+	}
+	router.ServeHTTP(httptest.NewRecorder(), okReq)
+
+	payOkRec := httptest.NewRecorder()
+	router.ServeHTTP(payOkRec, httptest.NewRequest(http.MethodGet, "/pembayaran/"+code, nil))
+	okBody := payOkRec.Body.String()
+	for _, want := range []string{`id="eticket-card"`, "Pembayaran Berhasil", "Tiket Aktif"} {
+		if !strings.Contains(okBody, want) {
+			t.Errorf("halaman e-ticket terkonfirmasi tidak memuat %q", want)
+		}
+	}
+}
+
+func TestAdminWorkspaceRoutesPaginationCSVVisitorsAndReviews(t *testing.T) {
+	app, store := setupTestApp(t)
+	router := app.Routes()
+
+	// 1. Seluruh rute admin baru wajib diproteksi RBAC (NFR-04)
+	protected := []string{
+		"/admin/ringkasan",
+		"/admin/pembayaran",
+		"/admin/laporan",
+		"/admin/ulasan",
+		"/admin/pengaturan",
+		"/admin/pemesanan/export.csv",
+		"/admin/laporan/pengunjung.csv",
+	}
+	for _, path := range protected {
+		rec := httptest.NewRecorder()
+		router.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
+		if rec.Code != http.StatusSeeOther || !strings.HasPrefix(rec.Header().Get("Location"), "/admin/login") {
+			t.Errorf("GET %s tanpa login = %d (%q), harap redirect /admin/login", path, rec.Code, rec.Header().Get("Location"))
+		}
+	}
+
+	cookies := loginAdminHelper(t, router, "pengelola", "PuncakRatu#2026")
+
+	// 2. Uji setiap halaman ruang kerja pengelola (Sidebar 260px + Breadcrumb + Konten)
+	adminPages := map[string]string{
+		"/admin/ringkasan":  "Ringkasan pengelola",
+		"/admin/pemesanan":  "Data pemesanan",
+		"/admin/pembayaran": "Data pembayaran",
+		"/admin/laporan":    "Data pengunjung",
+		"/admin/ulasan":     "Kelola ulasan pengunjung",
+		"/admin/pengaturan": "Pengaturan pengelola",
+	}
+	for path, want := range adminPages {
+		req := httptest.NewRequest(http.MethodGet, path, nil)
+		for _, c := range cookies {
+			req.AddCookie(c)
+		}
+		rec := httptest.NewRecorder()
+		router.ServeHTTP(rec, req)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("GET %s = %d, harap %d", path, rec.Code, http.StatusOK)
+		}
+		body := rec.Body.String()
+		if !strings.Contains(body, "pg-admin-sidebar") || !strings.Contains(body, "pg-breadcrumb") || !strings.Contains(body, want) {
+			t.Errorf("halaman %s tidak memuat sidebar/breadcrumb/%q", path, want)
+		}
+	}
+
+	// 3. Keadaan kosong pada pencarian admin
+	emptyReq := httptest.NewRequest(http.MethodGet, "/admin/pemesanan?q=TIDAK_ADA_DATA_999", nil)
+	for _, c := range cookies {
+		emptyReq.AddCookie(c)
+	}
+	emptyRec := httptest.NewRecorder()
+	router.ServeHTTP(emptyRec, emptyReq)
+	if !strings.Contains(emptyRec.Body.String(), "Tidak ada data yang cocok") || !strings.Contains(emptyRec.Body.String(), "Hapus filter") {
+		t.Errorf("keadaan kosong tabel admin tidak menampilkan pesan standar Figma 11.3")
+	}
+
+	// 4. Ekspor CSV pemesanan dan pengunjung
+	for _, csvPath := range []string{"/admin/pemesanan/export.csv", "/admin/laporan/pengunjung.csv"} {
+		csvReq := httptest.NewRequest(http.MethodGet, csvPath, nil)
+		for _, c := range cookies {
+			csvReq.AddCookie(c)
+		}
+		csvRec := httptest.NewRecorder()
+		router.ServeHTTP(csvRec, csvReq)
+		if csvRec.Code != http.StatusOK || !strings.Contains(csvRec.Header().Get("Content-Type"), "text/csv") {
+			t.Errorf("GET %s gagal: code=%d ct=%q", csvPath, csvRec.Code, csvRec.Header().Get("Content-Type"))
+		}
+	}
+
+	// 5. Moderasi ulasan (sembunyikan -> tampilkan kembali -> hapus)
+	reviews, err := store.ListAllReviewsAdmin(context.Background())
+	if err != nil || len(reviews) == 0 {
+		t.Fatalf("gagal memuat ulasan admin: %v", err)
+	}
+	target := reviews[0]
+
+	hideForm := url.Values{"publish": {"0"}}
+	hideReq := httptest.NewRequest(http.MethodPost, "/admin/ulasan/"+itoa64(target.ID)+"/toggle", strings.NewReader(hideForm.Encode()))
+	hideReq.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	for _, c := range cookies {
+		hideReq.AddCookie(c)
+	}
+	router.ServeHTTP(httptest.NewRecorder(), hideReq)
+
+	pubCheck := httptest.NewRecorder()
+	router.ServeHTTP(pubCheck, httptest.NewRequest(http.MethodGet, "/", nil))
+	if strings.Contains(pubCheck.Body.String(), target.Komentar) {
+		t.Errorf("ulasan yang disembunyikan masih muncul di beranda publik")
+	}
+
+	showForm := url.Values{"publish": {"1"}}
+	showReq := httptest.NewRequest(http.MethodPost, "/admin/ulasan/"+itoa64(target.ID)+"/toggle", strings.NewReader(showForm.Encode()))
+	showReq.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	for _, c := range cookies {
+		showReq.AddCookie(c)
+	}
+	router.ServeHTTP(httptest.NewRecorder(), showReq)
+
+	pubRestored := httptest.NewRecorder()
+	router.ServeHTTP(pubRestored, httptest.NewRequest(http.MethodGet, "/", nil))
+	if !strings.Contains(pubRestored.Body.String(), target.Komentar) {
+		t.Errorf("ulasan yang diaktifkan kembali belum tampil di beranda publik")
+	}
+}

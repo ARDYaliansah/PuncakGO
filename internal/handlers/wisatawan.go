@@ -255,8 +255,14 @@ func (a *App) PaymentPage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var flashSuccess string
+	var flashSuccess, flashError string
 	switch {
+	case booking.StatusPembayaran == models.StatusPembayaranGagal:
+		if booking.CatatanPembayaran != "" {
+			flashError = booking.CatatanPembayaran
+		} else {
+			flashError = "Pembayaran gagal diverifikasi. Tiket belum diterbitkan — silakan ulangi pembayaran QRIS/e-wallet dan unggah bukti transfer yang valid."
+		}
 	case r.URL.Query().Get("terkonfirmasi") == "1":
 		flashSuccess = "Konfirmasi pembayaran diterima! Status pesanan kini Menunggu Verifikasi pengelola dan E-Ticket Digital Anda sudah tersedia di bawah."
 	case r.URL.Query().Get("baru") == "1":
@@ -279,6 +285,7 @@ func (a *App) PaymentPage(w http.ResponseWriter, r *http.Request) {
 		CurrentUser:  auth.UserFromContext(ctx),
 		Version:      a.Version,
 		FlashSuccess: flashSuccess,
+		FlashError:   flashError,
 		WhatsAppText: waMsg,
 	})
 }

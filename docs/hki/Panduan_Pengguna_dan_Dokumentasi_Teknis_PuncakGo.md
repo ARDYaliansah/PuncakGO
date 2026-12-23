@@ -14,7 +14,7 @@
 | **Nama Aplikasi** | **PuncakGo** — Sistem Informasi dan Reservasi Wisata Desa Puncak Ratu |
 | **Jenis Ciptaan** | Program Komputer (Aplikasi Web Full-Stack Responsif) |
 | **Objek Implementasi** | Wisata Desa Puncak Ratu, Desa Tebul Barat, Kecamatan Pegantenan, Kabupaten Pamekasan, Jawa Timur 69361 |
-| **Versi Perangkat Lunak** | `v0.5.0-draft` (MVP Tahap 1 — Progres 50%) |
+| **Versi Perangkat Lunak** | `v1.0.0` (Rilis Lengkap — Progres 100%, Selaras Figma 01–13 & SRS) |
 | **Konteks Pengembangan** | Proyek Mata Kuliah Technopreneurship |
 | **Tim Pencipta / Pengembang** | 1. Abdullah Ghimbastiar Al-Harisi<br>2. Ardy<br>3. Moh. Rifqi<br>4. Ach. Fahriyanto<br>5. Faiqurrohman<br>6. Supriyandi |
 | **Repositori Kode Sumber** | https://github.com/ARDYaliansah/PuncakGO |
@@ -22,7 +22,7 @@
 
 ### 1.2 Deskripsi Umum Aplikasi
 
-**PuncakGo** adalah aplikasi web sistem informasi destinasi, promosi digital, dan reservasi tiket online yang dirancang khusus untuk **Wisata Desa Puncak Ratu** di Desa Tebul Barat, Kecamatan Pegantenan, Kabupaten Pamekasan. Aplikasi ini dibangun berdasarkan *Software Requirements Specification* (`docs/SRS_Puncak_Ratu.docx`) dan *Design System Figma PuncakGo* (`docs/figma/01.png`–`07.png`) dengan prinsip aksesibilitas kontras warna WCAG AA ($\ge 4.5:1$), tipografi terstandar (*Inter*), dan desain responsif *mobile-first* maupun desktop.
+**PuncakGo** adalah aplikasi web sistem informasi destinasi, promosi digital, dan reservasi tiket online yang dirancang khusus untuk **Wisata Desa Puncak Ratu** di Desa Tebul Barat, Kecamatan Pegantenan, Kabupaten Pamekasan. Aplikasi ini dibangun berdasarkan *Software Requirements Specification* (`docs/SRS_Puncak_Ratu.docx`) dan *Design System & Alur Pengguna Figma PuncakGo* lengkap (`docs/figma/01.png`–`13.png`) dengan prinsip aksesibilitas kontras warna WCAG AA ($\ge 4.5:1$), tipografi terstandar (*Inter*), dan desain responsif *mobile-first* maupun desktop.
 
 Aplikasi melayani dua kelompok aktor utama secara terpisah melalui mekanisme *Role-Based Access Control* (RBAC):
 1. **Wisatawan** — menelusuri profil destinasi, harga tiket, katalog fasilitas/daya tarik/UMKM lokal, peta lokasi Google Maps, memesan tiket secara online, melihat instruksi pembayaran QRIS/e-wallet, mengunggah bukti pembayaran, memperoleh E-Ticket Digital ber-QR Code, mengecek status pesanan, menghubungi pengelola melalui WhatsApp Business, dan mengirim ulasan kunjungan.
@@ -106,9 +106,14 @@ Skema didefinisikan pada `db/migrations/001_initial_schema.sql` dengan lima tabe
 | **Publik (Wisatawan)** | `GET /api/bookings/{kode}/qr.svg` | Pembangkitan QR Code SVG E-Ticket unik per kode booking | FR-08 |
 | **Publik (Wisatawan)** | `GET /cek-pesanan` | Pencarian status pesanan & E-Ticket via kode booking atau nomor telepon | FR-08 |
 | **Publik (Wisatawan)** | `POST /ulasan` | Pengiriman rating (1–5 bintang) dan ulasan pengunjung | FR-10 |
-| **Showcase UI** | `GET /ui-kit` | Pratinjau interaktif seluruh pustaka komponen UI Figma PuncakGo | Design System |
+| **Showcase UI** | `GET /ui-kit` | Pratinjau interaktif seluruh pustaka komponen UI & alur pengguna Figma PuncakGo (`05`–`13`) | Design System |
 | **Admin (RBAC)** | `GET /admin/login`, `POST /admin/login`, `POST /admin/logout` | Autentikasi & manajemen sesi Pengelola Wisata / Pokdarwis | NFR-04 |
-| **Admin (RBAC)** | `GET /admin/pemesanan`, `POST /admin/pemesanan/{kode}/status` | Statistik, pencarian/filter pesanan, modal bukti bayar & ubah status | FR-11, NFR-04 |
+| **Admin (RBAC)** | `GET /admin/ringkasan` | Ringkasan statistik kunjungan, penjualan, ulasan, dan pesanan terbaru (Sidebar 260px) | FR-11, Figma 10.2 |
+| **Admin (RBAC)** | `GET /admin/pemesanan`, `GET /admin/pemesanan/export.csv`, `POST /admin/pemesanan/{kode}/status` | Data pemesanan, seleksi baris, paginasi, ekspor CSV, modal bukti bayar, & ubah status (termasuk gagal bayar) | FR-11, Figma 11.1 |
+| **Admin (RBAC)** | `GET /admin/pembayaran` | Data transaksi pembayaran QRIS & e-wallet terpisah dari status tiket | FR-11, Figma 11.2 |
+| **Admin (RBAC)** | `GET /admin/laporan`, `GET /admin/laporan/pengunjung.csv` | Laporan pendapatan, agregasi data pengunjung, dan ekspor CSV pengunjung | Figma 10.2 & 13.2 |
+| **Admin (RBAC)** | `GET /admin/ulasan`, `POST /admin/ulasan/{id}/toggle`, `POST /admin/ulasan/{id}/hapus` | Moderasi ulasan pengunjung (tayang, sembunyikan, hapus dengan modal aman) | Figma 13.2 |
+| **Admin (RBAC)** | `GET /admin/pengaturan` | Ringkasan kanal pembayaran resmi QRIS/e-wallet, layanan, dan akun RBAC | Figma 10.2, NFR-04 |
 | **Admin (RBAC)** | `GET /admin/konten`, `POST /admin/konten/destinasi`, `POST /admin/konten/fasilitas*` | Pembaruan profil wisata, harga tiket, QRIS/e-wallet, dan CRUD fasilitas/UMKM | FR-12, NFR-04 |
 | **REST API & Health** | `GET /health`, `GET /api/destination`, `GET /api/facilities`, `GET /api/reviews`, `POST /api/bookings`, `GET /api/admin/bookings` | Endpoint JSON untuk integrasi, monitoring kesehatan layanan, dan verifikasi RBAC | FR-01 – FR-11 |
 
@@ -249,39 +254,36 @@ flowchart LR
 ### 3.3 Panduan Penggunaan untuk Pengelola Wisata & Pokdarwis
 
 #### Langkah 1: Masuk ke Dashboard Pengelola (NFR-04)
-1. Klik tautan **Portal Pengelola** di bagian footer situs atau buka `/admin/login`. *(Upaya mengakses `/admin/pemesanan` atau `/admin/konten` tanpa login akan otomatis dialihkan ke `/admin/login`.)*
+1. Klik tautan **Portal Pengelola** di bagian footer situs atau buka `/admin/login`. *(Upaya mengakses `/admin/*` tanpa login akan otomatis dialihkan ke `/admin/login`.)*
 2. Masukkan email/username dan kata sandi akun resmi Pengelola Wisata atau Pokdarwis. Gunakan ikon mata pada kolom kata sandi jika perlu memeriksa ketikan.
    - **Akun Demo Pengelola Wisata**: `pengelola@puncakratu.id` (atau `pengelola`) / `PuncakRatu#2026`
    - **Akun Demo Pokdarwis**: `pokdarwis@puncakratu.id` (atau `pokdarwis`) / `Pokdarwis#2026`
-3. Klik **Masuk ke Dashboard**. Untuk keluar secara aman, klik tombol **Keluar** di bilah navigasi kanan atas.
+3. Klik **Masuk ke Dashboard**. Sistem menampilkan ruang kerja pengelola lengkap dengan **Sidebar 260px** (desktop) / **Menu pengelola** (seluler) dan **Jejak halaman (Breadcrumb)** menuju menu **Ringkasan** (`/admin/ringkasan`), **Informasi Wisata**, **Pemesanan**, **Pembayaran**, **Laporan**, **Ulasan**, dan **Pengaturan**. Untuk keluar secara aman, klik tombol **Keluar** pada bagian bawah sidebar atau menu seluler.
 
 > **[TEMPAT SCREENSHOT 10: Halaman Login Pengelola Wisata & Pokdarwis (`/admin/login`)]**
 > *Keterangan lampiran: Tangkap layar formulir login pengelola dengan komponen input standar dan catatan akses terbatas NFR-04.*
 
-#### Langkah 2: Memantau & Memverifikasi Pemesanan Tiket Masuk (FR-11)
-1. Setelah login, pengelola masuk ke halaman **Manajemen Pemesanan Tiket** (`/admin/pemesanan`).
-2. Pantau ringkasan empat kartu statistik di bagian atas: **Total Pesanan**, **Menunggu Verifikasi**, **Terkonfirmasi**, dan **Total Pengunjung**.
-3. Gunakan bilah pencarian & filter untuk menyaring pesanan berdasarkan **Kode Booking / Nama**, **Status Pembayaran**, atau **Tanggal Kunjungan**, lalu klik **Terapkan Filter**.
-4. Klik tombol **Lihat Detail** pada baris pesanan yang ingin diperiksa untuk membuka **Modal Detail Pesanan**.
-5. Periksa rincian pemesan dan pratinjau **Bukti Pembayaran**, lalu pilih tindakan:
-   - Klik **Terkonfirmasi** (tombol hijau) jika pembayaran sah dan E-Ticket dinyatakan terverifikasi.
+#### Langkah 2: Memantau & Memverifikasi Pemesanan serta Pembayaran (FR-11, Figma 11 & 13.2)
+1. Pada menu **Ringkasan** (`/admin/ringkasan`), pantau ringkasan kinerja pemesanan, pembayaran, pengunjung, ulasan, dan lima pesanan terbaru.
+2. Buka menu **Pemesanan** (`/admin/pemesanan`) untuk meninjau **Data pemesanan**, menyaring berdasarkan **Kata kunci**, **Status pemesanan**, atau **Tanggal kunjungan**, berpindah halaman (*paginasi*), menandai baris (*checkbox*), serta mengunduh laporan CSV melalui tombol **Unduh data**.
+3. Buka menu **Pembayaran** (`/admin/pembayaran`) untuk memantau **Data pembayaran** (`ID Transaksi`, `Referensi Pesanan`, `Metode`, `Total`, dan `Status Pembayaran`).
+4. Klik **Detail** (desktop) atau **Lihat Detail** (seluler) pada baris yang ingin diperiksa untuk membuka **Modal Detail Pesanan**, memeriksa pratinjau **Bukti Pembayaran**, lalu memilih tindakan:
+   - Klik **Terkonfirmasi** (tombol hijau) jika pembayaran sah agar status menjadi *Pembayaran Berhasil* dan *Tiket Aktif*.
+   - Klik **Tandai Gagal Bayar** bila bukti tidak sah/buram agar wisatawan mendapat status *Pembayaran Gagal* dan dapat menekan **Ulangi Pembayaran** (tiket belum diterbitkan).
    - Klik **Tandai Selesai** (tombol utama) setelah wisatawan selesai berkunjung.
-   - Klik **Batalkan Pesanan** (tombol merah) — sistem akan menampilkan **Modal Konfirmasi Pembatalan** terlebih dahulu sebelum mengubah status menjadi `DIBATALKAN`.
+   - Klik **Batalkan Pesanan** (tombol merah) — sistem menampilkan **Modal Konfirmasi Pembatalan** (`Batalkan pemesanan ini?`) dengan fokus awal aman pada tombol **Kembali** sebelum mengubah status menjadi `DIBATALKAN`.
 
 > **[TEMPAT SCREENSHOT 11: Dashboard Manajemen Pemesanan Tiket & Ringkasan Statistik (`/admin/pemesanan`)]**
-> *Keterangan lampiran: Tangkap layar halaman `/admin/pemesanan` yang memperlihatkan 4 kartu statistik, bilah filter, dan tabel pemesanan.*
+> *Keterangan lampiran: Tangkap layar halaman `/admin/pemesanan` yang memperlihatkan sidebar 260px, jejak halaman, kepala halaman, 4 kartu statistik, bilah filter, dan tabel pemesanan.*
 
 > **[TEMPAT SCREENSHOT 12: Modal Detail Pesanan, Pratinjau Bukti Bayar, dan Tombol Aksi Verifikasi Status]**
-> *Keterangan lampiran: Tangkap layar modal detail pesanan terbuka di atas backdrop redup dengan tombol Terkonfirmasi, Tandai Selesai, dan Batalkan Pesanan.*
+> *Keterangan lampiran: Tangkap layar modal detail pesanan terbuka di atas backdrop redup 40% dengan lencana terpisah serta tombol Terkonfirmasi, Tandai Gagal Bayar, Tandai Selesai, dan Batalkan Pesanan.*
 
-#### Langkah 3: Mengelola Informasi Wisata, Harga Tiket, dan Katalog Fasilitas/UMKM (FR-12)
-1. Klik menu **Informasi & Fasilitas** pada bilah navigasi admin (`/admin/konten`).
-2. Pada bagian **Profil Wisata, Harga Tiket & Pembayaran Digital**, perbarui nama destinasi, jam operasional, deskripsi, harga tiket reguler/paket, alamat, tautan Google Maps, nomor WhatsApp Business, nama merchant QRIS, media sosial, maupun rekening e-wallet (DANA, OVO, GoPay, ShopeePay), lalu klik **Simpan Perubahan Wisata**.
-3. Pada bagian **Tambah Fasilitas, Daya Tarik, atau UMKM Lokal**, isi formulir tambah item baru (Nama, Kategori, Harga mulai, Jam layanan, Urutan tampil, Deskripsi) lalu klik **Tambah ke Katalog**.
-4. Pada tabel **Daftar Fasilitas & UMKM Terdaftar**:
-   - Klik **Ubah Data** untuk membuka modal penyuntingan (termasuk mengaktifkan/menonaktifkan penayangan item).
-   - Klik **Hapus** untuk menghapus item melalui modal konfirmasi penghapusan.
-5. Buka situs publik (`/`) untuk memastikan seluruh pembaruan langsung tampil kepada wisatawan.
+#### Langkah 3: Mengelola Informasi Wisata, Laporan Pengunjung, Ulasan & Pengaturan (FR-12, Figma 13.2)
+1. Klik menu **Informasi Wisata** pada sidebar admin (`/admin/konten`) untuk memperbarui profil wisata, jam operasional, harga tiket reguler/paket, alamat, tautan Google Maps, WhatsApp Business, nama merchant QRIS, rekening e-wallet, serta menambah/mengubah/menghapus fasilitas, daya tarik, kuliner, dan produk UMKM lokal.
+2. Buka menu **Laporan** (`/admin/laporan`) untuk meninjau **Data pengunjung** teragregasi dan mengunduh CSV pengunjung melalui tombol **Unduh data**.
+3. Buka menu **Ulasan** (`/admin/ulasan`) untuk mengelola penayangan (**Tampilkan di Publik** / **Sembunyikan**) atau menghapus ulasan pengunjung dengan modal konfirmasi aman.
+4. Buka menu **Pengaturan** (`/admin/pengaturan`) untuk memeriksa kanal pembayaran resmi aktif serta daftar akun berwenang RBAC.
 
 > **[TEMPAT SCREENSHOT 13: Halaman Kelola Informasi Wisata, Harga Tiket & Pembayaran Digital (`/admin/konten`)]**
 > *Keterangan lampiran: Tangkap layar formulir pembaruan profil wisata, tarif tiket, dan rekening QRIS/e-wallet.*
@@ -297,36 +299,26 @@ Untuk keperluan dokumentasi sistem desain, buka `http://127.0.0.1:8080/ui-kit` u
 
 ---
 
-## 4. Daftar Modul yang Sudah Selesai dan Modul yang Sedang Dikembangkan
+## 4. Daftar Modul yang Sudah Selesai dan Pengembangan Opsional Pasca-Rilis
 
-### 4.1 Modul yang Sudah Selesai dan Terverifikasi (`v0.5.0-draft` — Progres 50%)
+### 4.1 Modul yang Sudah Selesai dan Terverifikasi (`v1.0.0` — Progres 100%)
 
-Pada tahap MVP `v0.5.0-draft` (progres riil kelompok 50%), fondasi arsitektur, basis data, alur fungsional inti (FR-01 s.d. FR-12 & NFR-01 s.d. NFR-04), serta implementasi antarmuka berbasis **Design System Figma bagian 01–07** (*Color Tokens, Typography, Spacing, Border Radius, Elevation, Tombol,* dan *Isian*) telah berjalan dan lolos **10/10 pengujian otomatis** (`go test -v ./...`) serta **uji penerimaan lintas perangkat** (*desktop* `1280×800` & *mobile* `390×844`):
+Seluruh kebutuhan fungsional (`FR-01` s.d. `FR-12`), kebutuhan nonfungsional (`NFR-01` s.d. `NFR-04`), dan penyelarasan penuh **Design System serta Alur Pengguna Figma 01–13** telah selesai diimplementasikan dan lolos **13/13 pengujian integrasi otomatis** (`go test -v ./...`):
 
 | No | Nama Modul | Cakupan Fungsional & Teknis | Status |
 | --- | --- | --- | --- |
-| 1 | **Fondasi Proyek, Migrasi & Seeder SQLite** | Skema 5 tabel relasional (`001_initial_schema.sql`), WAL mode, foreign keys, CLI migrasi & seed idempoten (`cmd/seed`) dengan data realistis Puncak Ratu | **Selesai** |
-| 2 | **Design System Figma Bagian 01–07** | Implementasi penuh bagian 01–07 Figma PuncakGo: **01 Color Tokens** (6 keluarga + `neutral.0`, WCAG AA >= 4.5:1), **02 Typography** (`Inter`), **03 Spacing** (basis 4px), **04 Border Radius**, **05 Elevation** (3 tingkat), **06 Tombol** (6 varian × 4 state), dan **07 Isian** (7 varian input dengan validasi non-blocking) pada `tokens.css`, `components.css`, `tailwind.config.ts`, `src/components/ui/`, dan `/ui-kit` | **Selesai** |
-| 3 | **Beranda & Eksplorasi Wisata (FR-01 – FR-04)** | Hero profil Puncak Ratu, rincian tiket Reguler & Paket, katalog fasilitas/UMKM dengan pencarian & 7 filter kategori, panduan rute, peta interaktif, dan tautan Google Maps | **Selesai (MVP)** |
-| 4 | **Pemesanan Tiket Online (FR-05 & FR-06)** | Formulir reservasi standar, validasi tanggal tidak boleh masa lalu, kalkulator harga *real-time*, pembuatan kode booking unik `PR-YYYYXXXX`, penyimpanan ke SQLite | **Selesai (MVP)** |
-| 5 | **Pembayaran Digital, Bukti Bayar & E-Ticket (FR-07 & FR-08)** | Instruksi QRIS & 4 e-wallet dengan tombol salin, unggah bukti bayar aman (JPG/PNG/WEBP maks 5 MB), E-Ticket Digital + QR Code SVG deterministik, mode cetak `@media print`, dan halaman Cek Pesanan (`/cek-pesanan`) | **Selesai (MVP)** |
-| 6 | **WhatsApp Business & Ulasan Pelanggan (FR-09 & FR-10)** | Tombol mengambang WhatsApp Business kontekstual dengan template pesan otomatis, daftar ulasan + rata-rata rating, dan formulir pengiriman rating 1–5 bintang | **Selesai (MVP)** |
-| 7 | **Autentikasi & Proteksi RBAC Pengelola (NFR-04)** | Login `/admin/login`, enkripsi `bcrypt`, cookie sesi `HttpOnly` bertanda tangan HMAC-SHA256, proteksi rute `/admin/*` dan `/api/admin/*` untuk peran `PENGELOLA_WISATA` & `POKDARWIS` | **Selesai (MVP)** |
-| 8 | **Dashboard Manajemen Pemesanan (FR-11)** | Statistik 4 kartu, pencarian & filter tanggal/status, tabel pemesanan, modal detail + pratinjau bukti bayar, ubah status (`TERKONFIRMASI`, `SELESAI`, `DIBATALKAN` dengan modal konfirmasi) | **Selesai (MVP)** |
-| 9 | **Dashboard Kelola Konten & CRUD Fasilitas/UMKM (FR-12)** | Pembaruan profil wisata, harga tiket, WA, QRIS/e-wallet, serta tambah/ubah/hapus katalog fasilitas, daya tarik, kuliner, dan UMKM yang langsung tercermin di situs publik | **Selesai (MVP)** |
-| 10 | **Pengujian Otomatis & Uji Penerimaan SRS** | 10 suite test (`main_test.go`), zero horizontal overflow mobile & desktop, 0 console error, dan waktu render halaman utama jauh di bawah target 3 detik (NFR-03) | **Selesai** |
+| 1 | **Fondasi Proyek, Migrasi `001`–`002` & Seeder SQLite** | Skema 5 tabel relasional + dukungan status `PEMBAYARAN_GAGAL` dan `kode_transaksi`, WAL mode, foreign keys, CLI migrasi & seed idempoten | **Selesai (100%)** |
+| 2 | **Design System Figma Bagian 01–12** | Implementasi penuh **01–04 Fondasi**, **05 Elevasi**, **06 Tombol**, **07 Isian**, **08 Lencana Status** (tinggi 28px + ikon + pemisahan makna), **09 Kartu** (6 resep standar), **10 Navigasi** (navbar 80px, sidebar 260px, breadcrumb chevron, mobile drawer), **11 Tabel** (52px, tabular-nums, seleksi baris, paginasi, empty/loading state, kartu seluler), dan **12 Modal** (576px, backdrop 40%, bottom sheet seluler, focus trap, fokus awal aman) | **Selesai (100%)** |
+| 3 | **Beranda, Eksplorasi, Pemesanan & Modal Konfirmasi (FR-01 – FR-06)** | Hero profil Puncak Ratu, kartu harga & fasilitas (`card.harga`, `card.fasilitas`), pencarian & filter kategori, peta lokasi, form `/pesan` + modal *Konfirmasi pemesanan* (`Periksa Lagi` / `Bayar Sekarang`) | **Selesai (100%)** |
+| 4 | **Pembayaran Digital, Cabang Gagal Bayar & E-Ticket (FR-07, FR-08, Figma 13.1)** | QRIS & 4 e-wallet dengan tombol salin, unggah bukti bayar aman, pemisahan lencana Pembayaran/Pemesanan/Tiket, cabang *Pembayaran Gagal -> Ulangi Pembayaran* tanpa menerbitkan tiket prematur, E-Ticket + QR SVG, mode cetak, dan `/cek-pesanan` responsif | **Selesai (100%)** |
+| 5 | **WhatsApp Business & Ulasan Pelanggan (FR-09 & FR-10)** | Floating WhatsApp kontekstual, kartu ulasan ber-avatar inisial (`card.ulasan`), rata-rata rating, dan formulir rating 1–5 bintang | **Selesai (100%)** |
+| 6 | **Ruang Kerja Pengelola 260px, Pemesanan, Pembayaran, Laporan & Ulasan (FR-11, FR-12, Figma 10.2 & 13.2)** | Autentikasi `bcrypt` + HMAC-SHA256 (`NFR-04`), Sidebar 260px, Breadcrumb, `/admin/ringkasan`, `/admin/pemesanan` + ekspor CSV, `/admin/pembayaran` + verifikasi / gagal bayar, `/admin/laporan` (Data Pengunjung + CSV), `/admin/ulasan` (moderasi tayang/sembunyi/hapus), `/admin/konten`, dan `/admin/pengaturan` | **Selesai (100%)** |
+| 7 | **Pengujian Otomatis & Uji Penerimaan SRS + Figma 01–13** | 13 suite pengujian integrasi otomatis (`main_test.go`), performa beranda < 3 detik (`NFR-03`), serta verifikasi visual desktop & mobile | **Selesai (100%)** |
 
-### 4.2 Modul yang Sedang Dikembangkan / Target Minggu Berikutnya
+### 4.2 Pengembangan Opsional Pasca-Rilis (Di Luar Lingkup MVP Lokal)
 
-Penyelarasan spesifikasi Figma lanjutan (komponen 08–12 dan tata letak layar penuh) menjadi prioritas pengerjaan berikutnya, diikuti pengembangan fitur lanjutan sesuai ruang lingkup SRS:
-
-| No | Nama Modul | Rencana Fungsionalitas & Penyelarasan | Status |
+| No | Ide Pengembangan Lanjutan | Keterangan | Status |
 | --- | --- | --- | --- |
-| 1 | **Penyelarasan Design System Figma Komponen 08–12** | Penyelarasan detail spesifikasi, varian, anatomi, dan dokumentasi visual untuk komponen **08 Lencana (Badge)**, **09 Kartu (Card)**, **10 Navigasi (Navbar & Sidebar)**, **11 Tabel (Table)**, dan **12 Dialog (Modal)** sesuai dokumen Figma final kelompok | **Dalam Proses / Target Minggu Berikutnya** |
-| 2 | **Finalisasi Tata Letak Layar Penuh Figma** | Penyesuaian menyeluruh tata letak layar penuh (*high-fidelity screen layout*), aset foto asli Wisata Desa Puncak Ratu, dan penyempurnaan *micro-interaction* seluruh halaman wisatawan serta dashboard pengelola berdasarkan desain final Figma | **Dalam Proses / Target Minggu Berikutnya** |
-| 3 | **Integrasi Payment Gateway & QRIS Dinamis Otomatis** | Integrasi API penyedia pembayaran (misal Midtrans / Xendit) untuk pembangkitan QRIS dinamis per nominal transaksi dan verifikasi status bayar otomatis melalui *webhook* | **Dalam Perencanaan / Pengembangan** |
-| 4 | **Notifikasi Otomatis Email & WhatsApp Gateway** | Pengiriman E-Ticket PDF dan notifikasi perubahan status pesanan secara otomatis ke email dan WhatsApp wisatawan saat pengelola menekan tombol *Terkonfirmasi* | **Dalam Perencanaan / Pengembangan** |
-| 5 | **Pemindaian QR Check-in Loket Masuk** | Fitur pemindai kamera (*QR Scanner*) berbasis web pada dashboard Pokdarwis untuk validasi kedatangan wisatawan dan mengubah status tiket menjadi `SELESAI` secara instan di pintu masuk | **Dalam Perencanaan / Pengembangan** |
-| 6 | **Manajemen Kuota Harian & Laporan Keuangan** | Pengaturan batas kapasitas pengunjung per hari, grafik tren kunjungan bulanan, serta ekspor rekapitulasi pemesanan dan pendapatan ke format CSV/Excel dan PDF | **Dalam Perencanaan / Pengembangan** |
-| 7 | **Portal Khusus Mitra UMKM & Moderasi Ulasan** | Akun terpisah bagi pelaku UMKM Desa Tebul Barat untuk mengelola katalog produk/kuliner secara mandiri serta panel moderasi ulasan pelanggan di dashboard admin | **Dalam Perencanaan / Pengembangan** |
-| 8 | **Deployment Produksi & HTTPS** | Penerapan pada server produksi dengan domain resmi, sertifikat SSL/TLS (HTTPS), pencadangan (*backup*) otomatis database SQLite, serta konfigurasi variabel lingkungan produksi (`SESSION_SECRET`, `DB_PATH`) | **Dalam Perencanaan / Pengembangan** |
+| 1 | **Integrasi Payment Gateway Otomatis (Midtrans / Xendit)** | Pembangkitan QRIS dinamis per transaksi dan pembaruan status otomatis melalui *webhook* produksi | **Opsional Pasca-Rilis** |
+| 2 | **Notifikasi Gateway Email/WhatsApp & Pemindai QR Kamera** | Pengiriman E-Ticket PDF otomatis serta pemindai QR berbasis kamera pada loket masuk | **Opsional Pasca-Rilis** |
+| 3 | **Deployment Server Produksi & HTTPS** | Penyiapan domain resmi, sertifikat TLS/HTTPS, serta jadwal pencadangan database SQLite otomatis | **Opsional Pasca-Rilis** |

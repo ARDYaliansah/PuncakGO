@@ -1,7 +1,7 @@
 import type { Config } from 'tailwindcss';
 
 /**
- * Konfigurasi Design System Figma PuncakGo — Fondasi v0.1
+ * Konfigurasi Design System Figma PuncakGo — Fondasi v0.1 + Komponen 08–12
  * Wisata Desa Puncak Ratu (Desa Tebul Barat, Kec. Pegantenan, Kab. Pamekasan)
  *
  * Catatan Aksesibilitas (WCAG AA >= 4.5:1):
@@ -109,6 +109,8 @@ const config: Config = {
           'danger-text': 'var(--feedback-danger-text)',
           'information-bg': 'var(--feedback-information-bg)',
           'information-text': 'var(--feedback-information-text)',
+          'neutral-bg': 'var(--feedback-neutral-bg)',
+          'neutral-text': 'var(--feedback-neutral-text)',
         },
         surface: {
           page: 'var(--color-neutral-50)',
@@ -166,9 +168,18 @@ const config: Config = {
         'elevation-high': '0 24px 48px 0 rgba(15, 23, 42, 0.16)',
       },
 
-      // Batas keterbacaan paragraf (65–75 karakter per baris)
+      // Batas keterbacaan paragraf & ukuran komponen Figma 08–12
       maxWidth: {
         prose: '70ch',
+        modal: '576px',
+      },
+      width: {
+        sidebar: '260px',
+      },
+      height: {
+        badge: '28px',
+        navbar: '80px',
+        'table-row': '52px',
       },
     },
   },

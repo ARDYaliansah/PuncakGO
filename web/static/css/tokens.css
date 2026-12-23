@@ -1,5 +1,5 @@
 /* ==========================================================================
-   PuncakGo Design System Tokens (Figma Fondasi v0.1)
+   PuncakGo Design System Tokens (Figma Fondasi v0.1 + Komponen 08–12)
    Wisata Desa Puncak Ratu — Desa Tebul Barat, Kec. Pegantenan, Kab. Pamekasan
    ========================================================================== */
 
@@ -99,6 +99,9 @@
   --feedback-information-text: var(--color-information-700);
   --feedback-information-bg: var(--color-information-50);
 
+  --feedback-neutral-text: var(--color-neutral-600);
+  --feedback-neutral-bg: var(--color-neutral-100);
+
   --text-primary: var(--color-neutral-900);
   --text-secondary: var(--color-neutral-600);
   --surface-page: var(--color-neutral-50);
@@ -177,4 +180,14 @@
   --elevation-light: 0 2px 8px 0 rgba(15, 23, 42, 0.06);
   --elevation-medium: 0 8px 24px 0 rgba(15, 23, 42, 0.10);
   --elevation-high: 0 24px 48px 0 rgba(15, 23, 42, 0.16);
+
+  /* ------------------------------------------------------------------------
+     F. GEOMETRI KOMPONEN 08–12 (Figma Komponen Lanjutan)
+     ------------------------------------------------------------------------ */
+  --badge-height: 28px;                    /* Komponen 08 */
+  --navbar-height: 80px;                   /* Komponen 10.1 */
+  --sidebar-width: 260px;                  /* Komponen 10.2 */
+  --table-row-height: 52px;                /* Komponen 11.5 */
+  --modal-max-width: 576px;                /* Komponen 12.2 */
+  --modal-backdrop: rgba(15, 23, 42, 0.40);/* Komponen 12.2: neutral.900 / 40% */
 }

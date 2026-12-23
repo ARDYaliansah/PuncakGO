@@ -12,6 +12,11 @@ import (
 	"puncakGO/internal/models"
 )
 
+const bookingSelectColumns = `id, kode_booking, kode_transaksi, nama_lengkap, email, nomor_telepon,
+       jenis_tiket, tanggal_kunjungan, jumlah_tiket, total_harga,
+       metode_pembayaran, status_pembayaran, bukti_pembayaran_url,
+       catatan, catatan_pembayaran, verified_by, created_at, updated_at`
+
 const bookingCodeAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
 // GenerateUniqueBookingCode membuat kode booking unik berformat PR-YYYYXXXX (misal PR-2026A7K9).
@@ -62,6 +67,9 @@ func (s *Store) CreateBooking(ctx context.Context, input *models.Booking) (*mode
 		}
 		input.KodeBooking = code
 	}
+	if input.KodeTransaksi == "" {
+		input.KodeTransaksi = "TRX-" + strings.TrimPrefix(input.KodeBooking, "PR-")
+	}
 	if input.StatusPembayaran == "" {
 		input.StatusPembayaran = models.StatusMenungguBayar
 	}
@@ -74,12 +82,13 @@ func (s *Store) CreateBooking(ctx context.Context, input *models.Booking) (*mode
 
 	res, err := s.DB.ExecContext(ctx, `
 		INSERT INTO bookings (
-			kode_booking, nama_lengkap, email, nomor_telepon,
+			kode_booking, kode_transaksi, nama_lengkap, email, nomor_telepon,
 			jenis_tiket, tanggal_kunjungan, jumlah_tiket, total_harga,
-			metode_pembayaran, status_pembayaran, bukti_pembayaran_url, catatan
-		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+			metode_pembayaran, status_pembayaran, bukti_pembayaran_url, catatan, catatan_pembayaran
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 	`,
 		input.KodeBooking,
+		input.KodeTransaksi,
 		input.NamaLengkap,
 		input.Email,
 		input.NomorTelepon,
@@ -91,6 +100,7 @@ func (s *Store) CreateBooking(ctx context.Context, input *models.Booking) (*mode
 		string(input.StatusPembayaran),
 		input.BuktiPembayaranURL,
 		input.Catatan,
+		input.CatatanPembayaran,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("simpan booking: %w", err)
@@ -106,10 +116,7 @@ func (s *Store) CreateBooking(ctx context.Context, input *models.Booking) (*mode
 // GetBookingByCode mengambil detail pemesanan berdasarkan kode booking unik.
 func (s *Store) GetBookingByCode(ctx context.Context, code string) (*models.Booking, error) {
 	row := s.DB.QueryRowContext(ctx, `
-		SELECT id, kode_booking, nama_lengkap, email, nomor_telepon,
-		       jenis_tiket, tanggal_kunjungan, jumlah_tiket, total_harga,
-		       metode_pembayaran, status_pembayaran, bukti_pembayaran_url,
-		       catatan, verified_by, created_at, updated_at
+		SELECT `+bookingSelectColumns+`
 		FROM bookings
 		WHERE UPPER(kode_booking) = UPPER(?)
 		LIMIT 1
@@ -135,10 +142,7 @@ func (s *Store) SearchBookingsByCodeOrPhone(ctx context.Context, query string) (
 			suffix = "0" + suffix[2:]
 		}
 		rows, err = s.DB.QueryContext(ctx, `
-			SELECT id, kode_booking, nama_lengkap, email, nomor_telepon,
-			       jenis_tiket, tanggal_kunjungan, jumlah_tiket, total_harga,
-			       metode_pembayaran, status_pembayaran, bukti_pembayaran_url,
-			       catatan, verified_by, created_at, updated_at
+			SELECT `+bookingSelectColumns+`
 			FROM bookings
 			WHERE UPPER(kode_booking) = UPPER(?)
 			   OR REPLACE(REPLACE(REPLACE(REPLACE(nomor_telepon, ' ', ''), '-', ''), '+', ''), '(', '') = ?
@@ -148,10 +152,7 @@ func (s *Store) SearchBookingsByCodeOrPhone(ctx context.Context, query string) (
 		`, trimmed, digits, suffix)
 	} else {
 		rows, err = s.DB.QueryContext(ctx, `
-			SELECT id, kode_booking, nama_lengkap, email, nomor_telepon,
-			       jenis_tiket, tanggal_kunjungan, jumlah_tiket, total_harga,
-			       metode_pembayaran, status_pembayaran, bukti_pembayaran_url,
-			       catatan, verified_by, created_at, updated_at
+			SELECT `+bookingSelectColumns+`
 			FROM bookings
 			WHERE UPPER(kode_booking) = UPPER(?)
 			ORDER BY created_at DESC, id DESC
@@ -174,7 +175,7 @@ func (s *Store) SearchBookingsByCodeOrPhone(ctx context.Context, query string) (
 	return items, rows.Err()
 }
 
-// ConfirmBookingPayment memperbarui metode bayar, bukti bayar, dan mengubah status ke MENUNGGU_VERIFIKASI (FR-07, FR-08).
+// ConfirmBookingPayment memperbarui metode bayar, bukti bayar, dan mengubah status ke MENUNGGU_VERIFIKASI (FR-07, FR-08, Figma 13.1).
 func (s *Store) ConfirmBookingPayment(ctx context.Context, code, method, proofURL string) (*models.Booking, error) {
 	existing, err := s.GetBookingByCode(ctx, code)
 	if err != nil {
@@ -188,7 +189,7 @@ func (s *Store) ConfirmBookingPayment(ctx context.Context, code, method, proofUR
 	}
 
 	nextStatus := existing.StatusPembayaran
-	if existing.StatusPembayaran == models.StatusMenungguBayar {
+	if existing.StatusPembayaran == models.StatusMenungguBayar || existing.StatusPembayaran == models.StatusPembayaranGagal {
 		nextStatus = models.StatusMenungguVerifikasi
 	}
 
@@ -197,6 +198,7 @@ func (s *Store) ConfirmBookingPayment(ctx context.Context, code, method, proofUR
 		SET metode_pembayaran = ?,
 		    bukti_pembayaran_url = ?,
 		    status_pembayaran = ?,
+		    catatan_pembayaran = '',
 		    updated_at = CURRENT_TIMESTAMP
 		WHERE UPPER(kode_booking) = UPPER(?)
 	`, method, proofURL, string(nextStatus), strings.TrimSpace(code))
@@ -253,12 +255,15 @@ func scanBookingRow(scanner bookingScanner) (*models.Booking, error) {
 	var verifiedBy sql.NullInt64
 	var createdRaw, updatedRaw string
 	if err := scanner.Scan(
-		&b.ID, &b.KodeBooking, &b.NamaLengkap, &b.Email, &b.NomorTelepon,
+		&b.ID, &b.KodeBooking, &b.KodeTransaksi, &b.NamaLengkap, &b.Email, &b.NomorTelepon,
 		&b.JenisTiket, &b.TanggalKunjungan, &b.JumlahTiket, &b.TotalHarga,
 		&b.MetodePembayaran, &status, &b.BuktiPembayaranURL,
-		&b.Catatan, &verifiedBy, &createdRaw, &updatedRaw,
+		&b.Catatan, &b.CatatanPembayaran, &verifiedBy, &createdRaw, &updatedRaw,
 	); err != nil {
 		return nil, err
+	}
+	if b.KodeTransaksi == "" {
+		b.KodeTransaksi = "TRX-" + strings.TrimPrefix(b.KodeBooking, "PR-")
 	}
 	b.StatusPembayaran = models.BookingStatus(status)
 	if verifiedBy.Valid {

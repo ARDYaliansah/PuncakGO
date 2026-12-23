@@ -52,17 +52,77 @@ func New(store *database.Store, authMgr *auth.Manager, templatesDir, staticDir, 
 		},
 		"statusBadgeClass": func(status models.BookingStatus) string {
 			switch status {
-			case models.StatusMenungguBayar:
-				return "pg-badge--information"
-			case models.StatusMenungguVerifikasi:
+			case models.StatusMenungguBayar, models.StatusMenungguVerifikasi:
 				return "pg-badge--warning"
 			case models.StatusTerkonfirmasi:
 				return "pg-badge--success"
-			case models.StatusDibatalkan:
+			case models.StatusDibatalkan, models.StatusPembayaranGagal:
 				return "pg-badge--danger"
 			default:
 				return "pg-badge--neutral"
 			}
+		},
+		"paymentStatusLabel": models.PaymentStatusLabel,
+		"paymentBadgeClass": func(status models.BookingStatus) string {
+			switch status {
+			case models.StatusTerkonfirmasi, models.StatusSelesai:
+				return "pg-badge--success"
+			case models.StatusPembayaranGagal, models.StatusDibatalkan:
+				return "pg-badge--danger"
+			default:
+				return "pg-badge--warning"
+			}
+		},
+		"ticketStatusLabel": models.TicketStatusLabel,
+		"ticketBadgeClass": func(status models.BookingStatus) string {
+			switch status {
+			case models.StatusTerkonfirmasi:
+				return "pg-badge--information"
+			case models.StatusMenungguVerifikasi:
+				return "pg-badge--warning"
+			case models.StatusPembayaranGagal, models.StatusDibatalkan:
+				return "pg-badge--danger"
+			default:
+				return "pg-badge--neutral"
+			}
+		},
+		"badgeIcon": func(badgeClass string) template.HTML {
+			switch {
+			case strings.Contains(badgeClass, "warning"):
+				return template.HTML(`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`)
+			case strings.Contains(badgeClass, "danger"), strings.Contains(badgeClass, "neutral"):
+				return template.HTML(`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="m15 9-6 6M9 9l6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`)
+			default:
+				return template.HTML(`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="m8.5 12.5 2.2 2.2 4.8-5.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`)
+			}
+		},
+		"initials": func(name string) string {
+			parts := strings.Fields(strings.TrimSpace(name))
+			if len(parts) == 0 {
+				return "PG"
+			}
+			if len(parts) == 1 {
+				r := []rune(parts[0])
+				if len(r) >= 2 {
+					return strings.ToUpper(string(r[:2]))
+				}
+				return strings.ToUpper(string(r))
+			}
+			r1 := []rune(parts[0])
+			r2 := []rune(parts[1])
+			return strings.ToUpper(string(r1[:1]) + string(r2[:1]))
+		},
+		"add": func(a, b int) int { return a + b },
+		"sub": func(a, b int) int { return a - b },
+		"seq": func(from, to int) []int {
+			if to < from {
+				return nil
+			}
+			out := make([]int, 0, to-from+1)
+			for i := from; i <= to; i++ {
+				out = append(out, i)
+			}
+			return out
 		},
 		"hasETicket": func(status models.BookingStatus) bool {
 			return status == models.StatusMenungguVerifikasi ||
@@ -116,8 +176,13 @@ func New(store *database.Store, authMgr *auth.Manager, templatesDir, staticDir, 
 		filepath.Join(templatesDir, "admin_layout.html"),
 	}
 	adminPageFiles := map[string]string{
-		"admin_pemesanan": filepath.Join(templatesDir, "admin_pemesanan.html"),
-		"admin_konten":    filepath.Join(templatesDir, "admin_konten.html"),
+		"admin_ringkasan":  filepath.Join(templatesDir, "admin_ringkasan.html"),
+		"admin_pemesanan":  filepath.Join(templatesDir, "admin_pemesanan.html"),
+		"admin_pembayaran": filepath.Join(templatesDir, "admin_pembayaran.html"),
+		"admin_laporan":    filepath.Join(templatesDir, "admin_laporan.html"),
+		"admin_ulasan":     filepath.Join(templatesDir, "admin_ulasan.html"),
+		"admin_pengaturan": filepath.Join(templatesDir, "admin_pengaturan.html"),
+		"admin_konten":     filepath.Join(templatesDir, "admin_konten.html"),
 	}
 	adminPages := make(map[string]*template.Template, len(adminPageFiles))
 	for name, pagePath := range adminPageFiles {
@@ -165,12 +230,21 @@ func (a *App) Routes() http.Handler {
 	mux.HandleFunc("POST /admin/login", a.AdminLoginSubmit)
 	mux.HandleFunc("POST /admin/logout", a.AdminLogout)
 
-	// Rute Dashboard Admin terproteksi RBAC HTML (FR-11, FR-12, NFR-04)
+	// Rute Dashboard Admin terproteksi RBAC HTML (FR-11, FR-12, NFR-04, Figma 10–13)
 	adminHTMLGuard := a.Auth.RequireRolesHTML("/admin/login", models.RolePengelolaWisata, models.RolePokdarwis)
 	mux.Handle("GET /admin", adminHTMLGuard(http.HandlerFunc(a.AdminRootRedirect)))
 	mux.Handle("GET /admin/", adminHTMLGuard(http.HandlerFunc(a.AdminRootRedirect)))
+	mux.Handle("GET /admin/ringkasan", adminHTMLGuard(http.HandlerFunc(a.AdminOverviewPage)))
 	mux.Handle("GET /admin/pemesanan", adminHTMLGuard(http.HandlerFunc(a.AdminBookingsPage)))
+	mux.Handle("GET /admin/pemesanan/export.csv", adminHTMLGuard(http.HandlerFunc(a.AdminExportBookingsCSV)))
 	mux.Handle("POST /admin/pemesanan/{kode}/status", adminHTMLGuard(http.HandlerFunc(a.AdminUpdateBookingStatus)))
+	mux.Handle("GET /admin/pembayaran", adminHTMLGuard(http.HandlerFunc(a.AdminPaymentsPage)))
+	mux.Handle("GET /admin/laporan", adminHTMLGuard(http.HandlerFunc(a.AdminReportsPage)))
+	mux.Handle("GET /admin/laporan/pengunjung.csv", adminHTMLGuard(http.HandlerFunc(a.AdminExportVisitorsCSV)))
+	mux.Handle("GET /admin/ulasan", adminHTMLGuard(http.HandlerFunc(a.AdminReviewsPage)))
+	mux.Handle("POST /admin/ulasan/{id}/toggle", adminHTMLGuard(http.HandlerFunc(a.AdminToggleReviewPublish)))
+	mux.Handle("POST /admin/ulasan/{id}/hapus", adminHTMLGuard(http.HandlerFunc(a.AdminDeleteReview)))
+	mux.Handle("GET /admin/pengaturan", adminHTMLGuard(http.HandlerFunc(a.AdminSettingsPage)))
 	mux.Handle("GET /admin/konten", adminHTMLGuard(http.HandlerFunc(a.AdminContentPage)))
 	mux.Handle("POST /admin/konten/destinasi", adminHTMLGuard(http.HandlerFunc(a.AdminUpdateDestination)))
 	mux.Handle("POST /admin/konten/fasilitas", adminHTMLGuard(http.HandlerFunc(a.AdminCreateFacility)))
@@ -197,13 +271,22 @@ func (a *App) Routes() http.Handler {
 	return a.Auth.AttachSession(securityHeadersMiddleware(mux))
 }
 
+// BreadcrumbItem merepresentasikan satu langkah pada jejak halaman (Figma 10.2).
+type BreadcrumbItem struct {
+	Label string
+	Href  string
+}
+
 // PageData menyimpan data tampilan halaman HTML PuncakGo (publik & admin).
 type PageData struct {
 	Title           string
 	ActiveNav       string
+	Breadcrumbs     []BreadcrumbItem
 	Destination     *models.DestinationInfo
 	Facilities      []models.Facility
 	Reviews         []models.Review
+	AdminUsers      []models.User
+	Visitors        []models.VisitorSummary
 	ReviewAvg       float64
 	ReviewCount     int
 	Booking         *models.Booking
@@ -214,6 +297,12 @@ type PageData struct {
 	BookingStats    database.BookingStats
 	AdminBookings   []models.Booking
 	BookingFilter   database.BookingFilter
+	Page            int
+	PageSize        int
+	TotalPages      int
+	TotalItems      int
+	RangeStart      int
+	RangeEnd        int
 	LoginIdentifier string
 	NextURL         string
 	TodayISO        string

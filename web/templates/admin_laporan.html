@@ -1,0 +1,152 @@
+{{define "content"}}
+<section class="pg-page-header">
+  <div class="pg-page-header-top">
+    <div class="stack-2">
+      <h1 class="type-h1">Laporan &amp; data pengunjung</h1>
+      <p class="type-body text-secondary">Rekapitulasi kunjungan, pendapatan tiket terkonfirmasi, serta daftar pengunjung Wisata Desa Puncak Ratu.</p>
+    </div>
+    <a href="/admin/laporan/pengunjung.csv?q={{urlEscape .SearchQuery}}" class="pg-btn pg-btn--outline">Unduh data</a>
+  </div>
+  <div class="pg-page-header-meta">
+    <span>Total pengunjung tercatat: <strong class="pg-tabular">{{.TotalItems}} orang</strong></span>
+    <span>Pendapatan terkonfirmasi: <strong class="pg-tabular">{{formatRupiah .BookingStats.TotalPendapatan}}</strong></span>
+  </div>
+</section>
+
+<!-- Ringkasan Statistik Laporan (Resep Kartu 09.2) -->
+<div class="pg-stats-grid">
+  <article class="pg-card pg-elevation-light">
+    <div class="pg-card-meta"><span>Penjualan tiket</span></div>
+    <h2 class="type-h3">Total Pendapatan</h2>
+    <div class="type-h2 pg-tabular" style="color: var(--color-primary-700);">{{formatRupiah .BookingStats.TotalPendapatan}}</div>
+    <div>
+      <span class="pg-badge pg-badge--success">
+        <span class="pg-badge-icon">{{badgeIcon "success"}}</span>
+        <span>Pembayaran Berhasil</span>
+      </span>
+    </div>
+  </article>
+
+  <article class="pg-card pg-elevation-light">
+    <div class="pg-card-meta"><span>Pengunjung terdata</span></div>
+    <h2 class="type-h3">Total Tiket Terjual</h2>
+    <div class="type-h1 pg-tabular">{{.BookingStats.TotalPengunjung}}</div>
+    <div>
+      <span class="pg-badge pg-badge--primary">
+        <span class="pg-badge-icon">{{badgeIcon "primary"}}</span>
+        <span>{{.TotalItems}} pemesan unik</span>
+      </span>
+    </div>
+  </article>
+
+  <article class="pg-card pg-elevation-light">
+    <div class="pg-card-meta"><span>Siklus pesanan</span></div>
+    <h2 class="type-h3">Selesai Berkunjung</h2>
+    <div class="type-h1 pg-tabular">{{.BookingStats.Selesai}}</div>
+    <div>
+      <span class="pg-badge pg-badge--information">
+        <span class="pg-badge-icon">{{badgeIcon "information"}}</span>
+        <span>Aktif: {{.BookingStats.Terkonfirmasi}}</span>
+      </span>
+    </div>
+  </article>
+
+  <article class="pg-card pg-elevation-light">
+    <div class="pg-card-meta"><span>Kepuasan pengunjung</span></div>
+    <h2 class="type-h3">Rata-rata Rating</h2>
+    <div class="type-h1 pg-tabular">★ {{formatFloat1 .ReviewAvg}}</div>
+    <div>
+      <span class="pg-badge pg-badge--warning">
+        <span class="pg-badge-icon">{{badgeIcon "warning"}}</span>
+        <span>{{.ReviewCount}} ulasan terpublikasi</span>
+      </span>
+    </div>
+  </article>
+</div>
+
+<!-- Data Pengunjung (Figma 13.2 "Melihat data pengunjung" + Komponen 11) -->
+<section class="pg-table-card">
+  <div class="pg-table-card-header">
+    <div class="stack-2" style="gap: 2px;">
+      <h2 class="type-h3">Data pengunjung</h2>
+      <p class="type-caption text-secondary">Agregasi riwayat pemesanan per pengunjung (Figma Alur Pengelola)</p>
+    </div>
+    <span class="type-caption text-secondary pg-tabular">{{.TotalItems}} pengunjung</span>
+  </div>
+
+  <form action="/admin/laporan" method="get" class="pg-table-toolbar pg-lookup-form">
+    <div class="pg-field" style="flex: 1;">
+      <label for="visitor-q" class="pg-field-label">Cari nama, email, atau nomor telepon</label>
+      <div class="pg-input-wrap">
+        <span class="pg-input-icon pg-input-icon--leading" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </span>
+        <input id="visitor-q" name="q" type="search" class="pg-input pg-input--has-leading" placeholder="Cari pengunjung..." value="{{.SearchQuery}}">
+      </div>
+    </div>
+    <div class="row-wrap">
+      <button type="submit" class="pg-btn pg-btn--primary">Cari</button>
+      <a href="/admin/laporan" class="pg-btn pg-btn--outline">Hapus filter</a>
+    </div>
+  </form>
+
+  {{if .Visitors}}
+  <div class="pg-table-desktop">
+    <table class="pg-table">
+      <thead>
+        <tr>
+          <th scope="col">Pengunjung</th>
+          <th scope="col">Kontak</th>
+          <th scope="col">Jumlah Pesanan</th>
+          <th scope="col">Total Tiket</th>
+          <th scope="col">Total Transaksi</th>
+          <th scope="col">Kunjungan Terakhir</th>
+          <th scope="col">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Visitors}}
+        <tr>
+          <td><strong>{{.NamaLengkap}}</strong></td>
+          <td>
+            <div>{{.NomorTelepon}}</div>
+            <span class="type-caption text-secondary">{{.Email}}</span>
+          </td>
+          <td class="pg-tabular">{{.TotalPesanan}} pesanan</td>
+          <td class="pg-tabular">{{.TotalTiket}} tiket</td>
+          <td class="pg-tabular"><strong>{{formatRupiah .TotalBelanja}}</strong></td>
+          <td class="pg-tabular">{{.KunjunganTerakhir}}</td>
+          <td><a href="/admin/pemesanan?q={{urlEscape .Email}}" class="pg-table-action-link">Riwayat</a></td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pg-table-mobile">
+    {{range .Visitors}}
+    <article class="pg-table-mobile-card">
+      <div class="pg-summary-row">
+        <strong>{{.NamaLengkap}}</strong>
+        <span class="pg-badge pg-badge--primary">
+          <span class="pg-badge-icon">{{badgeIcon "primary"}}</span>
+          <span>{{.TotalTiket}} tiket</span>
+        </span>
+      </div>
+      <div class="pg-summary-row"><span class="text-secondary">Kontak</span><span>{{.NomorTelepon}}</span></div>
+      <div class="pg-summary-row"><span class="text-secondary">Pesanan</span><strong class="pg-tabular">{{.TotalPesanan}}x</strong></div>
+      <div class="pg-summary-row"><span class="text-secondary">Transaksi</span><strong class="pg-tabular">{{formatRupiah .TotalBelanja}}</strong></div>
+      <div class="pg-summary-row"><span class="text-secondary">Terakhir</span><strong class="pg-tabular">{{.KunjunganTerakhir}}</strong></div>
+      <a href="/admin/pemesanan?q={{urlEscape .Email}}" class="pg-btn pg-btn--outline pg-btn--full">Lihat Riwayat Pesanan</a>
+    </article>
+    {{end}}
+  </div>
+  {{else}}
+  <div class="pg-table-empty">
+    <h3 class="type-h3">Tidak ada data yang cocok</h3>
+    <p class="type-body text-secondary">Coba kata kunci lain atau hapus filter pencarian pengunjung.</p>
+    <div><a href="/admin/laporan" class="pg-btn pg-btn--outline">Hapus filter</a></div>
+  </div>
+  {{end}}
+</section>
+{{end}}

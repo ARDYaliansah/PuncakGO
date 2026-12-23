@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"database/sql"
+	"encoding/csv"
 	"errors"
 	"log"
 	"net/http"
@@ -18,7 +19,7 @@ import (
 func (a *App) AdminLoginPage(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	if auth.UserFromContext(ctx) != nil {
-		http.Redirect(w, r, "/admin/pemesanan", http.StatusSeeOther)
+		http.Redirect(w, r, "/admin/ringkasan", http.StatusSeeOther)
 		return
 	}
 
@@ -106,13 +107,13 @@ func (a *App) AdminLogout(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/admin/login?keluar=1", http.StatusSeeOther)
 }
 
-// AdminRootRedirect mengarahkan /admin ke halaman daftar pemesanan.
+// AdminRootRedirect mengarahkan /admin ke halaman ringkasan dasbor pengelola (Figma 10.2 & 13.2).
 func (a *App) AdminRootRedirect(w http.ResponseWriter, r *http.Request) {
-	http.Redirect(w, r, "/admin/pemesanan", http.StatusSeeOther)
+	http.Redirect(w, r, "/admin/ringkasan", http.StatusSeeOther)
 }
 
-// AdminBookingsPage merender Dashboard Pemesanan Tiket Masuk (FR-11).
-func (a *App) AdminBookingsPage(w http.ResponseWriter, r *http.Request) {
+// AdminOverviewPage merender halaman Ringkasan Dashboard Pengelola (Figma 10.2 & 13.2).
+func (a *App) AdminOverviewPage(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	dest, err := a.Store.GetDestinationInfo(ctx)
 	if err != nil {
@@ -120,6 +121,35 @@ func (a *App) AdminBookingsPage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	stats, err := a.Store.GetBookingStats(ctx)
+	if err != nil {
+		http.Error(w, "Gagal memuat statistik dasbor.", http.StatusInternalServerError)
+		return
+	}
+	recent, _, err := a.Store.ListBookingsPaged(ctx, database.BookingFilter{Status: "ALL"}, 1, 5)
+	if err != nil {
+		http.Error(w, "Gagal memuat pemesanan terbaru.", http.StatusInternalServerError)
+		return
+	}
+	facilities, _ := a.Store.ListAllFacilitiesAdmin(ctx)
+	avgRating, reviewCount, _ := a.Store.ReviewStats(ctx)
+
+	a.renderAdminPage(w, "admin_ringkasan", PageData{
+		Title:         "Ringkasan Dashboard — Pengelola PuncakGo",
+		ActiveNav:     "admin-ringkasan",
+		Breadcrumbs:   []BreadcrumbItem{{Label: "Ringkasan"}},
+		Destination:   dest,
+		Facilities:    facilities,
+		ReviewAvg:     avgRating,
+		ReviewCount:   reviewCount,
+		CurrentUser:   auth.UserFromContext(ctx),
+		BookingStats:  stats,
+		AdminBookings: recent,
+		Version:       a.Version,
+	})
+}
+
+func parseBookingListParams(r *http.Request) (database.BookingFilter, int) {
 	filter := database.BookingFilter{
 		Query:  strings.TrimSpace(r.URL.Query().Get("q")),
 		Status: strings.ToUpper(strings.TrimSpace(r.URL.Query().Get("status"))),
@@ -128,6 +158,37 @@ func (a *App) AdminBookingsPage(w http.ResponseWriter, r *http.Request) {
 	if filter.Status == "" {
 		filter.Status = "ALL"
 	}
+	page, err := strconv.Atoi(strings.TrimSpace(r.URL.Query().Get("page")))
+	if err != nil || page < 1 {
+		page = 1
+	}
+	return filter, page
+}
+
+func computePageBounds(page, pageSize, total, shown int) (int, int, int) {
+	totalPages := (total + pageSize - 1) / pageSize
+	if totalPages < 1 {
+		totalPages = 1
+	}
+	if shown == 0 {
+		return totalPages, 0, 0
+	}
+	start := (page-1)*pageSize + 1
+	end := start + shown - 1
+	return totalPages, start, end
+}
+
+// AdminBookingsPage merender Dashboard Pemesanan Tiket Masuk (FR-11, Figma 11.1).
+func (a *App) AdminBookingsPage(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	dest, err := a.Store.GetDestinationInfo(ctx)
+	if err != nil {
+		http.Error(w, "Data destinasi belum tersedia.", http.StatusInternalServerError)
+		return
+	}
+
+	const pageSize = 10
+	filter, page := parseBookingListParams(r)
 
 	stats, err := a.Store.GetBookingStats(ctx)
 	if err != nil {
@@ -136,36 +197,123 @@ func (a *App) AdminBookingsPage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	bookings, err := a.Store.ListBookingsFiltered(ctx, filter)
+	bookings, totalItems, err := a.Store.ListBookingsPaged(ctx, filter, page, pageSize)
 	if err != nil {
 		log.Printf("gagal memuat bookings admin: %v", err)
 		http.Error(w, "Gagal memuat daftar pemesanan.", http.StatusInternalServerError)
 		return
 	}
-
-	var flashSuccess, flashError string
-	if msg := r.URL.Query().Get("sukses"); msg != "" {
-		flashSuccess = msg
-	}
-	if msg := r.URL.Query().Get("galat"); msg != "" {
-		flashError = msg
-	}
+	totalPages, rangeStart, rangeEnd := computePageBounds(page, pageSize, totalItems, len(bookings))
 
 	a.renderAdminPage(w, "admin_pemesanan", PageData{
-		Title:         "Manajemen Pemesanan — Dashboard Pengelola PuncakGo",
-		ActiveNav:     "admin-pemesanan",
+		Title:     "Data Pemesanan — Dashboard Pengelola PuncakGo",
+		ActiveNav: "admin-pemesanan",
+		Breadcrumbs: []BreadcrumbItem{
+			{Label: "Ringkasan", Href: "/admin/ringkasan"},
+			{Label: "Pemesanan", Href: "/admin/pemesanan"},
+			{Label: "Data pemesanan"},
+		},
 		Destination:   dest,
 		CurrentUser:   auth.UserFromContext(ctx),
 		BookingStats:  stats,
 		AdminBookings: bookings,
 		BookingFilter: filter,
-		FlashSuccess:  flashSuccess,
-		FlashError:    flashError,
+		Page:          page,
+		PageSize:      pageSize,
+		TotalPages:    totalPages,
+		TotalItems:    totalItems,
+		RangeStart:    rangeStart,
+		RangeEnd:      rangeEnd,
+		FlashSuccess:  r.URL.Query().Get("sukses"),
+		FlashError:    r.URL.Query().Get("galat"),
 		Version:       a.Version,
 	})
 }
 
-// AdminUpdateBookingStatus mengubah status pemesanan (TERKONFIRMASI / SELESAI / DIBATALKAN — FR-11).
+// AdminPaymentsPage merender halaman Data Pembayaran & Verifikasi Transaksi (Figma 11.2 & 13.2).
+func (a *App) AdminPaymentsPage(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	dest, err := a.Store.GetDestinationInfo(ctx)
+	if err != nil {
+		http.Error(w, "Data destinasi belum tersedia.", http.StatusInternalServerError)
+		return
+	}
+
+	const pageSize = 10
+	filter, page := parseBookingListParams(r)
+
+	stats, err := a.Store.GetBookingStats(ctx)
+	if err != nil {
+		http.Error(w, "Gagal memuat ringkasan pembayaran.", http.StatusInternalServerError)
+		return
+	}
+
+	bookings, totalItems, err := a.Store.ListBookingsPaged(ctx, filter, page, pageSize)
+	if err != nil {
+		http.Error(w, "Gagal memuat data pembayaran.", http.StatusInternalServerError)
+		return
+	}
+	totalPages, rangeStart, rangeEnd := computePageBounds(page, pageSize, totalItems, len(bookings))
+
+	a.renderAdminPage(w, "admin_pembayaran", PageData{
+		Title:     "Data Pembayaran — Dashboard Pengelola PuncakGo",
+		ActiveNav: "admin-pembayaran",
+		Breadcrumbs: []BreadcrumbItem{
+			{Label: "Ringkasan", Href: "/admin/ringkasan"},
+			{Label: "Pembayaran"},
+		},
+		Destination:   dest,
+		CurrentUser:   auth.UserFromContext(ctx),
+		BookingStats:  stats,
+		AdminBookings: bookings,
+		BookingFilter: filter,
+		Page:          page,
+		PageSize:      pageSize,
+		TotalPages:    totalPages,
+		TotalItems:    totalItems,
+		RangeStart:    rangeStart,
+		RangeEnd:      rangeEnd,
+		FlashSuccess:  r.URL.Query().Get("sukses"),
+		FlashError:    r.URL.Query().Get("galat"),
+		Version:       a.Version,
+	})
+}
+
+// AdminExportBookingsCSV mengekspor data pemesanan/pembayaran terfilter sebagai file CSV (Figma 10.2 "Unduh data").
+func (a *App) AdminExportBookingsCSV(w http.ResponseWriter, r *http.Request) {
+	filter, _ := parseBookingListParams(r)
+	bookings, err := a.Store.ListBookingsFiltered(r.Context(), filter)
+	if err != nil {
+		http.Error(w, "Gagal mengekspor data pemesanan.", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "text/csv; charset=utf-8")
+	w.Header().Set("Content-Disposition", `attachment; filename="data-pemesanan-puncakgo.csv"`)
+	_, _ = w.Write([]byte("\xEF\xBB\xBF")) // UTF-8 BOM untuk kompatibilitas Excel
+
+	cw := csv.NewWriter(w)
+	_ = cw.Write([]string{"Kode Booking", "ID Transaksi", "Nama Pengunjung", "Email", "Telepon", "Tanggal Kunjungan", "Jenis Tiket", "Jumlah Tiket", "Total Harga", "Metode Pembayaran", "Status Pemesanan", "Status Pembayaran"})
+	for _, b := range bookings {
+		_ = cw.Write([]string{
+			b.KodeBooking,
+			b.KodeTransaksi,
+			b.NamaLengkap,
+			b.Email,
+			b.NomorTelepon,
+			b.TanggalKunjungan,
+			b.JenisTiket,
+			strconv.Itoa(b.JumlahTiket),
+			strconv.Itoa(b.TotalHarga),
+			b.MetodePembayaran,
+			models.StatusLabel(b.StatusPembayaran),
+			models.PaymentStatusLabel(b.StatusPembayaran),
+		})
+	}
+	cw.Flush()
+}
+
+// AdminUpdateBookingStatus mengubah status pemesanan/pembayaran (TERKONFIRMASI / SELESAI / DIBATALKAN / PEMBAYARAN_GAGAL).
 func (a *App) AdminUpdateBookingStatus(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	user := auth.UserFromContext(ctx)
@@ -176,27 +324,211 @@ func (a *App) AdminUpdateBookingStatus(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	redirectTarget := safeAdminNextURL(r.FormValue("redirect_to"))
+	if redirectTarget == "/admin/ringkasan" {
+		redirectTarget = "/admin/pemesanan"
+	}
+
 	rawStatus := strings.ToUpper(strings.TrimSpace(r.FormValue("status")))
 	allowed := map[models.BookingStatus]bool{
-		models.StatusTerkonfirmasi: true,
-		models.StatusSelesai:       true,
-		models.StatusDibatalkan:    true,
+		models.StatusTerkonfirmasi:   true,
+		models.StatusSelesai:         true,
+		models.StatusDibatalkan:      true,
+		models.StatusPembayaranGagal: true,
 	}
 	nextStatus := models.BookingStatus(rawStatus)
 	if !allowed[nextStatus] {
-		http.Redirect(w, r, "/admin/pemesanan?galat="+url.QueryEscape("Status tujuan tidak dikenali."), http.StatusSeeOther)
+		http.Redirect(w, r, appendQueryParam(redirectTarget, "galat", "Status tujuan tidak dikenali."), http.StatusSeeOther)
 		return
 	}
 
-	updated, err := a.Store.UpdateBookingStatus(ctx, code, nextStatus, user.UserID)
+	paymentNote := strings.TrimSpace(r.FormValue("catatan_pembayaran"))
+	if nextStatus == models.StatusPembayaranGagal && paymentNote == "" {
+		paymentNote = "Pembayaran belum berhasil diverifikasi pengelola. Silakan ulangi pembayaran dan unggah bukti transfer yang jelas."
+	}
+
+	updated, err := a.Store.UpdateBookingStatus(ctx, code, nextStatus, user.UserID, paymentNote)
 	if err != nil {
 		log.Printf("gagal ubah status booking %s: %v", code, err)
-		http.Redirect(w, r, "/admin/pemesanan?galat="+url.QueryEscape("Gagal memperbarui status pesanan "+code+"."), http.StatusSeeOther)
+		http.Redirect(w, r, appendQueryParam(redirectTarget, "galat", "Gagal memperbarui status pesanan "+code+"."), http.StatusSeeOther)
 		return
 	}
 
 	msg := "Status pesanan " + updated.KodeBooking + " berhasil diubah menjadi " + models.StatusLabel(updated.StatusPembayaran) + "."
-	http.Redirect(w, r, "/admin/pemesanan?sukses="+url.QueryEscape(msg), http.StatusSeeOther)
+	http.Redirect(w, r, appendQueryParam(redirectTarget, "sukses", msg), http.StatusSeeOther)
+}
+
+func appendQueryParam(target, key, val string) string {
+	sep := "?"
+	if strings.Contains(target, "?") {
+		sep = "&"
+	}
+	return target + sep + url.QueryEscape(key) + "=" + url.QueryEscape(val)
+}
+
+// AdminReportsPage merender halaman Laporan & Data Pengunjung (Figma 10.2 & 13.2).
+func (a *App) AdminReportsPage(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	dest, err := a.Store.GetDestinationInfo(ctx)
+	if err != nil {
+		http.Error(w, "Data destinasi belum tersedia.", http.StatusInternalServerError)
+		return
+	}
+
+	q := strings.TrimSpace(r.URL.Query().Get("q"))
+	stats, err := a.Store.GetBookingStats(ctx)
+	if err != nil {
+		http.Error(w, "Gagal memuat statistik laporan.", http.StatusInternalServerError)
+		return
+	}
+	visitors, err := a.Store.ListVisitorsSummary(ctx, q)
+	if err != nil {
+		http.Error(w, "Gagal memuat data pengunjung.", http.StatusInternalServerError)
+		return
+	}
+	avgRating, reviewCount, _ := a.Store.ReviewStats(ctx)
+
+	a.renderAdminPage(w, "admin_laporan", PageData{
+		Title:     "Laporan & Data Pengunjung — Pengelola PuncakGo",
+		ActiveNav: "admin-laporan",
+		Breadcrumbs: []BreadcrumbItem{
+			{Label: "Ringkasan", Href: "/admin/ringkasan"},
+			{Label: "Laporan & Data Pengunjung"},
+		},
+		Destination:  dest,
+		CurrentUser:  auth.UserFromContext(ctx),
+		BookingStats: stats,
+		Visitors:     visitors,
+		SearchQuery:  q,
+		TotalItems:   len(visitors),
+		ReviewAvg:    avgRating,
+		ReviewCount:  reviewCount,
+		Version:      a.Version,
+	})
+}
+
+// AdminExportVisitorsCSV mengekspor ringkasan data pengunjung ke CSV.
+func (a *App) AdminExportVisitorsCSV(w http.ResponseWriter, r *http.Request) {
+	visitors, err := a.Store.ListVisitorsSummary(r.Context(), strings.TrimSpace(r.URL.Query().Get("q")))
+	if err != nil {
+		http.Error(w, "Gagal mengekspor data pengunjung.", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "text/csv; charset=utf-8")
+	w.Header().Set("Content-Disposition", `attachment; filename="data-pengunjung-puncakgo.csv"`)
+	_, _ = w.Write([]byte("\xEF\xBB\xBF"))
+
+	cw := csv.NewWriter(w)
+	_ = cw.Write([]string{"Nama Pengunjung", "Email", "Nomor Telepon", "Jumlah Pesanan", "Total Tiket", "Total Transaksi Terkonfirmasi", "Kunjungan Terakhir"})
+	for _, v := range visitors {
+		_ = cw.Write([]string{
+			v.NamaLengkap,
+			v.Email,
+			v.NomorTelepon,
+			strconv.Itoa(v.TotalPesanan),
+			strconv.Itoa(v.TotalTiket),
+			strconv.Itoa(v.TotalBelanja),
+			v.KunjunganTerakhir,
+		})
+	}
+	cw.Flush()
+}
+
+// AdminReviewsPage merender manajemen ulasan pengunjung (Figma 13.2 "Mengelola ulasan pengunjung").
+func (a *App) AdminReviewsPage(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	dest, err := a.Store.GetDestinationInfo(ctx)
+	if err != nil {
+		http.Error(w, "Data destinasi belum tersedia.", http.StatusInternalServerError)
+		return
+	}
+	reviews, err := a.Store.ListAllReviewsAdmin(ctx)
+	if err != nil {
+		http.Error(w, "Gagal memuat ulasan pengunjung.", http.StatusInternalServerError)
+		return
+	}
+	avgRating, publishedCount, _ := a.Store.ReviewStats(ctx)
+
+	a.renderAdminPage(w, "admin_ulasan", PageData{
+		Title:     "Kelola Ulasan Pengunjung — Pengelola PuncakGo",
+		ActiveNav: "admin-ulasan",
+		Breadcrumbs: []BreadcrumbItem{
+			{Label: "Ringkasan", Href: "/admin/ringkasan"},
+			{Label: "Ulasan Pengunjung"},
+		},
+		Destination:  dest,
+		Reviews:      reviews,
+		ReviewAvg:    avgRating,
+		ReviewCount:  publishedCount,
+		TotalItems:   len(reviews),
+		CurrentUser:  auth.UserFromContext(ctx),
+		FlashSuccess: r.URL.Query().Get("sukses"),
+		FlashError:   r.URL.Query().Get("galat"),
+		Version:      a.Version,
+	})
+}
+
+// AdminToggleReviewPublish menampilkan atau menyembunyikan ulasan pengunjung di situs publik.
+func (a *App) AdminToggleReviewPublish(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.ParseInt(strings.TrimSpace(r.PathValue("id")), 10, 64)
+	if err != nil || id <= 0 {
+		http.Redirect(w, r, "/admin/ulasan?galat="+url.QueryEscape("ID ulasan tidak valid."), http.StatusSeeOther)
+		return
+	}
+	_ = r.ParseForm()
+	publish := r.FormValue("publish") == "1"
+	if err := a.Store.SetReviewPublished(r.Context(), id, publish); err != nil {
+		http.Redirect(w, r, "/admin/ulasan?galat="+url.QueryEscape("Gagal memperbarui status ulasan."), http.StatusSeeOther)
+		return
+	}
+	msg := "Ulasan disembunyikan dari halaman publik."
+	if publish {
+		msg = "Ulasan ditampilkan kembali di halaman publik."
+	}
+	http.Redirect(w, r, "/admin/ulasan?sukses="+url.QueryEscape(msg), http.StatusSeeOther)
+}
+
+// AdminDeleteReview menghapus ulasan pengunjung setelah konfirmasi modal danger.
+func (a *App) AdminDeleteReview(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.ParseInt(strings.TrimSpace(r.PathValue("id")), 10, 64)
+	if err != nil || id <= 0 {
+		http.Redirect(w, r, "/admin/ulasan?galat="+url.QueryEscape("ID ulasan tidak valid."), http.StatusSeeOther)
+		return
+	}
+	if err := a.Store.DeleteReview(r.Context(), id); err != nil {
+		http.Redirect(w, r, "/admin/ulasan?galat="+url.QueryEscape("Gagal menghapus ulasan."), http.StatusSeeOther)
+		return
+	}
+	http.Redirect(w, r, "/admin/ulasan?sukses="+url.QueryEscape("Ulasan berhasil dihapus."), http.StatusSeeOther)
+}
+
+// AdminSettingsPage merender halaman Pengaturan Pengelola & Kanal Pembayaran (Figma 10.2).
+func (a *App) AdminSettingsPage(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	dest, err := a.Store.GetDestinationInfo(ctx)
+	if err != nil {
+		http.Error(w, "Data destinasi belum tersedia.", http.StatusInternalServerError)
+		return
+	}
+	users, err := a.Store.ListUsersAdmin(ctx)
+	if err != nil {
+		http.Error(w, "Gagal memuat daftar akun pengelola.", http.StatusInternalServerError)
+		return
+	}
+
+	a.renderAdminPage(w, "admin_pengaturan", PageData{
+		Title:     "Pengaturan Sistem — Pengelola PuncakGo",
+		ActiveNav: "admin-pengaturan",
+		Breadcrumbs: []BreadcrumbItem{
+			{Label: "Ringkasan", Href: "/admin/ringkasan"},
+			{Label: "Pengaturan"},
+		},
+		Destination: dest,
+		AdminUsers:  users,
+		CurrentUser: auth.UserFromContext(ctx),
+		Version:     a.Version,
+	})
 }
 
 // AdminContentPage merender halaman Kelola Informasi Wisata, Harga Tiket & Fasilitas/UMKM (FR-12).
@@ -215,8 +547,12 @@ func (a *App) AdminContentPage(w http.ResponseWriter, r *http.Request) {
 	}
 
 	a.renderAdminPage(w, "admin_konten", PageData{
-		Title:        "Kelola Informasi & Fasilitas — Dashboard Pengelola PuncakGo",
-		ActiveNav:    "admin-konten",
+		Title:     "Kelola Informasi & Fasilitas — Dashboard Pengelola PuncakGo",
+		ActiveNav: "admin-konten",
+		Breadcrumbs: []BreadcrumbItem{
+			{Label: "Ringkasan", Href: "/admin/ringkasan"},
+			{Label: "Informasi Wisata"},
+		},
 		Destination:  dest,
 		Facilities:   facilities,
 		CurrentUser:  auth.UserFromContext(ctx),
@@ -443,7 +779,7 @@ func safeAdminNextURL(raw string) string {
 	if strings.HasPrefix(trimmed, "/admin") && !strings.HasPrefix(trimmed, "//") && !strings.HasPrefix(trimmed, "/admin/login") {
 		return trimmed
 	}
-	return "/admin/pemesanan"
+	return "/admin/ringkasan"
 }
 
 func fallbackString(val, fallback string) string {

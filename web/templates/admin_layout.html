@@ -12,72 +12,244 @@
   <link rel="stylesheet" href="/static/css/components.css">
 </head>
 <body>
-  <header class="pg-navbar pg-elevation-medium">
-    <div class="container pg-navbar-inner">
-      <a href="/admin/pemesanan" class="pg-brand" aria-label="Dashboard Pengelola PuncakGo">
+  <div class="pg-admin-shell">
+    <!-- SIDEBAR PENGELOLA 260PX (Figma Komponen 10.2) -->
+    <aside class="pg-admin-sidebar" aria-label="Navigasi ruang kerja pengelola">
+      <a href="/admin/ringkasan" class="pg-brand" aria-label="Dashboard Pengelola PuncakGo">
         <img src="/static/img/logo-puncakgo.svg" alt="Logo PuncakGo" width="36" height="36">
-        <div>
-          <div class="pg-brand-title">PuncakGo Admin</div>
-          <div class="pg-brand-subtitle">Pengelola Wisata &amp; Pokdarwis</div>
-        </div>
+        <div class="pg-brand-title">PuncakGo</div>
       </a>
 
-      <nav aria-label="Navigasi dashboard pengelola">
-        <ul class="pg-nav-links">
-          <li><a href="/admin/pemesanan" class="pg-nav-link{{if eq .ActiveNav "admin-pemesanan"}} is-active{{end}}">Pemesanan Tiket</a></li>
-          <li><a href="/admin/konten" class="pg-nav-link{{if eq .ActiveNav "admin-konten"}} is-active{{end}}">Informasi &amp; Fasilitas</a></li>
-          <li><a href="/" class="pg-nav-link" target="_blank" rel="noopener noreferrer">Lihat Situs Publik</a></li>
-        </ul>
-      </nav>
-
-      <div class="pg-navbar-actions">
-        <div class="pg-navbar-cta">
-          <div class="row-wrap">
-            {{if .CurrentUser}}
-            <span class="pg-badge pg-badge--primary">{{roleLabel .CurrentUser.Role}}</span>
-            {{end}}
-            <form action="/admin/logout" method="post" style="margin: 0;">
-              <button type="submit" class="pg-btn pg-btn--outline">Keluar</button>
-            </form>
-          </div>
-        </div>
-        <button type="button" class="pg-nav-toggle" data-pg-nav-toggle="pg-admin-drawer" aria-expanded="false" aria-controls="pg-admin-drawer" aria-label="Buka menu dashboard">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        </button>
+      <div class="pg-sidebar-role">
+        <strong class="type-button">{{if .CurrentUser}}{{roleLabel .CurrentUser.Role}}{{else}}Pengelola Wisata{{end}}</strong>
+        <span class="type-caption text-secondary">Desa Wisata Puncak Ratu</span>
       </div>
-    </div>
 
-    <div id="pg-admin-drawer" class="pg-mobile-drawer" hidden>
-      <div class="container pg-mobile-drawer-inner">
-        {{if .CurrentUser}}
-        <div class="row-wrap">
-          <strong>{{.CurrentUser.NamaLengkap}}</strong>
-          <span class="pg-badge pg-badge--primary">{{roleLabel .CurrentUser.Role}}</span>
-        </div>
-        {{end}}
-        <ul class="pg-mobile-nav-list">
-          <li><a href="/admin/pemesanan" class="pg-mobile-nav-link{{if eq .ActiveNav "admin-pemesanan"}} is-active{{end}}">Pemesanan Tiket</a></li>
-          <li><a href="/admin/konten" class="pg-mobile-nav-link{{if eq .ActiveNav "admin-konten"}} is-active{{end}}">Informasi &amp; Fasilitas</a></li>
-          <li><a href="/" class="pg-mobile-nav-link">Lihat Situs Publik</a></li>
-        </ul>
+      <ul class="pg-sidebar-nav">
+        <li>
+          <a href="/admin/ringkasan" class="pg-sidebar-link{{if eq .ActiveNav "admin-ringkasan"}} is-active{{end}}"{{if eq .ActiveNav "admin-ringkasan"}} aria-current="page"{{end}}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/></svg>
+            <span>Ringkasan</span>
+          </a>
+        </li>
+        <li>
+          <a href="/admin/konten" class="pg-sidebar-link{{if eq .ActiveNav "admin-konten"}} is-active{{end}}"{{if eq .ActiveNav "admin-konten"}} aria-current="page"{{end}}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="2"/></svg>
+            <span>Informasi Wisata</span>
+          </a>
+        </li>
+        <li>
+          <a href="/admin/pemesanan" class="pg-sidebar-link{{if eq .ActiveNav "admin-pemesanan"}} is-active{{end}}"{{if eq .ActiveNav "admin-pemesanan"}} aria-current="page"{{end}}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1.5a1.5 1.5 0 0 0 0 3V15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1.5a1.5 1.5 0 0 0 0-3V9Z" stroke="currentColor" stroke-width="2"/></svg>
+            <span>Pemesanan</span>
+          </a>
+        </li>
+        <li>
+          <a href="/admin/pembayaran" class="pg-sidebar-link{{if eq .ActiveNav "admin-pembayaran"}} is-active{{end}}"{{if eq .ActiveNav "admin-pembayaran"}} aria-current="page"{{end}}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2" stroke="currentColor" stroke-width="2"/><path d="M2 10h20" stroke="currentColor" stroke-width="2"/></svg>
+            <span>Pembayaran</span>
+          </a>
+        </li>
+        <li>
+          <a href="/admin/laporan" class="pg-sidebar-link{{if eq .ActiveNav "admin-laporan"}} is-active{{end}}"{{if eq .ActiveNav "admin-laporan"}} aria-current="page"{{end}}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l3-4 4 3 5-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Laporan</span>
+          </a>
+        </li>
+        <li>
+          <a href="/admin/ulasan" class="pg-sidebar-link{{if eq .ActiveNav "admin-ulasan"}} is-active{{end}}"{{if eq .ActiveNav "admin-ulasan"}} aria-current="page"{{end}}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+            <span>Ulasan</span>
+          </a>
+        </li>
+        <li>
+          <a href="/admin/pengaturan" class="pg-sidebar-link{{if eq .ActiveNav "admin-pengaturan"}} is-active{{end}}"{{if eq .ActiveNav "admin-pengaturan"}} aria-current="page"{{end}}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <span>Pengaturan</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="pg-sidebar-footer">
+        <a href="/" class="pg-sidebar-link" target="_blank" rel="noopener noreferrer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 3h7v7M10 14 21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Lihat Situs Publik</span>
+        </a>
         <form action="/admin/logout" method="post" style="margin: 0;">
           <button type="submit" class="pg-btn pg-btn--outline pg-btn--full">Keluar</button>
         </form>
       </div>
-    </div>
-  </header>
+    </aside>
 
-  <main>
-    {{template "content" .}}
-  </main>
+    <div class="pg-admin-main-col">
+      <!-- KEPALA RINGKAS & DRAWER SELULER PENGELOLA (Figma Komponen 10.3) -->
+      <header class="pg-admin-topbar pg-elevation-medium">
+        <div class="container pg-navbar-inner" style="min-height: 72px;">
+          <a href="/admin/ringkasan" class="pg-brand" aria-label="Menu pengelola PuncakGo">
+            <img src="/static/img/logo-puncakgo.svg" alt="Logo PuncakGo" width="36" height="36">
+            <div>
+              <div class="pg-brand-title">PuncakGo Admin</div>
+              <div class="pg-brand-subtitle">{{if .CurrentUser}}{{roleLabel .CurrentUser.Role}}{{else}}Pengelola Wisata{{end}}</div>
+            </div>
+          </a>
+          <button type="button" class="pg-nav-toggle" data-pg-nav-toggle="pg-admin-drawer" aria-expanded="false" aria-controls="pg-admin-drawer" aria-label="Buka menu utama">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
 
-  <footer class="pg-footer">
-    <div class="container pg-footer-inner">
-      <span class="type-caption text-secondary">Dashboard Pengelola Wisata Desa Puncak Ratu · Desa Tebul Barat, Kec. Pegantenan, Kab. Pamekasan</span>
-      <span class="type-caption text-secondary">PuncakGo v{{.Version}}</span>
+        <div id="pg-admin-drawer" class="pg-mobile-drawer" hidden>
+          <div class="container pg-mobile-drawer-inner">
+            <div class="stack-2" style="gap: 2px;">
+              <strong>Menu pengelola</strong>
+              <span class="type-caption text-secondary">Desa Wisata Puncak Ratu · Pamekasan{{if .CurrentUser}} · {{.CurrentUser.NamaLengkap}}{{end}}</span>
+            </div>
+            <ul class="pg-mobile-nav-list">
+              <li><a href="/admin/ringkasan" class="pg-mobile-nav-link{{if eq .ActiveNav "admin-ringkasan"}} is-active{{end}}"{{if eq .ActiveNav "admin-ringkasan"}} aria-current="page"{{end}}>Ringkasan</a></li>
+              <li><a href="/admin/konten" class="pg-mobile-nav-link{{if eq .ActiveNav "admin-konten"}} is-active{{end}}"{{if eq .ActiveNav "admin-konten"}} aria-current="page"{{end}}>Informasi Wisata</a></li>
+              <li><a href="/admin/pemesanan" class="pg-mobile-nav-link{{if eq .ActiveNav "admin-pemesanan"}} is-active{{end}}"{{if eq .ActiveNav "admin-pemesanan"}} aria-current="page"{{end}}>Pemesanan</a></li>
+              <li><a href="/admin/pembayaran" class="pg-mobile-nav-link{{if eq .ActiveNav "admin-pembayaran"}} is-active{{end}}"{{if eq .ActiveNav "admin-pembayaran"}} aria-current="page"{{end}}>Pembayaran</a></li>
+              <li><a href="/admin/laporan" class="pg-mobile-nav-link{{if eq .ActiveNav "admin-laporan"}} is-active{{end}}"{{if eq .ActiveNav "admin-laporan"}} aria-current="page"{{end}}>Laporan</a></li>
+              <li><a href="/admin/ulasan" class="pg-mobile-nav-link{{if eq .ActiveNav "admin-ulasan"}} is-active{{end}}"{{if eq .ActiveNav "admin-ulasan"}} aria-current="page"{{end}}>Ulasan</a></li>
+              <li><a href="/admin/pengaturan" class="pg-mobile-nav-link{{if eq .ActiveNav "admin-pengaturan"}} is-active{{end}}"{{if eq .ActiveNav "admin-pengaturan"}} aria-current="page"{{end}}>Pengaturan</a></li>
+              <li><a href="/" class="pg-mobile-nav-link" target="_blank" rel="noopener noreferrer">Lihat Situs Publik</a></li>
+            </ul>
+            <form action="/admin/logout" method="post" style="margin: 0;">
+              <button type="submit" class="pg-btn pg-btn--outline pg-btn--full">Keluar</button>
+            </form>
+          </div>
+        </div>
+      </header>
+
+      <main class="container pg-admin-content">
+        {{if .Breadcrumbs}}
+        <nav class="pg-breadcrumb" aria-label="Jejak halaman">
+          {{$lastIdx := sub (len .Breadcrumbs) 1}}
+          {{range $idx, $crumb := .Breadcrumbs}}
+            {{if and (lt $idx $lastIdx) $crumb.Href}}
+              <a href="{{$crumb.Href}}" class="pg-breadcrumb-link">{{$crumb.Label}}</a>
+            {{else}}
+              <span class="pg-breadcrumb-current"{{if eq $idx $lastIdx}} aria-current="page"{{end}}>{{$crumb.Label}}</span>
+            {{end}}
+            {{if lt $idx $lastIdx}}
+              <span class="pg-breadcrumb-sep" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            {{end}}
+          {{end}}
+        </nav>
+        {{end}}
+
+        {{template "content" .}}
+      </main>
+
+      <footer class="pg-footer" style="padding-bottom: var(--space-8);">
+        <div class="container pg-footer-inner">
+          <span class="type-caption text-secondary">Dashboard Pengelola Wisata Desa Puncak Ratu · Desa Tebul Barat, Kec. Pegantenan, Kab. Pamekasan</span>
+          <span class="type-caption text-secondary">PuncakGo v{{.Version}}</span>
+        </div>
+      </footer>
     </div>
-  </footer>
+  </div>
 
   <script src="/static/js/ui.js" defer></script>
 </body>
 </html>
+
+{{define "admin_booking_modals"}}
+<!-- MODAL DETAIL PESANAN & VERIFIKASI BUKTI BAYAR (Figma 12 — Max 576px, Bottom Sheet Seluler) -->
+<div id="modal-booking-detail" class="pg-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-booking-detail-title" hidden>
+  <div class="pg-modal-dialog pg-elevation-high" tabindex="-1">
+    <span class="pg-modal-handle" aria-hidden="true"></span>
+    <div class="pg-modal-header">
+      <div class="pg-modal-title-group">
+        <span class="pg-modal-icon pg-modal-icon--primary" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1.5a1.5 1.5 0 0 0 0 3V15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1.5a1.5 1.5 0 0 0 0-3V9Z" stroke="currentColor" stroke-width="2"/></svg>
+        </span>
+        <div class="stack-2" style="gap: 4px;">
+          <h2 id="modal-booking-detail-title" class="type-h3">Detail Pesanan <span id="detail-kode" class="pg-code-mono"></span></h2>
+          <div class="row-wrap">
+            <span id="detail-status-badge" class="pg-badge pg-badge--information">Status</span>
+            <span id="detail-payment-badge" class="pg-badge pg-badge--warning">Pembayaran</span>
+            <span id="detail-ticket-badge" class="pg-badge pg-badge--neutral">Tiket</span>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="pg-modal-close-btn" data-pg-close-modal="modal-booking-detail" aria-label="Tutup dialog">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <div class="pg-modal-summary">
+      <div class="pg-summary-row"><span class="text-secondary">Nama Pemesan</span><strong id="detail-nama">-</strong></div>
+      <div class="pg-summary-row"><span class="text-secondary">Kontak</span><strong id="detail-kontak">-</strong></div>
+      <div class="pg-summary-row"><span class="text-secondary">Tanggal Kunjungan</span><strong id="detail-tanggal" class="pg-tabular">-</strong></div>
+      <div class="pg-summary-row"><span class="text-secondary">Tiket &amp; Total</span><strong id="detail-tiket" class="pg-tabular">-</strong></div>
+      <div class="pg-summary-row"><span class="text-secondary">Metode Pembayaran</span><strong id="detail-metode">-</strong></div>
+      <div class="pg-summary-row"><span class="text-secondary">Catatan</span><span id="detail-catatan" class="type-caption text-secondary">-</span></div>
+    </div>
+
+    <div class="pg-flat-panel stack-2">
+      <strong class="type-caption">Bukti Pembayaran</strong>
+      <div id="detail-bukti-wrap">
+        <span class="type-caption text-secondary">Belum ada bukti pembayaran yang diunggah wisatawan.</span>
+      </div>
+    </div>
+
+    <div class="pg-modal-footer" style="justify-content: space-between;">
+      <div class="row-wrap">
+        <button type="button" id="detail-cancel-trigger" class="pg-btn pg-btn--danger">Batalkan Pesanan</button>
+        <form id="form-fail-payment" method="post" style="margin: 0;">
+          <input type="hidden" name="status" value="PEMBAYARAN_GAGAL">
+          <input type="hidden" name="redirect_to" value="{{if eq .ActiveNav "admin-pembayaran"}}/admin/pembayaran{{else}}/admin/pemesanan{{end}}">
+          <button type="submit" class="pg-btn pg-btn--outline">Tandai Gagal Bayar</button>
+        </form>
+      </div>
+
+      <div class="row-wrap">
+        <form id="form-confirm-booking" method="post" style="margin: 0;">
+          <input type="hidden" name="status" value="TERKONFIRMASI">
+          <input type="hidden" name="redirect_to" value="{{if eq .ActiveNav "admin-pembayaran"}}/admin/pembayaran{{else}}/admin/pemesanan{{end}}">
+          <button type="submit" class="pg-btn pg-btn--success">Terkonfirmasi</button>
+        </form>
+        <form id="form-complete-booking" method="post" style="margin: 0;">
+          <input type="hidden" name="status" value="SELESAI">
+          <input type="hidden" name="redirect_to" value="{{if eq .ActiveNav "admin-pembayaran"}}/admin/pembayaran{{else}}/admin/pemesanan{{end}}">
+          <button type="submit" class="pg-btn pg-btn--primary">Tandai Selesai</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL KONFIRMASI PEMBATALAN PESANAN (Fokus awal aman pada "Kembali" — Figma 12.2 & 12.3) -->
+<div id="modal-confirm-cancel-booking" class="pg-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-confirm-cancel-booking-title" aria-describedby="modal-confirm-cancel-booking-desc" hidden>
+  <div class="pg-modal-dialog pg-elevation-high" tabindex="-1">
+    <span class="pg-modal-handle" aria-hidden="true"></span>
+    <div class="pg-modal-header">
+      <div class="pg-modal-title-group">
+        <span class="pg-modal-icon pg-modal-icon--danger" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9v4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </span>
+        <div class="stack-2" style="gap: 4px;">
+          <h2 id="modal-confirm-cancel-booking-title" class="type-h3">Batalkan pemesanan ini?</h2>
+          <p id="modal-confirm-cancel-booking-desc" class="type-body text-secondary">
+            Pesanan <strong id="cancel-target-kode" class="pg-code-mono"></strong> akan dibatalkan. Tiket tidak dapat digunakan setelah pembatalan dikonfirmasi.
+          </p>
+        </div>
+      </div>
+      <button type="button" class="pg-modal-close-btn" data-pg-close-modal="modal-confirm-cancel-booking" aria-label="Tutup dialog">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p class="type-caption text-secondary">Pengembalian dana mengikuti ketentuan pengelola; pembatalan tidak berarti dana langsung dikembalikan.</p>
+    <div class="pg-modal-footer">
+      <button type="button" class="pg-btn pg-btn--outline pg-modal-close-trigger pg-modal-safe-action">Kembali</button>
+      <form id="form-cancel-booking" method="post" style="margin: 0;">
+        <input type="hidden" name="status" value="DIBATALKAN">
+        <input type="hidden" name="redirect_to" value="{{if eq .ActiveNav "admin-pembayaran"}}/admin/pembayaran{{else}}/admin/pemesanan{{end}}">
+        <button type="submit" class="pg-btn pg-btn--danger">Ya, Batalkan</button>
+      </form>
+    </div>
+  </div>
+</div>
+{{end}}

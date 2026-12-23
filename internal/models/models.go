@@ -21,6 +21,7 @@ type BookingStatus string
 const (
 	StatusMenungguBayar      BookingStatus = "MENUNGGU_BAYAR"
 	StatusMenungguVerifikasi BookingStatus = "MENUNGGU_VERIFIKASI"
+	StatusPembayaranGagal    BookingStatus = "PEMBAYARAN_GAGAL"
 	StatusTerkonfirmasi      BookingStatus = "TERKONFIRMASI"
 	StatusSelesai            BookingStatus = "SELESAI"
 	StatusDibatalkan         BookingStatus = "DIBATALKAN"
@@ -88,6 +89,7 @@ type Facility struct {
 type Booking struct {
 	ID                 int64         `json:"id"`
 	KodeBooking        string        `json:"kode_booking"`
+	KodeTransaksi      string        `json:"kode_transaksi"`
 	NamaLengkap        string        `json:"nama_lengkap"`
 	Email              string        `json:"email"`
 	NomorTelepon       string        `json:"nomor_telepon"`
@@ -99,9 +101,22 @@ type Booking struct {
 	StatusPembayaran   BookingStatus `json:"status_pembayaran"`
 	BuktiPembayaranURL string        `json:"bukti_pembayaran_url"`
 	Catatan            string        `json:"catatan"`
+	CatatanPembayaran  string        `json:"catatan_pembayaran"`
 	VerifiedBy         *int64        `json:"verified_by,omitempty"`
 	CreatedAt          time.Time     `json:"created_at"`
 	UpdatedAt          time.Time     `json:"updated_at"`
+}
+
+// VisitorSummary menyimpan ringkasan data pengunjung untuk dashboard pengelola (Figma 13.2).
+type VisitorSummary struct {
+	NamaLengkap       string `json:"nama_lengkap"`
+	Email             string `json:"email"`
+	NomorTelepon      string `json:"nomor_telepon"`
+	TotalPesanan      int    `json:"total_pesanan"`
+	TotalTiket        int    `json:"total_tiket"`
+	TotalBelanja      int    `json:"total_belanja"`
+	KunjunganTerakhir string `json:"kunjungan_terakhir"`
+	StatusTerakhir    string `json:"status_terakhir"`
 }
 
 // Review merepresentasikan tabel reviews.
@@ -168,13 +183,15 @@ func CategoryLabel(cat FacilityCategory) string {
 	}
 }
 
-// StatusLabel mengembalikan label status pembayaran dalam Bahasa Indonesia.
+// StatusLabel mengembalikan label status pemesanan dalam Bahasa Indonesia.
 func StatusLabel(status BookingStatus) string {
 	switch status {
 	case StatusMenungguBayar:
-		return "Menunggu Bayar"
+		return "Menunggu Pembayaran"
 	case StatusMenungguVerifikasi:
 		return "Menunggu Verifikasi"
+	case StatusPembayaranGagal:
+		return "Pembayaran Gagal"
 	case StatusTerkonfirmasi:
 		return "Terkonfirmasi"
 	case StatusSelesai:
@@ -183,5 +200,41 @@ func StatusLabel(status BookingStatus) string {
 		return "Dibatalkan"
 	default:
 		return string(status)
+	}
+}
+
+// PaymentStatusLabel memisahkan status pembayaran dari status pemesanan & tiket (Figma 08).
+func PaymentStatusLabel(status BookingStatus) string {
+	switch status {
+	case StatusMenungguBayar:
+		return "Menunggu Pembayaran"
+	case StatusMenungguVerifikasi:
+		return "Menunggu Verifikasi"
+	case StatusPembayaranGagal:
+		return "Pembayaran Gagal"
+	case StatusTerkonfirmasi, StatusSelesai:
+		return "Pembayaran Berhasil"
+	case StatusDibatalkan:
+		return "Pemesanan Dibatalkan"
+	default:
+		return string(status)
+	}
+}
+
+// TicketStatusLabel memisahkan status siklus tiket dari status pembayaran (Figma 08).
+func TicketStatusLabel(status BookingStatus) string {
+	switch status {
+	case StatusTerkonfirmasi:
+		return "Tiket Aktif"
+	case StatusSelesai:
+		return "Selesai Berkunjung"
+	case StatusMenungguVerifikasi:
+		return "Menunggu Aktivasi"
+	case StatusPembayaranGagal:
+		return "Tiket Belum Terbit"
+	case StatusDibatalkan:
+		return "Pemesanan Dibatalkan"
+	default:
+		return "Belum Dibayar"
 	}
 }

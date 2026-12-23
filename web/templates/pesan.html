@@ -203,15 +203,55 @@
           </div>
         </div>
 
-        <button type="submit" class="pg-btn pg-btn--primary pg-btn--full" data-pg-submit-loading="Menyimpan pesanan...">
+        <button type="button" id="booking-preview-trigger" class="pg-btn pg-btn--primary pg-btn--full">
           Lanjut ke Pembayaran
         </button>
+        <noscript>
+          <button type="submit" class="pg-btn pg-btn--primary pg-btn--full">Lanjut ke Pembayaran</button>
+        </noscript>
 
         <p class="type-caption text-secondary">
-          Status awal pesanan adalah <strong>Menunggu Bayar</strong>. Pembayaran diverifikasi langsung oleh pengelola Puncak Ratu.
+          Status awal pesanan adalah <strong>Menunggu Pembayaran</strong>. Pembayaran diverifikasi langsung oleh pengelola Puncak Ratu.
         </p>
       </aside>
     </form>
   </div>
 </section>
+
+<!-- MODAL KONFIRMASI PEMESANAN (Figma Komponen 12.1 — Sebelum Bayar) -->
+<div id="modal-confirm-booking" class="pg-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-confirm-booking-title" aria-describedby="modal-confirm-booking-desc" hidden>
+  <div class="pg-modal-dialog pg-elevation-high" tabindex="-1">
+    <span class="pg-modal-handle" aria-hidden="true"></span>
+    <div class="pg-modal-header">
+      <div class="pg-modal-title-group">
+        <span class="pg-modal-icon pg-modal-icon--primary" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1.5a1.5 1.5 0 0 0 0 3V15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1.5a1.5 1.5 0 0 0 0-3V9Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 7v10" stroke="currentColor" stroke-width="2" stroke-dasharray="2 2"/></svg>
+        </span>
+        <div class="stack-2" style="gap: 4px;">
+          <h2 id="modal-confirm-booking-title" class="type-h3">Konfirmasi pemesanan</h2>
+          <p id="modal-confirm-booking-desc" class="type-body text-secondary">Periksa rincian kunjungan Anda ke {{.Destination.NamaWisata}} sebelum melanjutkan pembayaran.</p>
+        </div>
+      </div>
+      <button type="button" class="pg-modal-close-btn" data-pg-close-modal="modal-confirm-booking" aria-label="Tutup dialog">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <div class="pg-modal-summary">
+      <div class="pg-summary-row"><span class="text-secondary">Pengunjung</span><strong id="confirm-bk-nama">-</strong></div>
+      <div class="pg-summary-row"><span class="text-secondary">Tanggal</span><strong id="confirm-bk-tanggal">-</strong></div>
+      <div class="pg-summary-row"><span class="text-secondary">Tiket</span><strong id="confirm-bk-tiket">-</strong></div>
+      <div class="pg-summary-row"><span class="text-secondary">Metode Pembayaran</span><strong id="confirm-bk-metode">-</strong></div>
+      <hr class="pg-divider">
+      <div class="pg-summary-row"><strong>Total pembayaran</strong><strong id="confirm-bk-total" class="type-h3" style="color: var(--color-primary-700);">-</strong></div>
+    </div>
+
+    <p class="type-caption text-secondary">Pesanan disimpan terlebih dahulu sebelum transaksi dikonfirmasi. Anda masih dapat mengubah isian dengan menekan Periksa Lagi.</p>
+
+    <div class="pg-modal-footer">
+      <button type="button" class="pg-btn pg-btn--outline pg-modal-close-trigger pg-modal-safe-action">Periksa Lagi</button>
+      <button type="button" id="confirm-bk-submit" class="pg-btn pg-btn--primary">Bayar Sekarang</button>
+    </div>
+  </div>
+</div>
 {{end}}
