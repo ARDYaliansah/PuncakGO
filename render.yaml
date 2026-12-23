@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: puncakgo
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: DB_PATH
+        value: /app/data/puncakgo.db
+      - key: MIGRATIONS_DIR
+        value: /app/db/migrations
+      - key: TZ
+        value: Asia/Jakarta
+      - key: SESSION_SECRET
+        generateValue: true

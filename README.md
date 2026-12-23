@@ -80,7 +80,7 @@ docker run -d --name puncakgo \
   puncakgo:1.0.0
 ```
 
-Pasang reverse proxy HTTPS (misal **Caddy** atau **Nginx + Certbot**) di depan port `8080`, atau deploy langsung repositori ini ke platform seperti **Railway**, **Render**, atau **Fly.io** yang mendukung `Dockerfile` dengan persistent disk pada `/app/data`.
+Pasang reverse proxy HTTPS (misal **Caddy** atau **Nginx + Certbot**) di depan port `8080`, atau deploy langsung repositori ini ke **Render** menggunakan Blueprint [render.yaml](render.yaml) (`New + -> Blueprint -> ARDYaliansah/PuncakGO`, gratis, region Singapore, `SESSION_SECRET` otomatis dibuat oleh Render). Pada Render Free Tier, sistem berkas kontainer bersifat ephemeral (otomatis migrasi & seed ulang saat restart); untuk persistensi jangka panjang dapat menambahkan Persistent Disk pada `/app/data`.
 
 ### Backup Database SQLite
 
