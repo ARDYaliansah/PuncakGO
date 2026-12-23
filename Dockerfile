@@ -28,7 +28,6 @@ ENV APP_ENV=production \
     COOKIE_SECURE=true \
     TZ=Asia/Jakarta
 
-VOLUME ["/app/data"]
 EXPOSE 8080
 
 USER puncakgo
