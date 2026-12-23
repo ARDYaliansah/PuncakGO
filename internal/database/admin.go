@@ -2,10 +2,14 @@ package database
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"net/mail"
 	"strings"
 
+	"puncakGO/internal/auth"
 	"puncakGO/internal/models"
 )
 
@@ -505,5 +509,78 @@ func (s *Store) UpdateUserPassword(ctx context.Context, id int64, passwordHash s
 	if affected == 0 {
 		return fmt.Errorf("pengguna #%d tidak ditemukan atau nonaktif", id)
 	}
+	return nil
+}
+
+// UpdateUserEmail memperbarui alamat email masuk akun pengelola/pokdarwis aktif.
+func (s *Store) UpdateUserEmail(ctx context.Context, id int64, rawEmail string) error {
+	trimmed := strings.TrimSpace(rawEmail)
+	parsed, err := mail.ParseAddress(trimmed)
+	if err != nil || !strings.EqualFold(parsed.Address, trimmed) || !strings.Contains(parsed.Address, "@") {
+		return errors.New("format email tidak valid")
+	}
+	normalized := strings.ToLower(strings.TrimSpace(parsed.Address))
+
+	var dup int
+	if err := s.DB.QueryRowContext(ctx, `
+		SELECT COUNT(1) FROM users WHERE LOWER(email) = LOWER(?) AND id != ?
+	`, normalized, id).Scan(&dup); err != nil {
+		return fmt.Errorf("cek duplikasi email: %w", err)
+	}
+	if dup > 0 {
+		return errors.New("alamat email sudah digunakan oleh akun lain")
+	}
+
+	res, err := s.DB.ExecContext(ctx, `
+		UPDATE users
+		SET email = ?,
+		    updated_at = CURRENT_TIMESTAMP
+		WHERE id = ? AND is_active = 1
+	`, normalized, id)
+	if err != nil {
+		return fmt.Errorf("perbarui email pengguna #%d: %w", id, err)
+	}
+	affected, _ := res.RowsAffected()
+	if affected == 0 {
+		return fmt.Errorf("pengguna #%d tidak ditemukan atau nonaktif", id)
+	}
+	return nil
+}
+
+// SyncPrimaryAdminFromEnv menyinkronkan email/kata sandi awal akun pengelola dari environment
+// hanya jika akun tersebut masih memakai kredensial seed bawaan, agar perubahan manual tetap aman.
+func (s *Store) SyncPrimaryAdminFromEnv(ctx context.Context, adminEmail, adminPassword string) error {
+	emailTrimmed := strings.ToLower(strings.TrimSpace(adminEmail))
+	if emailTrimmed == "" && adminPassword == "" {
+		return nil
+	}
+
+	user, err := s.FindUserByIdentifier(ctx, "pengelola")
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil
+		}
+		return fmt.Errorf("muat akun pengelola utama: %w", err)
+	}
+
+	if emailTrimmed != "" && strings.EqualFold(user.Email, "pengelola@puncakratu.id") && !strings.EqualFold(user.Email, emailTrimmed) {
+		if err := s.UpdateUserEmail(ctx, user.ID, emailTrimmed); err != nil {
+			return fmt.Errorf("sinkronkan ADMIN_EMAIL: %w", err)
+		}
+	}
+
+	if adminPassword != "" && auth.VerifyPassword(user.PasswordHash, "PuncakRatu#2026") {
+		if len([]rune(adminPassword)) < 8 {
+			return errors.New("ADMIN_PASSWORD minimal 8 karakter")
+		}
+		hash, err := auth.HashPassword(adminPassword)
+		if err != nil {
+			return fmt.Errorf("hash ADMIN_PASSWORD: %w", err)
+		}
+		if err := s.UpdateUserPassword(ctx, user.ID, hash); err != nil {
+			return fmt.Errorf("sinkronkan ADMIN_PASSWORD: %w", err)
+		}
+	}
+
 	return nil
 }

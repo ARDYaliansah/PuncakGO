@@ -128,6 +128,9 @@ func serve(cfg config.Config) error {
 	if err := store.Seed(ctx); err != nil {
 		return fmt.Errorf("seed otomatis gagal: %w", err)
 	}
+	if err := store.SyncPrimaryAdminFromEnv(ctx, cfg.AdminEmail, cfg.AdminPassword); err != nil {
+		return fmt.Errorf("sinkronisasi akun admin gagal: %w", err)
+	}
 
 	authMgr := auth.NewManager(cfg.SessionSecret, cfg.CookieSecure)
 	app, err := handlers.New(store, authMgr, "web/templates", "web/static", version)

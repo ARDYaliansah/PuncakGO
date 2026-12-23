@@ -15,6 +15,8 @@ type Config struct {
 	MigrationsDir string
 	AppEnv        string
 	CookieSecure  bool
+	AdminEmail    string
+	AdminPassword string
 }
 
 // IsProduction mengembalikan true jika APP_ENV diset ke production.
@@ -66,5 +68,7 @@ func Load() Config {
 		MigrationsDir: migrationsDir,
 		AppEnv:        appEnv,
 		CookieSecure:  cookieSecure,
+		AdminEmail:    strings.TrimSpace(os.Getenv("ADMIN_EMAIL")),
+		AdminPassword: os.Getenv("ADMIN_PASSWORD"),
 	}
 }

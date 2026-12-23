@@ -34,6 +34,34 @@
 </div>
 {{end}}
 
+<form action="/admin/pengaturan/email" method="post" class="pg-form-container stack-4">
+  <div class="stack-2">
+    <h2 class="type-h3">Perbarui Email Masuk Akun Aktif</h2>
+    <p class="type-caption text-secondary">Ubah alamat email yang digunakan saat masuk ke dasbor pengelola.</p>
+  </div>
+
+  <div class="grid-cards cols-2">
+    <div class="pg-field">
+      <label for="email-new" class="pg-field-label">Email baru <span class="pg-required" aria-hidden="true">*</span></label>
+      <input id="email-new" name="new_email" type="email" class="pg-input" value="{{.CurrentUserEmail}}" placeholder="admin@contoh.id" required>
+    </div>
+
+    <div class="pg-field">
+      <label for="email-current-pw" class="pg-field-label">Konfirmasi kata sandi saat ini <span class="pg-required" aria-hidden="true">*</span></label>
+      <div class="pg-input-wrap">
+        <input id="email-current-pw" name="current_password" type="password" class="pg-input pg-input--has-trailing" placeholder="Kata sandi saat ini" required>
+        <button type="button" class="pg-input-action" data-pg-toggle-password="email-current-pw" aria-label="Tampilkan kata sandi" aria-pressed="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <button type="submit" class="pg-btn pg-btn--outline">Simpan Email Baru</button>
+  </div>
+</form>
+
 <form action="/admin/pengaturan/password" method="post" class="pg-form-container stack-4">
   <div class="stack-2">
     <h2 class="type-h3">Ubah Kata Sandi Akun Aktif</h2>

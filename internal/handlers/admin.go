@@ -524,6 +524,17 @@ func (a *App) AdminSettingsPage(w http.ResponseWriter, r *http.Request) {
 		configWarning = "SESSION_SECRET masih menggunakan nilai pengembangan bawaan. Tetapkan SESSION_SECRET di environment server produksi."
 	}
 
+	currentUser := auth.UserFromContext(ctx)
+	currentEmail := ""
+	if currentUser != nil {
+		for _, u := range users {
+			if u.ID == currentUser.UserID {
+				currentEmail = u.Email
+				break
+			}
+		}
+	}
+
 	a.renderAdminPage(w, "admin_pengaturan", PageData{
 		Title:     "Pengaturan Sistem — Pengelola PuncakGo",
 		ActiveNav: "admin-pengaturan",
@@ -531,14 +542,54 @@ func (a *App) AdminSettingsPage(w http.ResponseWriter, r *http.Request) {
 			{Label: "Ringkasan", Href: "/admin/ringkasan"},
 			{Label: "Pengaturan"},
 		},
-		Destination:   dest,
-		AdminUsers:    users,
-		ConfigWarning: configWarning,
-		FlashSuccess:  r.URL.Query().Get("sukses"),
-		FlashError:    r.URL.Query().Get("galat"),
-		CurrentUser:   auth.UserFromContext(ctx),
-		Version:       a.Version,
+		Destination:      dest,
+		AdminUsers:       users,
+		ConfigWarning:    configWarning,
+		FlashSuccess:     r.URL.Query().Get("sukses"),
+		FlashError:       r.URL.Query().Get("galat"),
+		CurrentUser:      currentUser,
+		CurrentUserEmail: currentEmail,
+		Version:          a.Version,
 	})
+}
+
+// AdminUpdateEmail memproses perubahan email masuk akun Pengelola Wisata / Pokdarwis yang sedang masuk.
+func (a *App) AdminUpdateEmail(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	sessionUser := auth.UserFromContext(ctx)
+	if sessionUser == nil {
+		http.Redirect(w, r, "/admin/login", http.StatusSeeOther)
+		return
+	}
+
+	if err := r.ParseForm(); err != nil {
+		http.Redirect(w, r, "/admin/pengaturan?galat="+url.QueryEscape("Formulir ubah email tidak valid."), http.StatusSeeOther)
+		return
+	}
+
+	newEmail := strings.TrimSpace(r.FormValue("new_email"))
+	currentPw := r.FormValue("current_password")
+	if newEmail == "" {
+		http.Redirect(w, r, "/admin/pengaturan?galat="+url.QueryEscape("Kesalahan: Alamat email baru wajib diisi."), http.StatusSeeOther)
+		return
+	}
+
+	user, err := a.Store.FindUserByID(ctx, sessionUser.UserID)
+	if err != nil {
+		http.Redirect(w, r, "/admin/pengaturan?galat="+url.QueryEscape("Akun pengguna tidak ditemukan."), http.StatusSeeOther)
+		return
+	}
+	if !auth.VerifyPassword(user.PasswordHash, currentPw) {
+		http.Redirect(w, r, "/admin/pengaturan?galat="+url.QueryEscape("Kesalahan: Kata sandi saat ini tidak sesuai."), http.StatusSeeOther)
+		return
+	}
+
+	if err := a.Store.UpdateUserEmail(ctx, user.ID, newEmail); err != nil {
+		http.Redirect(w, r, "/admin/pengaturan?galat="+url.QueryEscape("Kesalahan: "+err.Error()+"."), http.StatusSeeOther)
+		return
+	}
+
+	http.Redirect(w, r, "/admin/pengaturan?sukses="+url.QueryEscape("Email akun "+user.Username+" berhasil diperbarui menjadi "+strings.ToLower(newEmail)+"."), http.StatusSeeOther)
 }
 
 // AdminUpdatePassword memproses perubahan kata sandi akun Pengelola Wisata / Pokdarwis yang sedang masuk.

@@ -245,6 +245,7 @@ func (a *App) Routes() http.Handler {
 	mux.Handle("POST /admin/ulasan/{id}/toggle", adminHTMLGuard(http.HandlerFunc(a.AdminToggleReviewPublish)))
 	mux.Handle("POST /admin/ulasan/{id}/hapus", adminHTMLGuard(http.HandlerFunc(a.AdminDeleteReview)))
 	mux.Handle("GET /admin/pengaturan", adminHTMLGuard(http.HandlerFunc(a.AdminSettingsPage)))
+	mux.Handle("POST /admin/pengaturan/email", adminHTMLGuard(http.HandlerFunc(a.AdminUpdateEmail)))
 	mux.Handle("POST /admin/pengaturan/password", adminHTMLGuard(http.HandlerFunc(a.AdminUpdatePassword)))
 	mux.Handle("GET /admin/konten", adminHTMLGuard(http.HandlerFunc(a.AdminContentPage)))
 	mux.Handle("POST /admin/konten/destinasi", adminHTMLGuard(http.HandlerFunc(a.AdminUpdateDestination)))
@@ -311,9 +312,10 @@ type PageData struct {
 	FlashSuccess    string
 	FlashError      string
 	WhatsAppText    string
-	ConfigWarning   string
-	CurrentUser     *auth.SessionUser
-	Version         string
+	ConfigWarning    string
+	CurrentUser      *auth.SessionUser
+	CurrentUserEmail string
+	Version          string
 }
 
 // Home merender halaman utama Wisata Desa Puncak Ratu (FR-01–FR-04, FR-09, FR-10).

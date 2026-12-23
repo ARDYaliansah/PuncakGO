@@ -1052,3 +1052,86 @@ func TestDatabaseBackupAndProductionConfigGuard(t *testing.T) {
 		t.Fatalf("serve di mode production dengan dev secret harus ditolak, got err=%v", err)
 	}
 }
+
+func TestAdminEmailUpdateAndEnvSync(t *testing.T) {
+	app, _ := setupTestApp(t)
+	router := app.Routes()
+	cookies := loginAdminHelper(t, router, "pengelola", "PuncakRatu#2026")
+
+	// 1. Ubah email via form pengaturan harus menolak sandi salah dan email tidak valid/duplikat
+	for _, tc := range []url.Values{
+		{"new_email": {"baru@contoh.id"}, "current_password": {"SalahBanget"}},
+		{"new_email": {"bukan-email"}, "current_password": {"PuncakRatu#2026"}},
+		{"new_email": {"pokdarwis@puncakratu.id"}, "current_password": {"PuncakRatu#2026"}},
+	} {
+		req := httptest.NewRequest(http.MethodPost, "/admin/pengaturan/email", strings.NewReader(tc.Encode()))
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		for _, c := range cookies {
+			req.AddCookie(c)
+		}
+		rec := httptest.NewRecorder()
+		router.ServeHTTP(rec, req)
+		if !strings.Contains(rec.Header().Get("Location"), "galat=") {
+			t.Fatalf("permintaan ubah email tidak valid %v harus ditolak, loc=%q", tc, rec.Header().Get("Location"))
+		}
+	}
+
+	// 2. Ubah email valid -> email baru bisa dipakai login dan email lama ditolak
+	okForm := url.Values{
+		"new_email":        {"AdminBaru@Contoh.ID"},
+		"current_password": {"PuncakRatu#2026"},
+	}
+	okReq := httptest.NewRequest(http.MethodPost, "/admin/pengaturan/email", strings.NewReader(okForm.Encode()))
+	okReq.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	for _, c := range cookies {
+		okReq.AddCookie(c)
+	}
+	okRec := httptest.NewRecorder()
+	router.ServeHTTP(okRec, okReq)
+	if !strings.Contains(okRec.Header().Get("Location"), "sukses=") {
+		t.Fatalf("ubah email valid gagal: loc=%q", okRec.Header().Get("Location"))
+	}
+
+	_ = loginAdminHelper(t, router, "adminbaru@contoh.id", "PuncakRatu#2026")
+
+	oldReq := httptest.NewRequest(http.MethodPost, "/admin/login", strings.NewReader(url.Values{
+		"identifier": {"pengelola@puncakratu.id"},
+		"password":   {"PuncakRatu#2026"},
+	}.Encode()))
+	oldReq.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	oldRec := httptest.NewRecorder()
+	router.ServeHTTP(oldRec, oldReq)
+	if oldRec.Code != http.StatusUnauthorized {
+		t.Fatalf("email lama seharusnya tidak lagi aktif, status=%d", oldRec.Code)
+	}
+
+	// 3. Uji SyncPrimaryAdminFromEnv pada DB fresh hanya mengganti kredensial default
+	_, freshStore := setupTestApp(t)
+	ctx := context.Background()
+	if err := freshStore.SyncPrimaryAdminFromEnv(ctx, "ketua@contoh.id", "SandiEnv#2026"); err != nil {
+		t.Fatalf("SyncPrimaryAdminFromEnv gagal: %v", err)
+	}
+	u, err := freshStore.FindUserByIdentifier(ctx, "ketua@contoh.id")
+	if err != nil {
+		t.Fatalf("user tidak tersinkron ke email env: %v", err)
+	}
+	if !auth.VerifyPassword(u.PasswordHash, "SandiEnv#2026") {
+		t.Fatalf("password tidak tersinkron ke nilai env")
+	}
+
+	// Setelah sandi diubah manual, pemanggilan SyncPrimaryAdminFromEnv lagi tidak boleh menimpa
+	customHash, err := auth.HashPassword("SandiKustom#99")
+	if err != nil {
+		t.Fatalf("HashPassword gagal: %v", err)
+	}
+	if err := freshStore.UpdateUserPassword(ctx, u.ID, customHash); err != nil {
+		t.Fatalf("UpdateUserPassword gagal: %v", err)
+	}
+	if err := freshStore.SyncPrimaryAdminFromEnv(ctx, "ketua@contoh.id", "SandiEnv#2026"); err != nil {
+		t.Fatalf("SyncPrimaryAdminFromEnv kedua gagal: %v", err)
+	}
+	uAfter, err := freshStore.FindUserByIdentifier(ctx, "ketua@contoh.id")
+	if err != nil || !auth.VerifyPassword(uAfter.PasswordHash, "SandiKustom#99") {
+		t.Fatalf("SyncPrimaryAdminFromEnv tidak boleh menimpa kata sandi kustom")
+	}
+}
