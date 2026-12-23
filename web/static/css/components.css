@@ -562,6 +562,7 @@ body.pg-modal-open {
   width: 100%;
   max-width: var(--modal-max-width); /* 576px */
   max-height: calc(100dvh - 32px);
+  overflow-x: hidden;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -580,13 +581,39 @@ body.pg-modal-open {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-3);
+  min-width: 0;
 }
 
 .pg-modal-title-group {
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
+  min-width: 0;
+  flex: 1;
+}
+
+.pg-modal-title-group > div {
+  min-width: 0;
+  flex: 1;
+}
+
+.pg-modal-title-group .type-h3 {
+  overflow-wrap: anywhere;
+}
+
+.pg-modal-dialog .pg-summary-row {
+  flex-wrap: wrap;
+}
+
+.pg-modal-dialog .pg-summary-row > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pg-modal-dialog .pg-badge {
+  max-width: 100%;
+  white-space: normal;
 }
 
 .pg-modal-icon {
